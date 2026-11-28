@@ -1646,6 +1646,7 @@ function renderGradesList(records) {
                     homework = rawH.trim();
                 }
             }
+            const seenPresences = new Set();
             const marks = all
                 .filter(g => g.subject === lesson.subject && (g.key === baseKey || g.key.startsWith(baseKey + '_')))
                 .sort((a, b) => {
@@ -1653,9 +1654,16 @@ function renderGradesList(records) {
                     const subB = parseInt(String(b.key).split('_')[2] || '0', 10);
                     if (!isNaN(subA) && !isNaN(subB) && subA !== subB) return subA - subB;
                     return (a.kind === 'presence' ? 0 : 1) - (b.kind === 'presence' ? 0 : 1);
+                })
+                .filter(m => {
+                    if (m.kind !== 'presence') return true;
+                    if (seenPresences.has(m.presence)) return false;
+                    seenPresences.add(m.presence);
+                    return true;
                 });
 
             result.push({ num: n, subject: lesson.subject, subjectObj: subjObj || null, teacherName, roomName, start: lesson.start, end: lesson.end, topic, homework, marks });
+
 
         }
         return result;
