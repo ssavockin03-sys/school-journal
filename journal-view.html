@@ -2424,7 +2424,7 @@ function enqueueSaveJournal() {
 function extractAttendancePrefix(val) {
     if (!val) return '';
     const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
-    return m ? m : '';
+    return m ? m[0] : '';
 }
 
 function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
@@ -2432,9 +2432,6 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
     if (!targetDateObj) return;
 
     const baseKey = targetDateObj.baseGradeKey;
-    const siblingDates = DATES.filter(d => d.baseGradeKey === baseKey && d.gradeKey !== changedGradeKey);
-    if (siblingDates.length === 0) return;
-
     const studentIdx = STUDENTS.findIndex(s => s.id === studentId);
     const jBody = document.getElementById('jBody');
     const rowTr = (studentIdx !== -1 && jBody) ? jBody.querySelectorAll('tr')[studentIdx] : null;
@@ -2443,9 +2440,11 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
     if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
     if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
 
-    siblingDates.forEach(sib => {
+    DATES.forEach((sib, colIdx) => {
+        if (sib.baseGradeKey !== baseKey || sib.gradeKey === changedGradeKey) return;
+
         const key = sib.gradeKey;
-        const oldVal = (JOURNAL.grades[studentId][key] || '').toUpperCase().trim();
+        const oldVal = String(JOURNAL.grades[studentId][key] || '').toUpperCase().trim();
         const gradeOnly = oldVal.replace(/^(СП|Н|Б|П|О)\s*/, '').trim();
         const updatedVal = newPrefix ? (gradeOnly ? newPrefix + gradeOnly : newPrefix) : gradeOnly;
 
@@ -2460,7 +2459,6 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
         }
 
         if (rowTr) {
-            const colIdx = DATES.findIndex(d => d.gradeKey === key);
             const td = rowTr.querySelector('td[data-col="' + colIdx + '"]');
             if (td) {
                 const inp = td.querySelector('input');
@@ -2471,6 +2469,7 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
         }
     });
 }
+
 
 async function upg(studentId, gradeKey, inputElement) {
     const v = inputElement.value.trim();
