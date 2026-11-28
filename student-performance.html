@@ -2032,8 +2032,8 @@
             let displayGrades = [];
             const sg = (journal.grades && journal.grades[CURRENT_STUDENT.id]) || {};
             const sortedEntries = Object.entries(sg).sort((a, b) => {
-                const [dA, lA = '0', sA = '0'] = String(a).split('_');
-                const [dB, lB = '0', sB = '0'] = String(b).split('_');
+                const [dA, lA = '0', sA = '0'] = String(a.at(0)).split('_');
+                const [dB, lB = '0', sB = '0'] = String(b.at(0)).split('_');
                 if (dA !== dB) return dA.localeCompare(dB);
                 if (Number(lA) !== Number(lB)) return Number(lA) - Number(lB);
                 return Number(sA) - Number(sB);
@@ -2043,14 +2043,14 @@
             sortedEntries.forEach(([key, val]) => {
                 if (!val) return;
                 const parts = String(key).split('_');
-                const dateStr = parts;
+                const dateStr = parts.at(0);
                 if (range) {
                     if (dateStr < range.start || dateStr > range.end) return;
                 }
                 const cell = parseCell(val);
                 if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade' });
                 if (cell.presence) {
-                    const baseLessonKey = parts.length >= 2 ? `${parts}_${parts}` : parts;
+                    const baseLessonKey = parts.length >= 2 ? `${parts.at(0)}_${parts.at(1)}` : parts.at(0);
                     const presSig = `${baseLessonKey}__${cell.presence}`;
                     if (!seenLessonPresences.has(presSig)) {
                         seenLessonPresences.add(presSig);
@@ -2058,6 +2058,7 @@
                     }
                 }
             });
+
             
             displayGrades.sort((a, b) => {
                 const [dA, lA = '0', sA = '0'] = String(a.key).split('_');
