@@ -2421,6 +2421,57 @@ function enqueueSaveJournal() {
         });
 }
 
+function extractAttendancePrefix(val) {
+    if (!val) return '';
+    const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
+    return m ? m : '';
+}
+
+function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
+    const targetDateObj = DATES.find(d => d.gradeKey === changedGradeKey);
+    if (!targetDateObj) return;
+
+    const baseKey = targetDateObj.baseGradeKey;
+    const siblingDates = DATES.filter(d => d.baseGradeKey === baseKey && d.gradeKey !== changedGradeKey);
+    if (siblingDates.length === 0) return;
+
+    const studentIdx = STUDENTS.findIndex(s => s.id === studentId);
+    const jBody = document.getElementById('jBody');
+    const rowTr = (studentIdx !== -1 && jBody) ? jBody.querySelectorAll('tr')[studentIdx] : null;
+
+    if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
+
+    siblingDates.forEach(sib => {
+        const key = sib.gradeKey;
+        const oldVal = (JOURNAL.grades[studentId][key] || '').toUpperCase().trim();
+        const gradeOnly = oldVal.replace(/^(СП|Н|Б|П|О)\s*/, '').trim();
+        const updatedVal = newPrefix ? (gradeOnly ? newPrefix + gradeOnly : newPrefix) : gradeOnly;
+
+        if (oldVal === updatedVal) return;
+
+        JOURNAL.grades[studentId][key] = updatedVal;
+
+        if (!updatedVal) {
+            delete JOURNAL.gradeTimestamps[studentId][key];
+        } else {
+            JOURNAL.gradeTimestamps[studentId][key] = getSafeNow();
+        }
+
+        if (rowTr) {
+            const colIdx = DATES.findIndex(d => d.gradeKey === key);
+            const td = rowTr.querySelector('td[data-col="' + colIdx + '"]');
+            if (td) {
+                const inp = td.querySelector('input');
+                const disp = td.querySelector('.display-layer');
+                if (inp) inp.value = updatedVal;
+                if (disp) disp.innerHTML = makeGradeDisplay(updatedVal);
+            }
+        }
+    });
+}
+
 async function upg(studentId, gradeKey, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
@@ -2442,6 +2493,10 @@ async function upg(studentId, gradeKey, inputElement) {
     } else {
         JOURNAL.gradeTimestamps[studentId][gradeKey] = getSafeNow();
     }
+
+    // Автоматически проставляем/снимаем пропуск во всех столбцах этого урока
+    const attendancePrefix = extractAttendancePrefix(up);
+    syncAttendanceAcrossLesson(studentId, gradeKey, attendancePrefix);
 
     // Оригинальная визуальная задержка (серый текст + рамка на 150 мс -> цветной квадратик)
     const displayLayer = inputElement.previousElementSibling;
