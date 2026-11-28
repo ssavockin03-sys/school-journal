@@ -2673,6 +2673,20 @@ async function addLessonColumn() {
     if (!JOURNAL.lessonTypes) JOURNAL.lessonTypes = {};
     JOURNAL.lessonTypes[newKey] = 'ОТВ';
 
+    // Подтягиваем уже стоящие пропуски из основного столбца этого урока
+    const baseZeroKey = baseGradeKey + '_0';
+    STUDENTS.forEach(student => {
+        const existingVal = (JOURNAL.grades[student.id] || {})[baseZeroKey] || '';
+        const prefix = extractAttendancePrefix(existingVal);
+        if (prefix) {
+            if (!JOURNAL.grades[student.id]) JOURNAL.grades[student.id] = {};
+            JOURNAL.grades[student.id][newKey] = prefix;
+            if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+            if (!JOURNAL.gradeTimestamps[student.id]) JOURNAL.gradeTimestamps[student.id] = {};
+            JOURNAL.gradeTimestamps[student.id][newKey] = getSafeNow();
+        }
+    });
+
     DATES = await buildDatesForPeriod(ACTIVE_PERIOD_INDEX);
     await saveJournal();
     closeLessonTypePopup();
@@ -2684,6 +2698,7 @@ async function addLessonColumn() {
         safeCall(centerOnToday);
     });
 }
+
 
 async function deleteLessonColumn() {
     const { gradeKey, baseGradeKey } = currentLessonTypeContext;
