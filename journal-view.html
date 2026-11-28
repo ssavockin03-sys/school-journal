@@ -48,17 +48,20 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     background: #FFFFFF;
     flex-shrink: 0;
 }
+.period-tabs-wrapper::before,
 .period-tabs-wrapper::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4px;
+    bottom: -6px;
+    width: 18px;
+    height: 10px;
     background: #FFFFFF;
     pointer-events: none;
-    z-index: 1;
+    z-index: 10;
 }
+.period-tabs-wrapper::before { left: 0; }
+.period-tabs-wrapper::after { right: 0; }
+
 
 
 
