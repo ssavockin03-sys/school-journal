@@ -2030,15 +2030,32 @@
 
             let displayGrades = [];
             const sg = (journal.grades && journal.grades[CURRENT_STUDENT.id]) || {};
-            Object.entries(sg).forEach(([key, val]) => {
+            const sortedEntries = Object.entries(sg).sort((a, b) => {
+                const [dA, lA = '0', sA = '0'] = String(a).split('_');
+                const [dB, lB = '0', sB = '0'] = String(b).split('_');
+                if (dA !== dB) return dA.localeCompare(dB);
+                if (Number(lA) !== Number(lB)) return Number(lA) - Number(lB);
+                return Number(sA) - Number(sB);
+            });
+
+            const seenLessonPresences = new Set();
+            sortedEntries.forEach(([key, val]) => {
                 if (!val) return;
+                const parts = String(key).split('_');
+                const dateStr = parts;
                 if (range) {
-                    const dateStr = key.split('_')[0];
                     if (dateStr < range.start || dateStr > range.end) return;
                 }
                 const cell = parseCell(val);
                 if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade' });
-                if (cell.presence) displayGrades.push({ val: cell.presence, key, kind: 'presence' });
+                if (cell.presence) {
+                    const baseLessonKey = parts.length >= 2 ? `${parts}_${parts}` : parts;
+                    const presSig = `${baseLessonKey}__${cell.presence}`;
+                    if (!seenLessonPresences.has(presSig)) {
+                        seenLessonPresences.add(presSig);
+                        displayGrades.push({ val: cell.presence, key, kind: 'presence' });
+                    }
+                }
             });
             
             displayGrades.sort((a, b) => {
@@ -2048,6 +2065,7 @@
                 if (Number(lA) !== Number(lB)) return Number(lA) - Number(lB);
                 return Number(sA) - Number(sB);
             });
+
 
             const avg = calcAverageFromValues(displayGrades.map(x => x.val));
 
