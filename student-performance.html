@@ -1723,19 +1723,26 @@
                             }
                         }
 
+                        const seenPresences = new Set();
                         const dayItems = all.filter(g => {
                             if (String(g.subject || '').trim().toLowerCase() !== subjLower) return false;
                             if (matchedGroupKeys.length > 0) return matchedGroupKeys.includes(g.key);
                             return occurrenceIdx === 0 && g.key === dateStr;
                         }).sort((a, b) => {
                             // Сначала сортируем по порядку работ на уроке (_0, _1, _2...), внутри одной колонки — пропуск перед оценкой
-                            const subA = parseInt(String(a.key).split('_')[2] || '0', 10);
-                            const subB = parseInt(String(b.key).split('_')[2] || '0', 10);
+                            const subA = parseInt(String(a.key).split('_') || '0', 10);
+                            const subB = parseInt(String(b.key).split('_') || '0', 10);
                             if (!isNaN(subA) && !isNaN(subB) && subA !== subB) return subA - subB;
                             const orderA = a.kind === 'presence' ? 0 : 1;
                             const orderB = b.kind === 'presence' ? 0 : 1;
                             return orderA - orderB;
+                        }).filter(item => {
+                            if (item.kind !== 'presence') return true;
+                            if (seenPresences.has(item.presence)) return false;
+                            seenPresences.add(item.presence);
+                            return true;
                         });
+
 
 
                         let gradesWrap = '';
