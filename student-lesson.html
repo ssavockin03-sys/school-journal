@@ -1049,9 +1049,24 @@
             });
 
             const exactBase = `${dateStr}_${lessonNum}`;
-            const matchedKeys = lessonGroupsMap.has(exactBase)
+            let matchedKeys = lessonGroupsMap.has(exactBase)
                 ? lessonGroupsMap.get(exactBase)
                 : (sortedGroups.at(occIdx) ? sortedGroups.at(occIdx).at(1) : []);
+
+            const activeBase = matchedKeys.length > 0
+                ? String(matchedKeys.at(0)).split('_').slice(0, 2).join('_')
+                : exactBase;
+
+            // Исключаем удалённые в журнале столбцы
+            matchedKeys = matchedKeys.filter(k => {
+                if (journal && journal.lessons && journal.lessons[k] && journal.lessons[k].deleted) return false;
+                return true;
+            });
+
+            // Гарантируем, что базовый первый столбец (_0) всегда присутствует на первом месте
+            if (activeBase && activeBase.includes('_') && !matchedKeys.includes(`${activeBase}_0`)) {
+                matchedKeys.unshift(`${activeBase}_0`);
+            }
 
             const primaryKey = matchedKeys.find(k => String(k).endsWith('_0')) || matchedKeys.at(0) || null;
             const lessonRecord = (journal && journal.lessons && primaryKey && journal.lessons[primaryKey]) || {};
