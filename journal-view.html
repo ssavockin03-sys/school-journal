@@ -2672,14 +2672,18 @@ async function addLessonColumn() {
     if (!JOURNAL.lessonTypes) JOURNAL.lessonTypes = {};
     JOURNAL.lessonTypes[newKey] = 'ОТВ';
 
-    // Подтягиваем уже стоящие пропуски из основного столбца этого урока
-    const baseZeroKey = baseGradeKey + '_0';
+    // Подтягиваем пропуск из любого уже существующего столбца этого урока (_0, _1, _2...)
+    const existingKeys = DATES.filter(d => d.baseGradeKey === baseGradeKey).map(d => d.gradeKey);
     STUDENTS.forEach(student => {
-        const existingVal = (JOURNAL.grades[student.id] || {})[baseZeroKey] || '';
-        const prefix = extractAttendancePrefix(existingVal);
-        if (prefix) {
+        const sg = JOURNAL.grades[student.id] || {};
+        let foundPrefix = '';
+        for (const k of existingKeys) {
+            const p = extractAttendancePrefix(sg[k] || '');
+            if (p) { foundPrefix = p; break; }
+        }
+        if (foundPrefix) {
             if (!JOURNAL.grades[student.id]) JOURNAL.grades[student.id] = {};
-            JOURNAL.grades[student.id][newKey] = prefix;
+            JOURNAL.grades[student.id][newKey] = foundPrefix;
             if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
             if (!JOURNAL.gradeTimestamps[student.id]) JOURNAL.gradeTimestamps[student.id] = {};
             JOURNAL.gradeTimestamps[student.id][newKey] = getSafeNow();
