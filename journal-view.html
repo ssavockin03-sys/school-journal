@@ -2441,6 +2441,8 @@ function fillFillers() {
     } else if (headerActions) {
         headerActions.style.marginRight = '0px';
     }
+    const headerActions = document.getElementById('loadHeaderActions');
+    if (headerActions) headerActions.style.marginRight = '0px';
     const scrollWidth = journalScroll.clientWidth;
     const fioWrapper = document.querySelector('.fio-table-wrapper');
     const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 210;
