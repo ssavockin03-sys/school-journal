@@ -984,10 +984,12 @@ function runLoadingSequence() {
     });
 
     setTimeout(() => safeCall(() => {
+        if (typeof fillFillers === 'function') fillFillers();
         reveal(document.getElementById('loadPeriodTabsWrapper'));
         reveal(document.getElementById('periodTabs'));
         reveal(document.getElementById('loadBtnImport'));
     }), 150);
+
 
 
     setTimeout(() => safeCall(() => {
