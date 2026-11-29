@@ -2448,9 +2448,9 @@ function fillFillers() {
     // Выравниваем правый край кнопки «импорт» строго по правой границе ячеек (до скроллбара)
     const headerActions = document.getElementById('loadHeaderActions');
     const panelRightWrapper = document.getElementById('panelRightWrapper');
-    if (headerActions && leftCollapsed && !isMobileView()) {
-        headerActions.style.marginLeft = '0px';
-        headerActions.style.marginRight = 'auto';
+    if (headerActions && (leftCollapsed || rightCollapsed) && !isMobileView()) {
+        headerActions.style.marginLeft = 'auto';
+        headerActions.style.marginRight = '0px';
     } else if (headerActions && panelRightWrapper && !isMobileView()) {
         headerActions.style.marginLeft = 'auto';
         const scrollbarW = journalScroll.offsetWidth - journalScroll.clientWidth;
@@ -2459,6 +2459,7 @@ function fillFillers() {
         headerActions.style.marginLeft = 'auto';
         headerActions.style.marginRight = '0px';
     }
+
 
 
 
