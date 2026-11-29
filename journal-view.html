@@ -525,6 +525,21 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .grade-3 { background: #FB923C !important; }
 .bad-grade { background: #DC2626 !important; }
 
+body.plain-grades .grade-box,
+body.plain-grades .double-grade-box {
+    background: transparent !important;
+    color: #000000 !important;
+    font-weight: 400 !important;
+}
+body.plain-grades .slash-divider {
+    color: #000000 !important;
+    font-weight: 400 !important;
+}
+body.plain-grades .status-letter {
+    color: #000000 !important;
+}
+
+
 .status-letter { position: absolute; top: 0; left: 3px; color: #DC2626 !important; font-size: 13px !important; font-weight: 400 !important; pointer-events: none; z-index: 4; background: transparent !important; border: none !important; padding: 0 !important; line-height: 1; }
 
 .marks-table td.highlight-cross, .fio-table td.highlight-cross { background-color: #EFF6FF !important; }
