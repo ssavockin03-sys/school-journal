@@ -1251,6 +1251,16 @@ function showToast(message) {
     }, 2500);
 }
 
+let PLAIN_GRADES_MODE = false;
+function togglePlainGrades() {
+    PLAIN_GRADES_MODE = !PLAIN_GRADES_MODE;
+    document.body.classList.toggle('plain-grades', PLAIN_GRADES_MODE);
+    const btn = document.getElementById('btnPlainGrades');
+    if (btn) {
+        btn.style.background = PLAIN_GRADES_MODE ? 'rgba(37, 99, 235, 0.12)' : '';
+    }
+}
+
 let JOURNAL_ZOOM = 100;
 function changeJournalZoom(delta) {
     JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
@@ -1263,6 +1273,7 @@ function changeJournalZoom(delta) {
         else { fillFillers(); fillPlanFillers(); }
     });
 }
+
 
 function isMobileView() {
 
