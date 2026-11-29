@@ -3099,7 +3099,26 @@ document.addEventListener('mousedown', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLessonTypePopup(); });
 
+function syncImportBtnPosition() {
+    const headerActions = document.getElementById('loadHeaderActions');
+    const panelsContainer = document.getElementById('panelsContainer');
+    const journalScroll = document.getElementById('journalScroll');
+    if (!headerActions || !panelsContainer) return;
+    if (isMobileView() || SUMMARY_MODE || rightCollapsed) {
+        headerActions.style.marginRight = '0px';
+        return;
+    }
+    const innerWidth = panelsContainer.clientWidth - 36;
+    const scrollbarW = journalScroll ? (journalScroll.offsetWidth - journalScroll.clientWidth) : 20;
+    if (leftCollapsed) {
+        headerActions.style.marginRight = Math.max(0, Math.round(innerWidth + scrollbarW)) + 'px';
+    } else {
+        headerActions.style.marginRight = Math.max(0, Math.round(innerWidth / 2 + scrollbarW)) + 'px';
+    }
+}
+
 function toggleLeftPanel() {
+
     if (SUMMARY_MODE) return;
     if (isMobileView()) { switchMobileView('plan'); return; }
     const container = document.getElementById('panelsContainer');
