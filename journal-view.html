@@ -2448,12 +2448,18 @@ function fillFillers() {
     // Выравниваем правый край кнопки «импорт» строго по правой границе ячеек (до скроллбара)
     const headerActions = document.getElementById('loadHeaderActions');
     const panelRightWrapper = document.getElementById('panelRightWrapper');
-    if (headerActions && panelRightWrapper && !isMobileView()) {
+    if (headerActions && leftCollapsed && !isMobileView()) {
+        headerActions.style.marginLeft = '0px';
+        headerActions.style.marginRight = 'auto';
+    } else if (headerActions && panelRightWrapper && !isMobileView()) {
+        headerActions.style.marginLeft = 'auto';
         const scrollbarW = journalScroll.offsetWidth - journalScroll.clientWidth;
         headerActions.style.marginRight = Math.round(panelRightWrapper.getBoundingClientRect().width + scrollbarW) + 'px';
     } else if (headerActions) {
+        headerActions.style.marginLeft = 'auto';
         headerActions.style.marginRight = '0px';
     }
+
 
 
 
