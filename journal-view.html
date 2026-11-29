@@ -2508,6 +2508,10 @@ function fillFillersSummary() {
     const journalScroll = document.getElementById('journalScroll');
     if (!mRow || !jBody || !journalScroll) return;
 
+    const headerActions = document.getElementById('loadHeaderActions');
+    if (headerActions) headerActions.style.marginRight = '0px';
+
+
     mRow.querySelectorAll('.col-filler-head').forEach(el => el.remove());
     jBody.querySelectorAll('td.col-filler-body').forEach(el => el.remove());
 
