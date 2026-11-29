@@ -3110,16 +3110,12 @@ function syncImportBtnPosition() {
     const panelsContainer = document.getElementById('panelsContainer');
     const journalScroll = document.getElementById('journalScroll');
     if (!headerActions || !panelsContainer) return;
-    if (isMobileView() || SUMMARY_MODE || rightCollapsed) {
+    if (isMobileView() || SUMMARY_MODE || rightCollapsed || leftCollapsed) {
         headerActions.style.marginLeft = 'auto';
         headerActions.style.marginRight = '0px';
         return;
     }
-    if (leftCollapsed) {
-        headerActions.style.marginLeft = '0px';
-        headerActions.style.marginRight = 'auto';
-        return;
-    }
+
     headerActions.style.marginLeft = 'auto';
     const innerWidth = panelsContainer.clientWidth - 36;
     const scrollbarW = journalScroll ? (journalScroll.offsetWidth - journalScroll.clientWidth) : 20;
