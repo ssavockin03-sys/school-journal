@@ -2443,14 +2443,16 @@ function fillFillers() {
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
 
-    // Выравниваем правый край кнопки «импорт» строго по правой границе левой панели журнала
+    // Выравниваем правый край кнопки «импорт» строго по правой границе ячеек (до скроллбара)
     const headerActions = document.getElementById('loadHeaderActions');
     const panelRightWrapper = document.getElementById('panelRightWrapper');
     if (headerActions && panelRightWrapper && !isMobileView()) {
-        headerActions.style.marginRight = Math.round(panelRightWrapper.getBoundingClientRect().width) + 'px';
+        const scrollbarW = journalScroll.offsetWidth - journalScroll.clientWidth;
+        headerActions.style.marginRight = Math.round(panelRightWrapper.getBoundingClientRect().width + scrollbarW) + 'px';
     } else if (headerActions) {
         headerActions.style.marginRight = '0px';
     }
+
 
 
     const freeSpace = scrollWidth - fioWidth - marksWidth;
