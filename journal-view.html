@@ -3300,27 +3300,24 @@ function toggleLeftPanel() {
     syncImportBtnPosition();
     updateTabIcons();
 
-
     if (toggleRestoreTimer) clearTimeout(toggleRestoreTimer);
-    toggleRestoreTimer = setTimeout(() => {
-        toggleRestoreTimer = null;
-        safeCall(fillFillers);
-        safeCall(fillPlanFillers);
-        if (journalScroll) {
-            journalScroll.scrollLeft = savedScrollLeft;
-            journalScroll.scrollTop = savedScrollTop;
-        }
-        if (panelRight) panelRight.scrollTop = savedPlanTop;
-        if (journalObserver) {
-            const jw = document.getElementById('journalScroll');
-            if (jw) journalObserver.observe(jw);
-        }
-        if (planObserver) {
-            const prw = document.getElementById('panelRightWrapper');
-            if (prw) planObserver.observe(prw);
-        }
-    }, 350);
+    safeCall(fillFillers);
+    safeCall(fillPlanFillers);
+    if (journalScroll) {
+        journalScroll.scrollLeft = savedScrollLeft;
+        journalScroll.scrollTop = savedScrollTop;
+    }
+    if (panelRight) panelRight.scrollTop = savedPlanTop;
+    if (journalObserver) {
+        const jw = document.getElementById('journalScroll');
+        if (jw) journalObserver.observe(jw);
+    }
+    if (planObserver) {
+        const prw = document.getElementById('panelRightWrapper');
+        if (prw) planObserver.observe(prw);
+    }
 }
+
 
 function toggleRightPanel() {
     if (SUMMARY_MODE) return;
