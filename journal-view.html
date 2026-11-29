@@ -2434,6 +2434,13 @@ function fillFillers() {
     const journalScroll = document.getElementById('journalScroll');
     if (!journalScroll) return;
     if (isMobileView() && MOBILE_VIEW !== 'journal') return;
+    const headerActions = document.getElementById('loadHeaderActions');
+    const panelRightWrapper = document.getElementById('panelRightWrapper');
+    if (headerActions && panelRightWrapper && !isMobileView()) {
+        headerActions.style.marginRight = panelRightWrapper.getBoundingClientRect().width + 'px';
+    } else if (headerActions) {
+        headerActions.style.marginRight = '0px';
+    }
     const scrollWidth = journalScroll.clientWidth;
     const fioWrapper = document.querySelector('.fio-table-wrapper');
     const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 210;
