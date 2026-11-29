@@ -3105,17 +3105,21 @@ function syncImportBtnPosition() {
     const journalScroll = document.getElementById('journalScroll');
     if (!headerActions || !panelsContainer) return;
     if (isMobileView() || SUMMARY_MODE || rightCollapsed) {
+        headerActions.style.marginLeft = 'auto';
         headerActions.style.marginRight = '0px';
         return;
     }
+    if (leftCollapsed) {
+        headerActions.style.marginLeft = '0px';
+        headerActions.style.marginRight = 'auto';
+        return;
+    }
+    headerActions.style.marginLeft = 'auto';
     const innerWidth = panelsContainer.clientWidth - 36;
     const scrollbarW = journalScroll ? (journalScroll.offsetWidth - journalScroll.clientWidth) : 20;
-    if (leftCollapsed) {
-        headerActions.style.marginRight = Math.max(0, Math.round(innerWidth + scrollbarW)) + 'px';
-    } else {
-        headerActions.style.marginRight = Math.max(0, Math.round(innerWidth / 2 + scrollbarW)) + 'px';
-    }
+    headerActions.style.marginRight = Math.max(0, Math.round(innerWidth / 2 + scrollbarW)) + 'px';
 }
+
 
 function toggleLeftPanel() {
 
