@@ -2434,23 +2434,26 @@ function fillFillers() {
     const journalScroll = document.getElementById('journalScroll');
     if (!journalScroll) return;
     if (isMobileView() && MOBILE_VIEW !== 'journal') return;
-    const headerActions = document.getElementById('loadHeaderActions');
-    const panelRightWrapper = document.getElementById('panelRightWrapper');
-    if (headerActions && panelRightWrapper && !isMobileView()) {
-        headerActions.style.marginRight = panelRightWrapper.getBoundingClientRect().width + 'px';
-    } else if (headerActions) {
-        headerActions.style.marginRight = '0px';
-    }
-    const headerActions = document.getElementById('loadHeaderActions');
-    if (headerActions) headerActions.style.marginRight = '0px';
     const scrollWidth = journalScroll.clientWidth;
     const fioWrapper = document.querySelector('.fio-table-wrapper');
     const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 210;
     const marksWrapper = document.querySelector('.marks-table-wrapper');
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
+
+    // Выравниваем правый край кнопки «импорт» строго по правому краю таблицы с оценками
+    const headerActions = document.getElementById('loadHeaderActions');
+    const tabsWrapper = document.getElementById('loadPeriodTabsWrapper');
+    if (headerActions && tabsWrapper) {
+        const wrapperRect = tabsWrapper.getBoundingClientRect();
+        const marksRight = marksWrapper.getBoundingClientRect().right;
+        const rightOffset = Math.max(0, Math.round(wrapperRect.right - 18 - marksRight));
+        headerActions.style.marginRight = rightOffset + 'px';
+    }
+
     const freeSpace = scrollWidth - fioWidth - marksWidth;
     if (freeSpace <= 0) return;
+
     const colW = getFillerColWidth();
     const fullCols = Math.floor(freeSpace / colW);
     const remainder = Math.round(freeSpace - fullCols * colW);
