@@ -2441,15 +2441,15 @@ function fillFillers() {
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
 
-    // Выравниваем правый край кнопки «импорт» строго по правому краю таблицы с оценками
+    // Выравниваем правый край кнопки «импорт» строго по правой границе левой панели журнала
     const headerActions = document.getElementById('loadHeaderActions');
-    const tabsWrapper = document.getElementById('loadPeriodTabsWrapper');
-    if (headerActions && tabsWrapper) {
-        const wrapperRect = tabsWrapper.getBoundingClientRect();
-        const marksRight = marksWrapper.getBoundingClientRect().right;
-        const rightOffset = Math.max(0, Math.round(wrapperRect.right - 18 - marksRight));
-        headerActions.style.marginRight = rightOffset + 'px';
+    const panelRightWrapper = document.getElementById('panelRightWrapper');
+    if (headerActions && panelRightWrapper && !isMobileView()) {
+        headerActions.style.marginRight = Math.round(panelRightWrapper.getBoundingClientRect().width) + 'px';
+    } else if (headerActions) {
+        headerActions.style.marginRight = '0px';
     }
+
 
     const freeSpace = scrollWidth - fioWidth - marksWidth;
     if (freeSpace <= 0) return;
