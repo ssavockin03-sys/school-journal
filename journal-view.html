@@ -3174,7 +3174,9 @@ function toggleRightPanel() {
         const tl = document.getElementById('tabLeft');
         if (tl) tl.classList.remove('active');
     }
+    syncImportBtnPosition();
     updateTabIcons();
+
 
     if (toggleRestoreTimer) clearTimeout(toggleRestoreTimer);
     toggleRestoreTimer = setTimeout(() => {
