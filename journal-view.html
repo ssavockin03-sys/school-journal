@@ -1236,7 +1236,21 @@ function showToast(message) {
     }, 2500);
 }
 
+let JOURNAL_ZOOM = 100;
+function changeJournalZoom(delta) {
+    JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
+    const label = document.getElementById('journalZoomValue');
+    if (label) label.textContent = JOURNAL_ZOOM + ' %';
+    const mc = document.getElementById('mainContent');
+    if (mc) mc.style.zoom = (JOURNAL_ZOOM / 100);
+    safeCall(() => {
+        if (SUMMARY_MODE) fillFillersSummary();
+        else { fillFillers(); fillPlanFillers(); }
+    });
+}
+
 function isMobileView() {
+
     return window.matchMedia('(max-width: 1100px)').matches;
 }
 
