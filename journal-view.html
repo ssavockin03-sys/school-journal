@@ -2517,7 +2517,18 @@ function fillFillersSummary() {
     const marksWrapper = document.querySelector('.marks-table-wrapper');
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
+
+    const headerActions = document.getElementById('loadHeaderActions');
+    const tabsWrapper = document.getElementById('loadPeriodTabsWrapper');
+    if (headerActions && tabsWrapper) {
+        const wrapperRect = tabsWrapper.getBoundingClientRect();
+        const marksRight = marksWrapper.getBoundingClientRect().right;
+        const rightOffset = Math.max(0, Math.round(wrapperRect.right - 18 - marksRight));
+        headerActions.style.marginRight = rightOffset + 'px';
+    }
+
     const freeSpace = scrollWidth - fioWidth - marksWidth;
+
     if (freeSpace <= 0) return;
 
     const colW = getFillerColWidth();
