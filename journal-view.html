@@ -20,8 +20,18 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .top-nav a:hover { color: #1D4ED8; text-decoration: underline; }
 .top-nav .sep { color: #CBD5E1; font-size: 12px; }
 .top-nav .current { color: #2563EB; font-weight: 500; }
-.header-bar { padding: 4px 30px 16px 30px; background: #F4F6F8; flex-shrink: 0; }
+.header-bar {
+    padding: 4px 30px 16px 30px;
+    background: #F4F6F8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
 .header-grid { display: inline-grid; grid-template-columns: max-content max-content; column-gap: 40px; row-gap: 8px; align-items: center; }
+.header-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dropdown { position: relative; display: inline-block; }
 .dropdown-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; background: transparent; border: none; font-size: 17.85px; font-weight: 700; color: #3B82F6; cursor: pointer; font-family: inherit; white-space: nowrap; letter-spacing: -0.4px; }
 .dropdown-trigger:hover { color: #2563EB; }
