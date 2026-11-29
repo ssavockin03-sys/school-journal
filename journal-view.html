@@ -176,11 +176,35 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     flex-shrink: 0;
 }
 
-.icon-actions { display: inline-flex; align-items: center; gap: 2px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 2px; }
-.icon-action-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: transparent; border: none; border-radius: 4px; color: #64748B; cursor: pointer; font-family: inherit; }
-.icon-action-btn:hover { background: #F1F5F9; color: #1E293B; }
-.icon-action-btn svg { width: 15px; height: 15px; fill: currentColor; }
-.icon-action-btn .excel-icon { fill: #217346; }
+.icon-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    padding: 0;
+}
+.icon-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, background 0.15s ease;
+}
+.icon-action-btn:hover {
+    background: rgba(15, 23, 42, 0.05);
+    transform: translateY(-1px);
+}
+.icon-action-btn svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
 
 .mobile-view-tabs { display: none; }
 
