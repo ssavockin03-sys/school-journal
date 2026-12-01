@@ -1075,26 +1075,55 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
                     </div>
                     <div id="journalsClassesContainer"></div>
                 </div>
-                <div id="journalChooserScreen" class="journal-chooser-screen">
-                    <div class="chooser-header"><button class="back-btn" onclick="backToJournalsList()">← Назад</button><div class="chooser-title" id="chooserTitle">Класс</div></div>
-                    <div class="chooser-grid">
-                        <div class="chooser-column">
-                            <div class="chooser-column-header"><div class="chooser-column-title">Журнал за день</div><div class="month-nav"><button class="month-nav-btn" onclick="chooserPrevMonth()">‹ Пред</button><button class="month-nav-btn" onclick="chooserNextMonth()">След ›</button></div></div>
-                            <div class="month-label" id="chooserMonthLabel"></div>
-                            <table class="calendar-table"><thead><tr><th>П</th><th>В</th><th>С</th><th>Ч</th><th>П</th><th class="weekend">С</th><th class="weekend">В</th></tr></thead><tbody id="chooserDayCalendar"></tbody></table>
+
+                <div id="journalChooserScreen" class="journal-chooser-overlay" onclick="if(event.target===this) backToJournalsList()">
+                    <div class="journal-chooser-modal">
+                        <button type="button" class="chooser-close-circle" onclick="backToJournalsList()" title="Закрыть">×</button>
+                        <div class="chooser-header">
+                            <div class="chooser-title" id="chooserTitle">Класс</div>
                         </div>
-                        <div class="chooser-column">
-                            <div class="chooser-column-header"><div class="chooser-column-title">Журнал за неделю</div><div class="month-nav"><button class="month-nav-btn" onclick="chooserPrevMonthWeek()">‹ Пред</button><button class="month-nav-btn" onclick="chooserNextMonthWeek()">След ›</button></div></div>
-                            <div class="month-label" id="chooserMonthLabelWeek"></div>
-                            <table class="calendar-table"><thead><tr><th class="week-num-col">№ нед.</th><th>П</th><th>В</th><th>С</th><th>Ч</th><th>П</th><th class="weekend">С</th><th class="weekend">В</th></tr></thead><tbody id="chooserWeekCalendar"></tbody></table>
-                        </div>
-                        <div class="chooser-column">
-                            <div class="chooser-column-header"><div class="chooser-column-title">Журнал предмета</div></div>
-                            <div class="subjects-list-chooser" id="chooserSubjectsList"></div>
+                        <div class="chooser-grid">
+                            <div class="chooser-column">
+                                <div class="chooser-column-title">Журнал за день</div>
+                                <div class="month-nav-row">
+                                    <button type="button" class="month-nav-link" onclick="chooserPrevMonth()">‹Пред</button>
+                                    <button type="button" class="month-nav-link" onclick="chooserNextMonth()">След›</button>
+                                </div>
+                                <div class="month-label" id="chooserMonthLabel"></div>
+                                <table class="calendar-table">
+                                    <thead>
+                                        <tr><th>П</th><th>В</th><th>С</th><th>Ч</th><th>П</th><th class="weekend">С</th><th class="weekend">В</th></tr>
+                                    </thead>
+                                    <tbody id="chooserDayCalendar"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="chooser-column">
+                                <div class="chooser-column-title">Журнал за неделю</div>
+                                <div class="month-nav-row">
+                                    <button type="button" class="month-nav-link" onclick="chooserPrevMonthWeek()">‹Пред</button>
+                                    <button type="button" class="month-nav-link" onclick="chooserNextMonthWeek()">След›</button>
+                                </div>
+                                <div class="month-label" id="chooserMonthLabelWeek"></div>
+                                <table class="calendar-table">
+                                    <thead>
+                                        <tr><th class="week-num-col">№ нед.</th><th>П</th><th>В</th><th>С</th><th>Ч</th><th>П</th><th class="weekend">С</th><th class="weekend">В</th></tr>
+                                    </thead>
+                                    <tbody id="chooserWeekCalendar"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="chooser-column">
+                                <div class="chooser-column-title">Журнал предмета</div>
+                                <div class="subjects-box-wrapper">
+                                    <div class="subjects-list-chooser" id="chooserSubjectsList"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
 
             <div class="tab-panel" id="panel-periods">
                 <div class="periods-toolbar">
