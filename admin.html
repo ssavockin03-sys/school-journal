@@ -1954,17 +1954,118 @@ function extractParallel(n){const m=String(n).match(/^\s*(\d+)/);return m?parseI
 function normalizeClassName(n){return String(n).replace(/-/g,'').trim();}
 async function renderJournalsClasses(){const c=document.getElementById('journalsClassesContainer');const classes=await DB.getAll('classes');if(!classes.length){c.innerHTML='<div class="empty-classes"><h3>Нет классов</h3><p>Создайте на вкладке «Классы».</p></div>';return;}const groups={};classes.forEach(x=>{const p=extractParallel(x.name);if(p===null)return;if(!groups[p])groups[p]=[];groups[p].push(x);});const ps=Object.keys(groups).map(Number).sort((a,b)=>a-b);let html='<div class="classes-list"><div class="parallels-grid">';ps.forEach(p=>{html+=`<div class="parallel-column"><div class="parallel-number">${p}</div><div class="parallel-classes">`;groups[p].forEach(x=>{const dn=normalizeClassName(x.name);html+=`<button type="button" class="class-link" data-id="${escapeHtml(x.id)}" data-name="${escapeHtml(dn)}">${escapeHtml(dn)}</button>`;});html+='</div></div>';});html+='</div></div>';c.innerHTML=html;c.querySelectorAll('.class-link').forEach(b=>b.addEventListener('click',()=>openChooser(b.dataset.id,b.dataset.name)));}
 async function refreshJournalsTab(){document.getElementById('journalsListScreen').style.display='block';document.getElementById('journalChooserScreen').classList.remove('active');await renderJournalsClasses();}
-function openChooser(id,name){chooserClass={id,name};const now=new Date();chooserMonth=now.getMonth();chooserYear=now.getFullYear();chooserMonthWeek=now.getMonth();chooserYearWeek=now.getFullYear();document.getElementById('journalsListScreen').style.display='none';document.getElementById('journalChooserScreen').classList.add('active');document.getElementById('chooserTitle').textContent='Класс '+name;renderChooserDayCalendar();renderChooserWeekCalendar();renderChooserSubjects();window.scrollTo({top:0,behavior:'smooth'});}
-function backToJournalsList(){document.getElementById('journalChooserScreen').classList.remove('active');document.getElementById('journalsListScreen').style.display='block';}
+
+function openChooser(id,name){
+    chooserClass={id,name};
+    const now=new Date();
+    chooserMonth=now.getMonth();
+    chooserYear=now.getFullYear();
+    chooserMonthWeek=now.getMonth();
+    chooserYearWeek=now.getFullYear();
+    document.getElementById('journalChooserScreen').classList.add('active');
+    document.getElementById('chooserTitle').textContent='Класс '+name;
+    renderChooserDayCalendar();
+    renderChooserWeekCalendar();
+    renderChooserSubjects();
+}
+function backToJournalsList(){
+    document.getElementById('journalChooserScreen').classList.remove('active');
+}
+
 function chooserPrevMonth(){chooserMonth--;if(chooserMonth<0){chooserMonth=11;chooserYear--;}renderChooserDayCalendar();}
 function chooserNextMonth(){chooserMonth++;if(chooserMonth>11){chooserMonth=0;chooserYear++;}renderChooserDayCalendar();}
-function renderChooserDayCalendar(){document.getElementById('chooserMonthLabel').textContent=`${MONTH_NAMES[chooserMonth]} ${chooserYear}`;const tb=document.getElementById('chooserDayCalendar');tb.innerHTML='';const first=new Date(chooserYear,chooserMonth,1);const dim=new Date(chooserYear,chooserMonth+1,0).getDate();let sw=first.getDay()-1;if(sw<0)sw=6;const cells=[];for(let i=0;i<sw;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(d);for(let i=0;i<cells.length;i+=7){const tr=document.createElement('tr');for(let j=0;j<7;j++){const td=document.createElement('td');const day=cells[i+j];if(day===null||day===undefined)td.innerHTML='<button class="calendar-day-btn empty" disabled></button>';else{const isW=j===5||j===6;td.innerHTML=`<button class="calendar-day-btn${isW?' weekend':''}">${day}</button>`;}tr.appendChild(td);}tb.appendChild(tr);}}
+function renderChooserDayCalendar(){
+    document.getElementById('chooserMonthLabel').textContent=`${MONTH_NAMES[chooserMonth].toLowerCase()} ${chooserYear}`;
+    const tb=document.getElementById('chooserDayCalendar');
+    tb.innerHTML='';
+    const first=new Date(chooserYear,chooserMonth,1);
+    const dim=new Date(chooserYear,chooserMonth+1,0).getDate();
+    let sw=first.getDay()-1;
+    if(sw<0)sw=6;
+    const cells=[];
+    for(let i=0;i<sw;i++)cells.push(null);
+    for(let d=1;d<=dim;d++)cells.push(d);
+    for(let i=0;i<cells.length;i+=7){
+        const tr=document.createElement('tr');
+        for(let j=0;j<7;j++){
+            const td=document.createElement('td');
+            const day=cells[i+j];
+            if(day===null||day===undefined) td.innerHTML='<button type="button" class="calendar-day-btn empty" disabled></button>';
+            else{
+                const isW=j===5||j===6;
+                td.innerHTML=`<button type="button" class="calendar-day-btn${isW?' weekend':''}">${day}</button>`;
+            }
+            tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+    }
+}
+
 function chooserPrevMonthWeek(){chooserMonthWeek--;if(chooserMonthWeek<0){chooserMonthWeek=11;chooserYearWeek--;}renderChooserWeekCalendar();}
 function chooserNextMonthWeek(){chooserMonthWeek++;if(chooserMonthWeek>11){chooserMonthWeek=0;chooserYearWeek++;}renderChooserWeekCalendar();}
 function getWeekNumber(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const dayNum=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dayNum);const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-yearStart)/86400000)+1)/7);}
-function renderChooserWeekCalendar(){document.getElementById('chooserMonthLabelWeek').textContent=`${MONTH_NAMES[chooserMonthWeek]} ${chooserYearWeek}`;const tb=document.getElementById('chooserWeekCalendar');tb.innerHTML='';const first=new Date(chooserYearWeek,chooserMonthWeek,1);const dim=new Date(chooserYearWeek,chooserMonthWeek+1,0).getDate();let sw=first.getDay()-1;if(sw<0)sw=6;const cells=[];for(let i=0;i<sw;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(d);const rows=Math.ceil(cells.length/7);for(let row=0;row<rows;row++){const tr=document.createElement('tr');let mon=null;for(let j=0;j<7;j++){const day=cells[row*7+j];if(day!==null&&day!==undefined){const d=new Date(chooserYearWeek,chooserMonthWeek,day);const dow=(d.getDay()+6)%7;mon=new Date(d);mon.setDate(d.getDate()-dow);break;}}if(!mon)mon=new Date(chooserYearWeek,chooserMonthWeek,1);const wk=getWeekNumber(mon);const tdw=document.createElement('td');tdw.innerHTML=`<button class="week-num-btn">${wk}</button>`;tr.appendChild(tdw);for(let j=0;j<7;j++){const td=document.createElement('td');const day=cells[row*7+j];if(day===null||day===undefined)td.innerHTML='<button class="calendar-day-btn empty" disabled></button>';else{const isW=j===5||j===6;td.innerHTML=`<button class="calendar-day-btn${isW?' weekend':''}">${day}</button>`;}tr.appendChild(td);}tb.appendChild(tr);}}
-async function renderChooserSubjects(){const c=document.getElementById('chooserSubjectsList');c.innerHTML='';const subjects=await DB.getAll('subjects');const schedules=await DB.getAll('class_schedules');const classSchedules=schedules.filter(s=>s.class_id===chooserClass.id);const usedSubjects=new Set();classSchedules.forEach(cs=>{if(cs.grid){Object.keys(cs.grid).forEach(day=>{const lessons=cs.grid[day];if(lessons)Object.keys(lessons).forEach(num=>{const a=lessons[num];if(a&&a.subject)usedSubjects.add(a.subject);});});}});if(!usedSubjects.size){c.innerHTML='<div class="subjects-chooser-empty">Нет предметов в расписании</div>';return;}usedSubjects.forEach(name=>{const so=subjects.find(s=>s.name===name);if(!so)return;const b=document.createElement('button');b.type='button';b.className='subject-chooser-link';b.textContent=name;b.addEventListener('click',()=>{window.location.href='journal-view.html?class='+encodeURIComponent(chooserClass.id)+'&subject='+encodeURIComponent(so.id);});c.appendChild(b);});}
+function renderChooserWeekCalendar(){
+    document.getElementById('chooserMonthLabelWeek').textContent=`${MONTH_NAMES[chooserMonthWeek].toLowerCase()}, ${chooserYearWeek}`;
+    const tb=document.getElementById('chooserWeekCalendar');
+    tb.innerHTML='';
+    const first=new Date(chooserYearWeek,chooserMonthWeek,1);
+    const dim=new Date(chooserYearWeek,chooserMonthWeek+1,0).getDate();
+    const prevMonthDim=new Date(chooserYearWeek,chooserMonthWeek,0).getDate();
+    let sw=first.getDay()-1;
+    if(sw<0)sw=6;
+    const cells=[];
+    for(let i=sw-1;i>=0;i--) cells.push({day:prevMonthDim-i,other:true});
+    for(let d=1;d<=dim;d++) cells.push({day:d,other:false});
+    let nextDay=1;
+    while(cells.length%7!==0) cells.push({day:nextDay++,other:true});
+
+    const rows=cells.length/7;
+    for(let row=0;row<rows;row++){
+        const tr=document.createElement('tr');
+        const firstCell=cells[row*7];
+        const refDate=firstCell.other && firstCell.day>15
+            ? new Date(chooserYearWeek,chooserMonthWeek-1,firstCell.day)
+            : (firstCell.other ? new Date(chooserYearWeek,chooserMonthWeek+1,firstCell.day) : new Date(chooserYearWeek,chooserMonthWeek,firstCell.day));
+        const wk=getWeekNumber(refDate);
+        const tdw=document.createElement('td');
+        tdw.innerHTML=`<button type="button" class="week-num-btn">${wk}</button>`;
+        tr.appendChild(tdw);
+
+        for(let j=0;j<7;j++){
+            const td=document.createElement('td');
+            const cell=cells[row*7+j];
+            const isW=j===5||j===6;
+            const cls='calendar-day-btn'+(cell.other?' other-month':(isW?' weekend':''));
+            td.innerHTML=`<button type="button" class="${cls}">${cell.day}</button>`;
+            tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+    }
+}
+
+async function renderChooserSubjects(){
+    const c=document.getElementById('chooserSubjectsList');
+    c.innerHTML='';
+    const subjects=await DB.getAll('subjects');
+    const schedules=await DB.getAll('class_schedules');
+    const classSchedules=schedules.filter(s=>s.class_id===chooserClass.id);
+    const usedSubjects=new Set();
+    classSchedules.forEach(cs=>{if(cs.grid){Object.keys(cs.grid).forEach(day=>{const lessons=cs.grid[day];if(lessons)Object.keys(lessons).forEach(num=>{const a=lessons[num];if(a&&a.subject)usedSubjects.add(a.subject);});});}});
+    if(!usedSubjects.size){c.innerHTML='<div class="subjects-chooser-empty">Нет предметов в расписании</div>';return;}
+    const sorted=Array.from(usedSubjects).sort((a,b)=>a.localeCompare(b,'ru'));
+    sorted.forEach(name=>{
+        const so=subjects.find(s=>s.name===name);
+        if(!so)return;
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='subject-chooser-link';
+        b.textContent=name;
+        b.addEventListener('click',()=>{window.location.href='journal-view.html?class='+encodeURIComponent(chooserClass.id)+'&subject='+encodeURIComponent(so.id);});
+        c.appendChild(b);
+    });
+}
 function journalQuickAction(n){showToast(`«${n}» — в разработке`);}
+
 
 /* ============================ ПЕРИОДЫ ============================ */
 const periodModal=document.getElementById('periodModal');const periodForm=document.getElementById('periodForm');const periodId=document.getElementById('periodId');const periodName=document.getElementById('periodName');const periodSystem=document.getElementById('periodSystem');const periodsContainer=document.getElementById('periodsContainer');const periodsBody=document.getElementById('periodsBody');const periodsEmpty=document.getElementById('periodsEmpty');const periodsTable=document.querySelector('#panel-periods table');const periodModalTitle=document.getElementById('periodModalTitle');const periodSaveBtn=document.getElementById('periodSaveBtn');
