@@ -1154,9 +1154,24 @@ window.addEventListener('load', async () => {
     } catch (e) { console.error(e); showFatalError('Ошибка при инициализации.', e); }
 });
 
+function toggleTopUserMenu(e) {
+    if (e) e.stopPropagation();
+    const box = document.getElementById('topUserProfileBox');
+    if (box) box.classList.toggle('open');
+}
+function closeTopUserMenu() {
+    const box = document.getElementById('topUserProfileBox');
+    if (box) box.classList.remove('open');
+}
+document.addEventListener('click', function (e) {
+    const box = document.getElementById('topUserProfileBox');
+    if (box && !box.contains(e.target)) closeTopUserMenu();
+});
+
 function initTopTabs(){document.querySelectorAll('.d-nav-item').forEach(btn=>btn.addEventListener('click',(ev)=>{ev.preventDefault();document.querySelectorAll('.d-nav-item').forEach(b=>b.classList.remove('active'));btn.classList.add('active');ACTIVE_TOP_TAB=btn.dataset.toptab;renderSubTabs();}));renderSubTabs();}
-function renderSubTabs(){const c=document.getElementById('subHeaderInner');c.innerHTML='';const items=SUB_TABS[ACTIVE_TOP_TAB]||[];items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='d-sub-item'+(item.id===ACTIVE_SUB_TAB?' active':'');b.textContent=item.label;b.dataset.subtab=item.id;b.addEventListener('click',()=>switchSubTab(item.id));c.appendChild(b);});if(items.length&&!items.some(i=>i.id===ACTIVE_SUB_TAB))switchSubTab(items[0].id);else switchSubTab(ACTIVE_SUB_TAB);}
-function switchSubTab(id){ACTIVE_SUB_TAB=id;document.querySelectorAll('.d-sub-item').forEach(b=>b.classList.toggle('active',b.dataset.subtab===id));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));const panel=document.getElementById('panel-'+id);if(panel)panel.classList.add('active');const meta=(SUB_TABS[ACTIVE_TOP_TAB]||[]).find(i=>i.id===id);document.getElementById('pageTitle').textContent=meta?meta.label:'';if(id==='classes')renderClasses();if(id==='people')renderPeopleTab();if(id==='subjects')renderSubjects();if(id==='rooms')renderRooms();if(id==='bells')refreshBellsTab();if(id==='schedule')refreshScheduleTab();if(id==='journals')refreshJournalsTab();if(id==='periods')renderPeriods();}
+function renderSubTabs(){const c=document.getElementById('subHeaderInner');c.innerHTML='';const items=SUB_TABS[ACTIVE_TOP_TAB]||[];items.forEach(item=>{const li=document.createElement('li');li.className='header-submenu__item'+(item.id===ACTIVE_SUB_TAB?' header-submenu__item_active':'');li.dataset.subtab=item.id;const a=document.createElement('a');a.href='#';a.className='header-submenu__link';a.textContent=item.label;a.addEventListener('click',(e)=>{e.preventDefault();switchSubTab(item.id);});li.appendChild(a);c.appendChild(li);});if(items.length&&!items.some(i=>i.id===ACTIVE_SUB_TAB))switchSubTab(items[0].id);else switchSubTab(ACTIVE_SUB_TAB);}
+function switchSubTab(id){ACTIVE_SUB_TAB=id;document.querySelectorAll('.header-submenu__item').forEach(li=>li.classList.toggle('header-submenu__item_active',li.dataset.subtab===id));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));const panel=document.getElementById('panel-'+id);if(panel)panel.classList.add('active');const meta=(SUB_TABS[ACTIVE_TOP_TAB]||[]).find(i=>i.id===id);document.getElementById('pageTitle').textContent=meta?meta.label:'';if(id==='classes')renderClasses();if(id==='people')renderPeopleTab();if(id==='subjects')renderSubjects();if(id==='rooms')renderRooms();if(id==='bells')refreshBellsTab();if(id==='schedule')refreshScheduleTab();if(id==='journals')refreshJournalsTab();if(id==='periods')renderPeriods();}
+
 
 /* ============================ ПРЕДМЕТЫ ============================ */
 const subjectForm=document.getElementById('subjectForm');const subjectNameInput=document.getElementById('subjectName');const subjectDirectionInput=document.getElementById('subjectDirection');const subjectsBody=document.getElementById('subjectsBody');const subjectsEmpty=document.getElementById('subjectsEmpty');const subjectsTable=document.getElementById('subjectsTable');const editModal=document.getElementById('editModal');const editSubjectForm=document.getElementById('editSubjectForm');const editSubjectId=document.getElementById('editSubjectId');const editSubjectName=document.getElementById('editSubjectName');const editSubjectDirection=document.getElementById('editSubjectDirection');
