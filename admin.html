@@ -637,6 +637,40 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
     overflow-y: scroll;
     padding: 4px 6px;
 }
+.subjects-box-wrapper::-webkit-scrollbar {
+    width: 15px;
+}
+.subjects-box-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+.subjects-box-wrapper::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-left: 2px solid #f1f1f1;
+    border-right: 2px solid #f1f1f1;
+    border-radius: 0;
+}
+.subjects-box-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+.subjects-box-wrapper::-webkit-scrollbar-button:single-button {
+    background-color: #f1f1f1;
+    display: block;
+    height: 15px;
+    width: 15px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 7px 5px;
+}
+.subjects-box-wrapper::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 8 5'%3E%3Cpolygon points='4,0 8,5 0,5' fill='%23606060'/%3E%3C/svg%3E");
+}
+.subjects-box-wrapper::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 8 5'%3E%3Cpolygon points='0,0 8,0 4,5' fill='%23606060'/%3E%3C/svg%3E");
+}
+.subjects-box-wrapper::-webkit-scrollbar-button:single-button:hover {
+    background-color: #dadada;
+}
+
 .subjects-list-chooser {
     display: flex;
     flex-direction: column;
