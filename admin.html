@@ -503,13 +503,22 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
     background: #ffffff;
 }
 .chooser-column {
+    position: relative;
     padding: 0 16px;
-    border-right: 1px solid #595959;
 }
-
-
+.chooser-column:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background: #595959;
+    transform: scaleX(0.5);
+    transform-origin: right center;
+}
 .chooser-column:first-child { padding-left: 4px; }
-.chooser-column:last-child { border-right: none; padding-right: 4px; }
+.chooser-column:last-child { padding-right: 4px; }
 
 .chooser-column-title {
     font-size: 17.36px;
