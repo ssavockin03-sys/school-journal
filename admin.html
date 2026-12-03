@@ -415,20 +415,185 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
 .btn-save-schedule { height: 50px; padding: 0 36px; background: linear-gradient(135deg, #1976d2, #2196f3); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 10px; }
 .schedule-info { background: #f0f4f9; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #4a5a72; }
 
-.year-banner { display: flex; align-items: center; gap: 12px; background: #f0f4f9; padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; }
-.year-banner-text { font-size: 15px; font-weight: 600; color: #2a3a52; }
-.year-badge { display: inline-flex; align-items: center; gap: 6px; background: #00bfa5; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.quick-actions { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
-.btn-quick { padding: 9px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; color: #2a3a52; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.btn-quick:hover { border-color: #1976d2; color: #1976d2; background: #f0f5ff; }
+/* Внутренние табы (Классы, Поурочное планирование и т.д.) */
+.journal-subtabs {
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid #d9d9d9;
+    margin-bottom: 14px;
+    padding-left: 2px;
+    gap: 2px;
+}
+.journal-subtab {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #007baf;
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-bottom: none;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    text-decoration: none;
+    margin-bottom: -1px;
+}
+.journal-subtab:hover {
+    color: #d96b00;
+    text-decoration: underline;
+}
+.journal-subtab.active {
+    color: #e67e00;
+    font-weight: 400;
+    background: #ffffff;
+    border-bottom: 1px solid #ffffff;
+    cursor: default;
+    text-decoration: none;
+}
 
-.classes-list { background: #fff; border-radius: 14px; padding: 32px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #eef2f8; }
-.parallels-grid { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
-.parallel-column { display: flex; flex-direction: column; align-items: flex-start; min-width: 90px; }
-.parallel-number { font-size: 52px; font-weight: 400; color: #b8c4d4; line-height: 1; letter-spacing: -2px; margin-bottom: 16px; }
-.parallel-classes { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.class-link { display: inline-block; color: #1976d2; font-size: 17px; font-weight: 500; padding: 2px 0; cursor: pointer; background: none; border: none; font-family: inherit; text-align: left; }
-.class-link:hover { color: #0d47a1; text-decoration: underline; }
+/* Переключатель учебного года */
+.year-switcher {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.year-arrows {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    background: #f8f8f8;
+    height: 22px;
+    overflow: hidden;
+    margin-top: 1px;
+}
+.year-arrow-btn {
+    width: 22px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    color: #555555;
+    font-size: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.year-arrow-btn:first-child {
+    border-right: 1px solid #e0e0e0;
+    color: #bbbbbb;
+}
+.year-arrow-btn:hover:not(:disabled) {
+    background: #eeeeee;
+    color: #000000;
+}
+.year-info-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+.year-banner-text {
+    font-size: 18px;
+    font-weight: 400;
+    color: #444444;
+    line-height: 1.2;
+}
+.year-badge {
+    display: inline-block;
+    background: #4ba3c7;
+    color: #ffffff;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+/* Панель действий (Просмотр, Печать, Экспорт, Печать аттестатов) */
+.quick-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 24px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.btn-quick {
+    padding: 3px 10px;
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    color: #4b9bc4;
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.btn-quick:hover {
+    color: #d96b00;
+    text-decoration: underline;
+}
+.btn-quick.active {
+    background: #4ba3c7;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: default;
+}
+
+/* Сетка параллелей и классов без рамки и карточки */
+.classes-list {
+    background: transparent;
+    border-radius: 0;
+    padding: 4px 0 20px 6px;
+    box-shadow: none;
+    border: none;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.parallels-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: flex-start;
+}
+.parallel-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 34px;
+}
+.parallel-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #b5b5b5;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    text-align: center;
+}
+.parallel-classes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+}
+.class-link {
+    display: inline-block;
+    color: #4b9bc4;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 1px 0;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+.class-link:hover {
+    color: #e67e00;
+    text-decoration: underline;
+}
+
 .empty-classes { text-align: center; padding: 60px 20px; background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #eef2f8; }
 .empty-classes h3 { font-size: 18px; font-weight: 700; color: #5a6a85; margin-bottom: 8px; }
 .empty-classes p { font-size: 14px; color: #8a9bb5; }
