@@ -1272,12 +1272,31 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
 
             <div class="tab-panel" id="panel-journals">
                 <div id="journalsListScreen">
-                    <div class="year-banner"><span class="year-banner-text">2026/2027 учебный год</span><span class="year-badge">Текущий год</span></div>
-                    <div class="quick-actions">
-                        <button class="btn-quick" onclick="journalQuickAction('Просмотр')">Просмотр</button>
-                        <button class="btn-quick" onclick="journalQuickAction('Печать')">Печать</button>
-                        <button class="btn-quick" onclick="journalQuickAction('Экспорт')">Экспорт</button>
+                    <div class="journal-subtabs">
+                        <button type="button" class="journal-subtab active" onclick="switchJournalInnerTab(this, 'classes')">Классы</button>
+                        <button type="button" class="journal-subtab" onclick="switchJournalInnerTab(this, 'planning')">Поурочное планирование</button>
+                        <button type="button" class="journal-subtab" onclick="switchJournalInnerTab(this, 'plan')">План ученика</button>
+                        <button type="button" class="journal-subtab" onclick="switchJournalInnerTab(this, 'exams')">Результаты ЕГЭ и ОГЭ</button>
                     </div>
+
+                    <div class="year-switcher">
+                        <div class="year-arrows">
+                            <button type="button" class="year-arrow-btn" onclick="changeJournalYear(-1)" title="Предыдущий учебный год">◀</button>
+                            <button type="button" class="year-arrow-btn" onclick="changeJournalYear(1)" title="Следующий учебный год">▶</button>
+                        </div>
+                        <div class="year-info-block">
+                            <span class="year-banner-text" id="journalYearLabel">2026/2027 учебный год</span>
+                            <span class="year-badge" id="journalYearBadge">Текущий год</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button type="button" class="btn-quick active" onclick="journalQuickAction(this, 'Просмотр')">Просмотр</button>
+                        <button type="button" class="btn-quick" onclick="journalQuickAction(this, 'Печать')">Печать</button>
+                        <button type="button" class="btn-quick" onclick="journalQuickAction(this, 'Экспорт')">Экспорт</button>
+                        <button type="button" class="btn-quick" onclick="journalQuickAction(this, 'Печать аттестатов')">Печать аттестатов</button>
+                    </div>
+
                     <div id="journalsClassesContainer"></div>
                 </div>
 
