@@ -415,40 +415,54 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
 .btn-save-schedule { height: 50px; padding: 0 36px; background: linear-gradient(135deg, #1976d2, #2196f3); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 10px; }
 .schedule-info { background: #f0f4f9; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #4a5a72; }
 
-/* Внутренние табы (Классы, Поурочное планирование и т.д.) */
+/* Внутренние табы (1-в-1 как .sem-tabs из файла расписания) */
 .journal-subtabs {
     display: flex;
     align-items: flex-end;
-    border-bottom: 1px solid #d9d9d9;
-    margin-bottom: 18px;
-    padding-left: 2px;
-    gap: 4px;
+    width: 100%;
+    height: 27px;
+    margin: 0 0 14px 0;
+    padding: 0;
+    border-bottom: 1px solid #D6DEE6;
+    gap: 0;
+    font-family: arial, helvetica, sans-serif;
 }
 .journal-subtab {
-    padding: 7px 16px;
-    font-size: 14px;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #007baf;
-    background: #ffffff;
-    border: 1px solid #d9d9d9;
-    border-bottom: none;
-    border-radius: 3px 3px 0 0;
+    height: 25px;
+    line-height: 24px;
+    padding: 0 12px;
+    font-family: arial, helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: #2291BE;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF5FA 100%);
+    border: 1px solid #D6DEE6;
+    border-radius: 5px 5px 0 0;
     cursor: pointer;
+    margin: 0 -1px -1px 0;
+    box-sizing: border-box;
     text-decoration: none;
-    margin-bottom: -1px;
 }
 .journal-subtab:hover {
-    color: #d96b00;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E3F0F8 100%);
     text-decoration: underline;
 }
 .journal-subtab.active {
-    color: #e67e00;
-    font-weight: 400;
-    background: #ffffff;
-    border-bottom: 1px solid #ffffff;
+    height: 26px;
+    line-height: 25px;
+    color: #EB8601;
+    font-weight: 700;
+    background: #FFFFFF;
+    border-color: #D6DEE6;
+    border-bottom-color: #FFFFFF;
+    position: relative;
+    z-index: 2;
     cursor: default;
+}
+.journal-subtab.active:hover {
     text-decoration: none;
 }
+
 
 /* Переключатель учебного года */
 .year-switcher {
