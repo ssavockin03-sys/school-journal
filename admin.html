@@ -2288,7 +2288,33 @@ async function renderChooserSubjects(){
         c.appendChild(b);
     });
 }
-function journalQuickAction(n){showToast(`«${n}» — в разработке`);}
+let JOURNAL_START_YEAR = 2026;
+const CURRENT_SCHOOL_START_YEAR = 2026;
+
+function changeJournalYear(delta){
+    JOURNAL_START_YEAR += delta;
+    const label = document.getElementById('journalYearLabel');
+    const badge = document.getElementById('journalYearBadge');
+    if(label) label.textContent = `${JOURNAL_START_YEAR}/${JOURNAL_START_YEAR + 1} учебный год`;
+    if(badge) badge.style.display = (JOURNAL_START_YEAR === CURRENT_SCHOOL_START_YEAR) ? 'inline-block' : 'none';
+}
+
+function switchJournalInnerTab(btn, tabKey){
+    document.querySelectorAll('.journal-subtab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if(tabKey !== 'classes'){
+        showToast(`Раздел «${btn.textContent}» — в разработке`);
+    }
+}
+
+function journalQuickAction(btn, name){
+    document.querySelectorAll('.quick-actions .btn-quick').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    if(name !== 'Просмотр'){
+        showToast(`«${name}» — в разработке`);
+    }
+}
+
 
 
 /* ============================ ПЕРИОДЫ ============================ */
