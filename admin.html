@@ -1226,38 +1226,44 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
 
         <div class="container">
             <div class="tab-panel active" id="panel-classes">
-                <div class="card">
-                    <div class="card-header-row">
-                        <div class="card-header-left">
-                            <div class="card-header-icon"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg></div>
-                            <h2>Список классов</h2>
-                        </div>
-                        <button type="button" class="btn-new" onclick="openClassModal()">
-                            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Новый класс
-                        </button>
-                    </div>
-                    <div class="table-wrapper">
-                        <table class="data-table" id="classesTable">
-                            <thead>
-                                <tr>
-                                    <th>Код</th>
-                                    <th>Название</th>
-                                    <th>Тип</th>
-                                    <th>Параллель</th>
-                                    <th>Кл. рук.</th>
-                                    <th>Год</th>
-                                    <th>Смена</th>
-                                    <th>Учеников</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="classesBody"></tbody>
-                        </table>
-                        <div class="empty-state" id="classesEmpty"><p>Пока нет ни одного класса</p></div>
-                    </div>
+                <div class="dn-section-header">
+                    <h2>Классы школы</h2>
+                    <button type="button" class="dn-action-link" onclick="openClassModal()">+ Создать класс</button>
+                </div>
+
+                <div class="dn-filter-bar">
+                    <label>Учебный год:
+                        <select id="classesFilterYear" onchange="renderClasses()">
+                            <option value="all">Все годы</option>
+                            <option value="2025/2026">2025/2026</option>
+                            <option value="2026/2027" selected>2026/2027</option>
+                            <option value="2027/2028">2027/2028</option>
+                        </select>
+                    </label>
+                    <span id="classesTotalCount" style="color:#888; margin-left:auto;">Всего классов: 0</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="dn-classic-table" id="classesTable">
+                        <thead>
+                            <tr>
+                                <th>Код</th>
+                                <th>Название</th>
+                                <th>Параллель</th>
+                                <th>Тип класса</th>
+                                <th>Классный руководитель</th>
+                                <th>Учебный год</th>
+                                <th>Смена</th>
+                                <th style="text-align:center;">Учеников</th>
+                                <th style="width:70px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="classesBody"></tbody>
+                    </table>
+                    <div class="empty-state" id="classesEmpty" style="border:1px solid #dcdcdc; background:#fff;"><p>Пока нет ни одного класса</p></div>
                 </div>
             </div>
+
 
             <div class="tab-panel" id="panel-people">
                 <div class="people-title-row">
