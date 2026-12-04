@@ -1108,7 +1108,7 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
 
         <div class="school-bar">
 
-            <div class="school-name">ГОУ ЛНР «АСШ № 6»</div>
+            <div class="school-name">Школа ТЕСТ</div>
             <h1 class="page-title" id="pageTitle">Классы</h1>
         </div>
 
@@ -1417,7 +1417,7 @@ code { background: #f0f4f9; padding: 3px 8px; border-radius: 6px; font-size: 12p
                     <tr>
                         <td class="class-form-label">Школа <span class="req">*</span></td>
                         <td class="class-form-input">
-                            <select id="classSchool" required><option value="ГОУ ЛНР «АСШ № 6»" selected>ГОУ ЛНР «АСШ № 6»</option></select>
+                            <select id="classSchool" required><option value="Школа ТЕСТ" selected>Школа ТЕСТ</option></select>
                         </td>
                     </tr>
                     <tr>
@@ -1664,7 +1664,7 @@ const classesTable=document.getElementById('classesTable');
 function openClassModal(){
     classForm.reset();
     fillClassTeacherSelect();
-    document.getElementById('classSchool').value='ГОУ ЛНР «АСШ № 6»';
+    document.getElementById('classSchool').value='Школа ТЕСТ';
     document.getElementById('classYear').value='2026/2027';
     classModal.classList.add('show');
 }
