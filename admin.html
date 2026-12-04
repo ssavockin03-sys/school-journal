@@ -1814,9 +1814,26 @@ async function fillClassTeacherSelect(){
 }
 
 async function renderClasses(){
-    const list=await DB.getAll('classes');
+    const rawList=await DB.getAll('classes');
     const teachers=await DB.getAll('teachers');
     const students=await DB.getAll('students');
+    const filterYearEl=document.getElementById('classesFilterYear');
+    const selectedYear=filterYearEl?filterYearEl.value:'all';
+    const totalEl=document.getElementById('classesTotalCount');
+
+    let list=rawList.slice();
+    if(selectedYear && selectedYear!=='all'){
+        list=list.filter(c=>c.year===selectedYear);
+    }
+
+    list.sort((a,b)=>{
+        const pa=parseInt(a.parallel,10)||0;
+        const pb=parseInt(b.parallel,10)||0;
+        if(pa!==pb) return pa-pb;
+        return String(a.name||'').localeCompare(String(b.name||''),'ru');
+    });
+
+    if(totalEl) totalEl.textContent='Всего классов: '+list.length;
     classesBody.innerHTML='';
     if(!list.length){classesEmpty.style.display='block';classesTable.style.display='none';return;}
     classesEmpty.style.display='none';classesTable.style.display='table';
@@ -1824,10 +1841,20 @@ async function renderClasses(){
         const t=teachers.find(x=>x.id===c.teacher_id);
         const count=students.filter(s=>s.class_id===c.id).length;
         const tr=document.createElement('tr');
-        tr.innerHTML=`<td><span class="badge badge-blue">${escapeHtml(c.name||'')}</span></td><td>${escapeHtml(c.full_name||'—')}</td><td>${escapeHtml(c.type||'—')}</td><td>${escapeHtml(c.parallel||'—')}</td><td>${escapeHtml(t?t.full_name:'—')}</td><td>${escapeHtml(c.year||'—')}</td><td>${escapeHtml(c.shift||'—')}</td><td><span class="badge badge-green">${count}</span></td><td><div class="actions"><button class="btn-icon btn-delete" data-id="${escapeHtml(c.id)}">🗑</button></div></td>`;
+        tr.innerHTML=`
+            <td><button type="button" class="dn-link" onclick="switchSubTab('journals'); openChooser('${escapeHtml(c.id)}','${escapeHtml(normalizeClassName(c.name||''))}')">${escapeHtml(c.name||'')}</button></td>
+            <td>${escapeHtml(c.full_name||'—')}</td>
+            <td>${escapeHtml(c.parallel||'—')}</td>
+            <td>${escapeHtml(c.type||'—')}</td>
+            <td>${t?`<span style="color:#1d82b5;">${escapeHtml(t.full_name)}</span>`:'—'}</td>
+            <td>${escapeHtml(c.year||'—')}</td>
+            <td>${escapeHtml(c.shift||'—')}</td>
+            <td style="text-align:center; font-weight:700;">${count}</td>
+            <td style="text-align:right;"><button type="button" class="dn-del-link" data-id="${escapeHtml(c.id)}">Удалить</button></td>
+        `;
         classesBody.appendChild(tr);
     });
-    classesBody.querySelectorAll('.btn-delete').forEach(b=>b.addEventListener('click',async()=>{
+    classesBody.querySelectorAll('.dn-del-link').forEach(b=>b.addEventListener('click',async()=>{
         if(!confirm('Удалить класс?'))return;
         await DB.remove('classes',b.dataset.id);
         await renderClasses();
@@ -1835,6 +1862,7 @@ async function renderClasses(){
         showToast('Удалено','error');
     }));
 }
+
 
 classForm.addEventListener('submit',async e=>{
     e.preventDefault();
