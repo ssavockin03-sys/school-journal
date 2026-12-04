@@ -2194,16 +2194,38 @@ schedulePeriodSelect.addEventListener('change',async()=>{ACTIVE_SCHEDULE_PERIOD_
 let chooserClass={id:null,name:null};let chooserMonth=new Date().getMonth();let chooserYear=new Date().getFullYear();let chooserMonthWeek=new Date().getMonth();let chooserYearWeek=new Date().getFullYear();
 function extractParallel(n){const m=String(n).match(/^\s*(\d+)/);return m?parseInt(m[1],10):null;}
 function normalizeClassName(n){return String(n).replace(/-/g,'').trim();}
-ps.forEach(p=>{
-    html+=`<div class="parallel-column"><div class="parallel-number">${p}</div><div class="parallel-classes">`;
-    groups[p]
-        .sort((a, b) => normalizeClassName(a.name).localeCompare(normalizeClassName(b.name), 'ru'))
-        .forEach(x=>{
-            const dn=normalizeClassName(x.name);
-            html+=`<button type="button" class="class-link" data-id="${escapeHtml(x.id)}" data-name="${escapeHtml(dn)}">${escapeHtml(dn)}</button>`;
-        });
-    html+='</div></div>';
-});
+async function renderJournalsClasses() {
+    const c = document.getElementById('journalsClassesContainer');
+    const classes = await DB.getAll('classes');
+    if (!Array.isArray(classes) || !classes.length) {
+        c.innerHTML = '<div class="empty-classes"><h3>Нет классов</h3><p>Создайте на вкладке «Классы».</p></div>';
+        return;
+    }
+    const groups = {};
+    classes.forEach(x => {
+        if (!x || !x.name) return;
+        const p = extractParallel(x.name);
+        if (p === null) return;
+        if (!groups[p]) groups[p] = [];
+        groups[p].push(x);
+    });
+    const ps = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    let html = '<div class="classes-list"><div class="parallels-grid">';
+    ps.forEach(p => {
+        html += `<div class="parallel-column"><div class="parallel-number">${p}</div><div class="parallel-classes">`;
+        groups[p]
+            .sort((a, b) => normalizeClassName(a.name || '').localeCompare(normalizeClassName(b.name || ''), 'ru'))
+            .forEach(x => {
+                const dn = normalizeClassName(x.name || '');
+                html += `<button type="button" class="class-link" data-id="${escapeHtml(x.id)}" data-name="${escapeHtml(dn)}">${escapeHtml(dn)}</button>`;
+            });
+        html += '</div></div>';
+    });
+    html += '</div></div>';
+    c.innerHTML = html;
+    c.querySelectorAll('.class-link').forEach(b => b.addEventListener('click', () => openChooser(b.dataset.id, b.dataset.name)));
+}
+
 
 async function refreshJournalsTab(){document.getElementById('journalsListScreen').style.display='block';document.getElementById('journalChooserScreen').classList.remove('active');await renderJournalsClasses();}
 
