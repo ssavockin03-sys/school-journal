@@ -1273,10 +1273,6 @@ function togglePlainGrades() {
 }
 
 function exportJournalToExcel() {
-    if (typeof XLSX === 'undefined') {
-        showToast('Библиотека Excel ещё загружается, попробуйте через секунду');
-        return;
-    }
     if (!CLASS_OBJ || !SUBJECT_NAME || STUDENTS.length === 0) {
         showToast('Нет данных для экспорта');
         return;
@@ -1286,69 +1282,67 @@ function exportJournalToExcel() {
         ? 'Итоговые оценки'
         : ((ACTIVE_PERIOD_INDEX + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период'));
 
-    const aoa = [
-        ['Класс:', CLASS_OBJ.name, '', 'Предмет:', SUBJECT_NAME],
-        ['Учитель:', TEACHER_NAME || '—', '', 'Период:', periodTitle],
-        []
-    ];
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+        'xmlns="http://w3.org">' +
+        '<head><meta charset="UTF-8">' +
+        '<style>' +
+        'table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; }' +
+        'th, td { border: 1px solid #94A3B8; padding: 5px 8px; text-align: center; vertical-align: middle; mso-number-format:"\\@"; }' +
+        'th { background-color: #EBF0F6; font-weight: bold; color: #1E293B; }' +
+        'td.fio { text-align: left; white-space: nowrap; }' +
+        '.meta td { border: none; text-align: left; font-weight: bold; padding: 3px 6px; }' +
+        '.meta span { font-weight: normal; }' +
+        '</style></head><body>';
 
-    const merges = [];
-    const colsWidth = [{ wch: 5 }, { wch: 28 }];
+    html += '<table class="meta">' +
+        '<tr><td colspan="2">Класс: <span>' + escapeHtml(CLASS_OBJ.name) + '</span></td>' +
+        '<td colspan="4">Предмет: <span>' + escapeHtml(SUBJECT_NAME) + '</span></td></tr>' +
+        '<tr><td colspan="2">Учитель: <span>' + escapeHtml(TEACHER_NAME || '—') + '</span></td>' +
+        '<td colspan="4">Период: <span>' + escapeHtml(periodTitle) + '</span></td></tr>' +
+        '<tr><td></td></tr></table>';
+
+    html += '<table><thead>';
 
     if (SUMMARY_MODE) {
-        const headerRow = ['№', 'ФИО'];
+        html += '<tr><th style="width:36px;">№</th><th style="width:220px;">ФИО</th>';
         PERIODS.forEach((p, idx) => {
-            headerRow.push((idx + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период'));
-            colsWidth.push({ wch: 14 });
+            html += '<th>' + escapeHtml((idx + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период')) + '</th>';
         });
-        headerRow.push('Итог');
-        colsWidth.push({ wch: 10 });
-        aoa.push(headerRow);
+        html += '<th>Итог</th></tr></thead><tbody>';
 
         STUDENTS.forEach((student, sIdx) => {
             const qtrs = JOURNAL.qtrGrades[student.id] || {};
-            const row = [sIdx + 1, student.full_name || formatShortName(student.full_name)];
+            html += '<tr><td>' + (sIdx + 1) + '</td>' +
+                '<td class="fio">' + escapeHtml(student.full_name || formatShortName(student.full_name)) + '</td>';
             PERIODS.forEach((p, idx) => {
                 const val = qtrs[idx] !== undefined ? qtrs[idx] : (qtrs[String(idx)] || '');
-                row.push(val);
+                html += '<td>' + escapeHtml(val) + '</td>';
             });
-            row.push(qtrs['final'] || '');
-            aoa.push(row);
+            html += '<td><b>' + escapeHtml(qtrs['final'] || '') + '</b></td></tr>';
         });
     } else {
-        const dateHeader = ['№', 'ФИО'];
-        const typeHeader = ['', ''];
-
+        html += '<tr><th rowspan="2" style="width:36px;">№</th><th rowspan="2" style="width:220px;">ФИО</th>';
         DATES.forEach(d => {
-            dateHeader.push(d.dateNoYear);
-            typeHeader.push(JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ');
-            colsWidth.push({ wch: 8 });
+            html += '<th>' + escapeHtml(d.dateNoYear) + '</th>';
         });
+        html += '<th rowspan="2">Ср. бал</th><th rowspan="2">Итог</th></tr>';
 
-        dateHeader.push('Ср. бал', 'Итог');
-        typeHeader.push('', '');
-        colsWidth.push({ wch: 10 }, { wch: 10 });
-
-        aoa.push(dateHeader);
-        aoa.push(typeHeader);
-
-        // Объединяем ячейки шапки для №, ФИО, Ср. бал и Итог по вертикали (строки 4 и 5, индексы 3 и 4)
-        const totalCols = dateHeader.length;
-        merges.push(
-            { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
-            { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
-            { s: { r: 3, c: totalCols - 2 }, e: { r: 4, c: totalCols - 2 } },
-            { s: { r: 3, c: totalCols - 1 }, e: { r: 4, c: totalCols - 1 } }
-        );
+        html += '<tr>';
+        DATES.forEach(d => {
+            html += '<th style="font-size:9pt;color:#475569;">' + escapeHtml(JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ') + '</th>';
+        });
+        html += '</tr></thead><tbody>';
 
         STUDENTS.forEach((student, sIdx) => {
             const sg = JOURNAL.grades[student.id] || {};
-            const row = [sIdx + 1, student.full_name || formatShortName(student.full_name)];
-            let sum = 0, count = 0;
+            html += '<tr><td>' + (sIdx + 1) + '</td>' +
+                '<td class="fio">' + escapeHtml(student.full_name || formatShortName(student.full_name)) + '</td>';
 
+            let sum = 0, count = 0;
             DATES.forEach(d => {
                 const val = sg[d.gradeKey] || '';
-                row.push(val);
+                html += '<td>' + escapeHtml(val) + '</td>';
 
                 const up = val.toUpperCase().trim();
                 const gp = up.replace(/[НОБП]|СП/g, '').trim();
@@ -1365,26 +1359,27 @@ function exportJournalToExcel() {
                 }
             });
 
-            const avg = count === 0 ? '' : parseFloat((sum / count).toFixed(2));
+            const avg = count === 0 ? '' : String(parseFloat((sum / count).toFixed(2))).replace('.', ',');
             const qtr = (JOURNAL.qtrGrades[student.id] || {})[ACTIVE_PERIOD_INDEX] || '';
-            row.push(avg, qtr);
-            aoa.push(row);
+            html += '<td>' + escapeHtml(avg) + '</td><td><b>' + escapeHtml(qtr) + '</b></td></tr>';
         });
     }
 
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!merges'] = merges;
-    ws['!cols'] = colsWidth;
+    html += '</tbody></table></body></html>';
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Журнал');
-
+    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
     const safeClass = CLASS_OBJ.name.replace(/[\\/:*?"<>|]/g, '_');
     const safeSubj = SUBJECT_NAME.replace(/[\\/:*?"<>|]/g, '_');
-    const fileName = `Журнал_${safeClass}_${safeSubj}_${periodTitle}.xlsx`;
-
-    XLSX.writeFile(wb, fileName);
+    a.href = url;
+    a.download = `Журнал_${safeClass}_${safeSubj}_${periodTitle}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 }
+
 
 
 let JOURNAL_ZOOM = 100;
