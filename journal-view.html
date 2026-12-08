@@ -525,12 +525,13 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 }
 
 .grade-display { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; pointer-events: none; gap: 1px; z-index: 1; position: absolute; top: 0; left: 0; }
-.grade-box { display: flex; align-items: center; justify-content: center; min-width: 14px; height: 16px; padding: 0 2px; color: #FFFFFF !important; font-weight: 700; font-size: 13.5px; line-height: 1; }
-.double-grade-box { display: flex; align-items: center; justify-content: center; min-width: 11px; height: 14px; padding: 0 1px; color: #FFFFFF !important; font-weight: 700; font-size: 12px; line-height: 1; }
-.slash-divider { color: #CBD5E1; font-weight: 700; font-size: 10px; margin: 0 -1px; }
-.grade-4, .grade-5 { background: #65A30D !important; }
-.grade-3 { background: #FB923C !important; }
-.bad-grade { background: #DC2626 !important; }
+.grade-box { display: flex; align-items: center; justify-content: center; min-width: 14px; width: 14px; height: 18px; padding: 0; border-radius: 0; color: #FFFFFF !important; font-family: Tahoma, Arial, sans-serif; font-weight: 700; font-size: 12.5px; line-height: 1; letter-spacing: 0; }
+.double-grade-box { display: flex; align-items: center; justify-content: center; min-width: 11px; height: 16px; padding: 0 1px; border-radius: 0; color: #FFFFFF !important; font-family: Tahoma, Arial, sans-serif; font-weight: 700; font-size: 11px; line-height: 1; }
+.slash-divider { color: #94A3B8; font-weight: 700; font-size: 10px; margin: 0 1px; }
+.grade-4, .grade-5 { background: #589938 !important; }
+.grade-3 { background: #F39C12 !important; }
+.bad-grade { background: #D93829 !important; }
+
 
 body.plain-grades .grade-box,
 body.plain-grades .double-grade-box {
