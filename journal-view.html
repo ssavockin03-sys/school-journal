@@ -1273,6 +1273,121 @@ function togglePlainGrades() {
     }
 }
 
+function exportJournalToExcel() {
+    if (typeof XLSX === 'undefined') {
+        showToast('Библиотека Excel ещё загружается, попробуйте через секунду');
+        return;
+    }
+    if (!CLASS_OBJ || !SUBJECT_NAME || STUDENTS.length === 0) {
+        showToast('Нет данных для экспорта');
+        return;
+    }
+
+    const periodTitle = SUMMARY_MODE
+        ? 'Итоговые оценки'
+        : ((ACTIVE_PERIOD_INDEX + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период'));
+
+    const aoa = [
+        ['Класс:', CLASS_OBJ.name, '', 'Предмет:', SUBJECT_NAME],
+        ['Учитель:', TEACHER_NAME || '—', '', 'Период:', periodTitle],
+        []
+    ];
+
+    const merges = [];
+    const colsWidth = [{ wch: 5 }, { wch: 28 }];
+
+    if (SUMMARY_MODE) {
+        const headerRow = ['№', 'ФИО'];
+        PERIODS.forEach((p, idx) => {
+            headerRow.push((idx + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период'));
+            colsWidth.push({ wch: 14 });
+        });
+        headerRow.push('Итог');
+        colsWidth.push({ wch: 10 });
+        aoa.push(headerRow);
+
+        STUDENTS.forEach((student, sIdx) => {
+            const qtrs = JOURNAL.qtrGrades[student.id] || {};
+            const row = [sIdx + 1, student.full_name || formatShortName(student.full_name)];
+            PERIODS.forEach((p, idx) => {
+                const val = qtrs[idx] !== undefined ? qtrs[idx] : (qtrs[String(idx)] || '');
+                row.push(val);
+            });
+            row.push(qtrs['final'] || '');
+            aoa.push(row);
+        });
+    } else {
+        const dateHeader = ['№', 'ФИО'];
+        const typeHeader = ['', ''];
+
+        DATES.forEach(d => {
+            dateHeader.push(d.dateNoYear);
+            typeHeader.push(JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ');
+            colsWidth.push({ wch: 8 });
+        });
+
+        dateHeader.push('Ср. бал', 'Итог');
+        typeHeader.push('', '');
+        colsWidth.push({ wch: 10 }, { wch: 10 });
+
+        aoa.push(dateHeader);
+        aoa.push(typeHeader);
+
+        // Объединяем ячейки шапки для №, ФИО, Ср. бал и Итог по вертикали (строки 4 и 5, индексы 3 и 4)
+        const totalCols = dateHeader.length;
+        merges.push(
+            { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
+            { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
+            { s: { r: 3, c: totalCols - 2 }, e: { r: 4, c: totalCols - 2 } },
+            { s: { r: 3, c: totalCols - 1 }, e: { r: 4, c: totalCols - 1 } }
+        );
+
+        STUDENTS.forEach((student, sIdx) => {
+            const sg = JOURNAL.grades[student.id] || {};
+            const row = [sIdx + 1, student.full_name || formatShortName(student.full_name)];
+            let sum = 0, count = 0;
+
+            DATES.forEach(d => {
+                const val = sg[d.gradeKey] || '';
+                row.push(val);
+
+                const up = val.toUpperCase().trim();
+                const gp = up.replace(/[НОБП]|СП/g, '').trim();
+                if (gp) {
+                    if (gp.includes('/')) {
+                        gp.split('/').forEach(p => {
+                            const n = parseInt(p, 10);
+                            if (!isNaN(n)) { sum += n; count++; }
+                        });
+                    } else {
+                        const n = parseInt(gp, 10);
+                        if (!isNaN(n)) { sum += n; count++; }
+                    }
+                }
+            });
+
+            const avg = count === 0 ? '' : parseFloat((sum / count).toFixed(2));
+            const qtr = (JOURNAL.qtrGrades[student.id] || {})[ACTIVE_PERIOD_INDEX] || '';
+            row.push(avg, qtr);
+            aoa.push(row);
+        });
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = merges;
+    ws['!cols'] = colsWidth;
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Журнал');
+
+    const safeClass = CLASS_OBJ.name.replace(/[\\/:*?"<>|]/g, '_');
+    const safeSubj = SUBJECT_NAME.replace(/[\\/:*?"<>|]/g, '_');
+    const fileName = `Журнал_${safeClass}_${safeSubj}_${periodTitle}.xlsx`;
+
+    XLSX.writeFile(wb, fileName);
+}
+
+
 let JOURNAL_ZOOM = 100;
 function changeJournalZoom(delta) {
     JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
