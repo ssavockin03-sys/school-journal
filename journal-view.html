@@ -431,7 +431,8 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 
 .marks-table th.col-today::before, .marks-table td.col-today::before { content: ''; position: absolute; top: 0; bottom: -1px; left: 0; width: 1px; background: #1E40AF; pointer-events: none; z-index: 8; }
 .marks-table th.col-today::after, .marks-table td.col-today::after { content: ''; position: absolute; top: 0; bottom: -1px; right: -1px; width: 1px; background: #1E40AF; pointer-events: none; z-index: 8; }
-.marks-table thead tr:first-child th.col-today { border-top: 1px solid #1E40AF !important; }
+.marks-table thead tr:first-child th.col-today { border-top: 1px solid #1E40AF !important; border-bottom: 1px solid #1E40AF !important; }
+.marks-table thead tr:nth-child(2) th.col-today { border-bottom: 1px solid #1E40AF !important; }
 .marks-table tbody tr:last-child td.col-today { border-bottom: 1px solid #1E40AF !important; }
 
 .marks-table th.col-today.col-added-lesson::before,
