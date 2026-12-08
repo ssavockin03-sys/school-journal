@@ -478,7 +478,7 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .grade-cell input::selection { background: #BFDBFE; }
 
 .marks-table td:focus-within {
-    z-index: 100 !important;
+    z-index: 250 !important;
 }
 
 .focus-outline {
@@ -507,7 +507,7 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     border-right: none;
 }
 .marks-table td.saving-outline {
-    z-index: 100 !important;
+    z-index: 250 !important;
 }
 
 .marks-table td:first-child .focus-outline {
@@ -516,6 +516,11 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 
 .marks-table tbody tr:first-child td .focus-outline {
     top: 0;
+}
+
+.marks-table tbody tr:first-child td.col-today:focus-within .focus-outline,
+.marks-table tbody tr:first-child td.col-today.saving-outline .focus-outline {
+    top: -1px;
 }
 
 .grade-display { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; pointer-events: none; gap: 1px; z-index: 1; position: absolute; top: 0; left: 0; }
