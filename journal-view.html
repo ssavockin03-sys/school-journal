@@ -1382,19 +1382,20 @@ function exportJournalToExcel() {
 
 
 
-let JOURNAL_ZOOM = 100;
+let JOURNAL_ZOOM = 110;
 function changeJournalZoom(delta) {
-    JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
+    JOURNAL_ZOOM = Math.min(160, Math.max(80, JOURNAL_ZOOM + delta));
     const label = document.getElementById('journalZoomValue');
     if (label) label.textContent = JOURNAL_ZOOM + ' %';
-    const mc = document.getElementById('mainContent');
-    if (mc) mc.style.zoom = (JOURNAL_ZOOM / 100);
+    const factor = JOURNAL_ZOOM / 100;
+    document.body.style.zoom = factor;
+    document.body.style.height = 'calc(100vh / ' + factor + ')';
+    document.body.style.minHeight = 'calc(100vh / ' + factor + ')';
     safeCall(() => {
         if (SUMMARY_MODE) fillFillersSummary();
         else { fillFillers(); fillPlanFillers(); }
     });
 }
-
 
 function isMobileView() {
 
