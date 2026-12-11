@@ -737,7 +737,7 @@ body.plain-grades .status-letter {
 }
 
 @media (max-width: 1100px) {
-    body { overflow: auto; height: auto; min-height: 100vh; display: block; }
+    body { overflow: auto; height: auto !important; min-height: calc(100vh / 1.1) !important; display: block; }
     #mainContent { display: block; }
     .mobile-view-tabs { display: flex; gap: 6px; padding: 8px 10px 0 10px; margin-bottom: 4px; flex-wrap: wrap; }
     .mobile-view-tab { flex: 1 1 0; min-width: 0; padding: 7px 8px; font-size: 12px; font-weight: 600; color: #64748B; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; cursor: pointer; font-family: inherit; transition: all 0.15s ease; text-align: center; white-space: nowrap; }
