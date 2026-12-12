@@ -614,6 +614,27 @@ body.plain-grades .status-letter {
 
 .status-letter { position: absolute; top: 0; left: 3px; color: #DC2626 !important; font-size: 13px !important; font-weight: 400 !important; pointer-events: none; z-index: 4; background: transparent !important; border: none !important; padding: 0 !important; line-height: 1; }
 
+.avg-trend-arrow {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 9px;
+    height: 9px;
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.avg-trend-arrow svg {
+    width: 9px;
+    height: 9px;
+    display: block;
+}
+.avg-trend-arrow.up { color: #16A34A; }
+.avg-trend-arrow.down { color: #DC2626; }
+
+
 .marks-table td.highlight-cross, .fio-table td.highlight-cross { background-color: #EFF6FF !important; }
 
 .marks-table thead th.col-filler-head {
