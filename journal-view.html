@@ -3358,8 +3358,19 @@ async function selectLessonType(abbr) {
     await saveJournal();
     const th = document.querySelector('th.type-lesson-col[data-grade-key="' + gradeKey + '"]');
     if (th) th.textContent = abbr;
+
+    const IMPORTANT_LESSON_TYPES = new Set([
+        'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
+        'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
+    ]);
+    const isImportant = IMPORTANT_LESSON_TYPES.has(abbr.toUpperCase());
+    document.querySelectorAll('#jBody td[data-grade-key="' + gradeKey + '"]').forEach(td => {
+        td.classList.toggle('col-important-type', isImportant);
+    });
+
     closeLessonTypePopup();
 }
+
 
 async function addLessonColumn() {
     const { baseGradeKey } = currentLessonTypeContext;
