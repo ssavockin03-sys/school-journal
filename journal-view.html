@@ -423,6 +423,18 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .col-date { width: 47px; min-width: 47px; max-width: 47px; background: #FFFFFF; }
 .col-period { width: 46px; min-width: 46px; max-width: 46px; background: #FFFFFF; }
 .marks-table thead tr:first-child .col-date { color: #0EA5E9 !important; font-size: 12px !important; font-weight: 400 !important; position: relative; vertical-align: middle; }
+.no-grades-dot {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 5px;
+    height: 5px;
+    background: #EF4444;
+    border-radius: 50%;
+    z-index: 10;
+    cursor: help;
+}
+
 .marks-table thead tr:first-child .col-date.clickable-date { cursor: pointer; user-select: none; }
 .marks-table thead tr:first-child .col-date.clickable-date:hover { background: #DBEAFE !important; color: #1D4ED8 !important; text-decoration: underline; }
 .marks-table thead tr:nth-child(2) .col-date { font-size: 12px !important; color: #475569 !important; font-weight: 400 !important; cursor: pointer !important; user-select: none; }
