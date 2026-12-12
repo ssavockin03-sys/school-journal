@@ -1391,11 +1391,13 @@ function syncBodyViewportHeight() {
         document.body.style.height = '';
         return;
     }
-    document.body.style.height = document.documentElement.clientHeight + 'px';
+    const scale = document.documentElement.getBoundingClientRect().width / window.innerWidth || 0.97;
+    document.body.style.height = Math.floor(window.innerHeight / scale) + 'px';
 }
-
 syncBodyViewportHeight();
 window.addEventListener('resize', syncBodyViewportHeight);
+setTimeout(syncBodyViewportHeight, 100);
+setTimeout(syncBodyViewportHeight, 400);
 
 function changeJournalZoom(delta) {
     JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
@@ -1409,6 +1411,7 @@ function changeJournalZoom(delta) {
         else { fillFillers(); fillPlanFillers(); }
     });
 }
+
 
 
 
