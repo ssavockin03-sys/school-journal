@@ -3103,6 +3103,27 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
 }
 
 
+function updateNoGradesDot(th, d) {
+    if (!th || !d) return;
+    const existingDot = th.querySelector('.no-grades-dot');
+    if (existingDot) existingDot.remove();
+
+    if (d.iso >= todayIso()) return;
+
+    const hasAnyGrade = STUDENTS.some(st => {
+        const val = (JOURNAL.grades[st.id] || {})[d.gradeKey];
+        return val && String(val).trim() !== '';
+    });
+
+    if (!hasAnyGrade) {
+        const dot = document.createElement('span');
+        dot.className = 'no-grades-dot';
+        dot.title = 'Выставите оценки за урок';
+        dot.addEventListener('click', (e) => e.stopPropagation());
+        th.appendChild(dot);
+    }
+}
+
 async function upg(studentId, gradeKey, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
@@ -3116,6 +3137,11 @@ async function upg(studentId, gradeKey, inputElement) {
     // Данные записываются в JOURNAL сразу, чтобы ни одна оценка не пропала
     if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
     JOURNAL.grades[studentId][gradeKey] = up;
+
+    const th = document.querySelector('#mRow th.col-date[data-grade-key="' + gradeKey + '"]');
+    const dateObj = DATES.find(d => d.gradeKey === gradeKey);
+    if (th && dateObj) updateNoGradesDot(th, dateObj);
+
 
     if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
     if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
