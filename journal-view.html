@@ -1388,9 +1388,9 @@ function changeJournalZoom(delta) {
     const label = document.getElementById('journalZoomValue');
     if (label) label.textContent = JOURNAL_ZOOM + ' %';
     const actualZoom = (JOURNAL_ZOOM / 100) * 0.97;
-    document.documentElement.style.zoom = actualZoom;
-    document.body.style.height = 'calc(100vh / ' + actualZoom + ')';
-    document.body.style.minHeight = 'calc(100vh / ' + actualZoom + ')';
+    document.body.style.zoom = actualZoom;
+    document.body.style.width = 'calc(100% / ' + actualZoom + ')';
+    document.body.style.height = 'calc(100% / ' + actualZoom + ')';
     safeCall(() => {
         if (SUMMARY_MODE) fillFillersSummary();
         else { fillFillers(); fillPlanFillers(); }
