@@ -2144,6 +2144,7 @@ function renderMainTable() {
     DATES.forEach((d) => {
         const th = document.createElement('th');
         th.className = 'col-date clickable-date';
+        th.dataset.gradeKey = d.gradeKey;
         th.title = 'Открыть страницу урока №' + d.lessonNum;
         if (d.iso === todayIsoStr) {
             th.classList.add('col-today');
@@ -2153,9 +2154,11 @@ function renderMainTable() {
         } else {
             th.textContent = d.dateNoYear;
         }
+        updateNoGradesDot(th, d);
         th.addEventListener('click', (e) => { e.stopPropagation(); openLessonPage(d); });
         mRow.appendChild(th);
     });
+
 
     const thAvg = document.createElement('th');
     thAvg.className = 'col-avg';
