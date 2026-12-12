@@ -3491,8 +3491,9 @@ async function upg(studentId, gradeKey, inputElement) {
             });
             const gradeCell = cellTd.querySelector('.grade-cell');
             if (gradeCell) gradeCell.appendChild(arrow);
-        } else if (cellTd && up && !/^(Б|П|СП)$/.test(up)) {
+        } else if (cellTd && up && !/^(Б|П|СП|О)$/.test(up)) {
             const plane = document.createElement('span');
+
             plane.className = 'avg-neutral-plane';
 
             if (/[1-5]/.test(up)) {
