@@ -2834,14 +2834,17 @@ function fillFillersSummary() {
     const marksWrapper = document.querySelector('.marks-table-wrapper');
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
-    const freeSpace = scrollWidth - fioWidth - marksWidth;
+    const freeSpace = scrollWidth - fioWidth - marksWidth - 2;
 
-
-    if (freeSpace <= 0) return;
+    if (freeSpace <= 0) {
+        journalScroll.style.overflowX = 'auto';
+        return;
+    }
+    journalScroll.style.overflowX = 'hidden';
 
     const colW = getFillerColWidth();
     const fullCols = Math.floor(freeSpace / colW);
-    const remainder = Math.round(freeSpace - fullCols * colW);
+    const remainder = Math.floor(freeSpace - fullCols * colW);
 
     for (let i = 0; i < fullCols; i++) {
         const th = document.createElement('th');
