@@ -4153,8 +4153,43 @@ window.addEventListener('pageshow', () => {
         }, 5000);
     };
 
+    window.openChatWithStudent = async function openChatWithStudent(studentId) {
+        const panel = document.getElementById('chatPanel');
+        if (!panel) return;
+        const teacher = await resolveCurrentTeacher();
+        if (!teacher) {
+            if (typeof showToast === 'function') showToast('Не удалось определить аккаунт учителя');
+            return;
+        }
+        if (!contactsLoaded || contacts.length === 0) {
+            await loadContacts();
+        }
+        let target = contacts.find(c => String(c.id) === String(studentId));
+        if (!target) {
+            const st = (typeof STUDENTS !== 'undefined' ? STUDENTS : []).find(s => String(s.id) === String(studentId));
+            if (st) {
+                target = {
+                    id: st.id,
+                    name: st.full_name || st.name || 'Ученик',
+                    role: 'student',
+                    sub: 'Ученик'
+                };
+                contacts.push(target);
+            }
+        }
+        if (!target) return;
+        panelOpen = true;
+        activeContact = target;
+        panel.classList.add('show');
+        await markRead(target.id);
+        await renderMessages();
+        const inp = document.getElementById('chatInput');
+        if (inp) inp.focus();
+    };
+
     initJournalChat();
 })();
+
 
 </script>
 </body>
