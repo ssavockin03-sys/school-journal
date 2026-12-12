@@ -3699,6 +3699,8 @@ async function addLessonColumn() {
 async function deleteLessonColumn() {
     const { gradeKey, baseGradeKey } = currentLessonTypeContext;
     if (!gradeKey) return;
+    GRADE_UPDATE_SEQ++;
+
     if (gradeKey.endsWith('_0')) { showToast('Базовый урок удалить нельзя'); return; }
 
     const match = gradeKey.match(/_(\d+)$/);
