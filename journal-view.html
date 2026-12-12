@@ -458,6 +458,36 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     display: none !important;
 }
 
+.marks-table tbody td.col-important-type::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 0;
+    width: 1px;
+    background: #EF4444;
+    pointer-events: none;
+    z-index: 9;
+}
+.marks-table tbody td.col-important-type::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    right: -1px;
+    width: 1px;
+    background: #EF4444;
+    pointer-events: none;
+    z-index: 9;
+}
+.marks-table tbody tr:first-child td.col-important-type {
+    border-top: 1px solid #EF4444 !important;
+}
+.marks-table tbody tr:last-child td.col-important-type {
+    border-bottom: 1px solid #EF4444 !important;
+}
+
+
 /* ИСПРАВЛЕНО: Высота шапки в режиме итогов 76px, чтобы совпадала с левой колонкой */
 .marks-table.period-mode thead tr#mRow th { height: 76px; }
 .marks-table.period-mode thead th.col-period-header { width: 46px; min-width: 46px; max-width: 46px; height: 76px; line-height: 16px; padding: 4px 2px; vertical-align: middle; font-weight: 600; font-size: 11px; color: #334155; background: #EBF0F6 !important; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; }
