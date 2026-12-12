@@ -3493,8 +3493,44 @@ async function upg(studentId, gradeKey, inputElement) {
             if (gradeCell) gradeCell.appendChild(arrow);
         } else if (cellTd && up && !/^(Б|П|СП)$/.test(up)) {
             const plane = document.createElement('span');
-
             plane.className = 'avg-neutral-plane';
+
+            if (/[1-5]/.test(up)) {
+                const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
+                let isFemale = false;
+                if (stObj) {
+                    const g = String(stObj.gender || stObj.sex || '').toLowerCase().trim();
+                    if (g === 'f' || g === 'female' || g === 'ж' || g === 'жен' || g === 'женский') {
+                        isFemale = true;
+                    } else {
+                        const parts = String(stObj.full_name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+                        const patronymic = parts[2] || '';
+                        const firstName = parts[1] || '';
+                        if (patronymic.endsWith('вна') || patronymic.endsWith('чна') || patronymic.endsWith('шна')) {
+                            isFemale = true;
+                        } else if (!patronymic && (firstName.endsWith('а') || firstName.endsWith('я')) &&
+                                   !['никита', 'илья', 'данила', 'лука', 'кузьма', 'савва', 'фома'].includes(firstName)) {
+                            isFemale = true;
+                        }
+                    }
+                }
+                plane.style.cursor = 'pointer';
+                plane.title = isFemale
+                    ? 'Прокомментируйте работу ученицы на уроке'
+                    : 'Прокомментируйте работу ученика на уроке';
+                plane.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                });
+                plane.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (typeof window.openChatWithStudent === 'function') {
+                        window.openChatWithStudent(studentId);
+                    }
+                });
+            }
+
             plane.innerHTML = '<svg viewBox="0 0 24 24" fill="none">' +
                 '<defs>' +
                     '<linearGradient id="paperPlaneGrad" x1="2" y1="12" x2="22" y2="3" gradientUnits="userSpaceOnUse">' +
@@ -3509,6 +3545,7 @@ async function upg(studentId, gradeKey, inputElement) {
             const gradeCell = cellTd.querySelector('.grade-cell');
             if (gradeCell) gradeCell.appendChild(plane);
         }
+
     }, EDIT_DELAY_MS);
 }
 
