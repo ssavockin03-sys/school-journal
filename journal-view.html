@@ -3386,10 +3386,8 @@ async function upg(studentId, gradeKey, inputElement) {
     // Оригинальная визуальная задержка (серый текст + рамка на 150 мс -> цветной квадратик)
     const displayLayer = inputElement.previousElementSibling;
     const cellTd = inputElement.closest('td');
-    const rowTr = cellTd ? cellTd.closest('tr') : null;
-    if (rowTr) {
-        rowTr.querySelectorAll('.avg-trend-arrow').forEach(el => el.remove());
-    }
+    document.querySelectorAll('#jBody .avg-trend-arrow').forEach(el => el.remove());
+
     if (cellTd) cellTd.classList.add('saving-outline');
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
 
