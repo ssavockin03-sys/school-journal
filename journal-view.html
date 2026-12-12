@@ -2382,7 +2382,7 @@ function renderMainTable() {
     const thAvg = document.createElement('th');
     thAvg.className = 'col-avg';
     thAvg.setAttribute('rowspan', '2');
-    thAvg.textContent = 'Ср. бал';
+    thAvg.innerHTML = 'Сред.<br>балл';
     mRow.appendChild(thAvg);
 
     const thQtr = document.createElement('th');
