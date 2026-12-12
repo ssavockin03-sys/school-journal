@@ -3444,9 +3444,13 @@ async function upg(studentId, gradeKey, inputElement) {
 
         if (currentSeq !== GRADE_UPDATE_SEQ || !up) return;
 
-        if (cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001) {
+        const avgChanged = cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001;
+        const showTrendArrow = avgChanged && (Math.random() < 0.2);
+
+        if (showTrendArrow) {
 
             const isUp = newAvg > oldAvg;
+
             const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
             let isFemale = false;
             if (stObj) {
