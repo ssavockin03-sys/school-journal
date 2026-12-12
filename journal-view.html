@@ -3191,8 +3191,15 @@ function makeGradeDisplay(v) {
 }
 
 function hl(input, colIdx, active) {
+    if (active) {
+        const currentTd = input.closest('td');
+        if (currentTd) {
+            currentTd.querySelectorAll('.avg-trend-arrow, .avg-neutral-plane').forEach(el => el.remove());
+        }
+    }
     const tr = input.closest('tr');
     if (tr) {
+
         tr.querySelectorAll('td').forEach(td => td.classList.toggle('highlight-cross', active));
         const trIndex = Array.from(tr.parentNode.children).indexOf(tr);
         const fioRows = document.querySelectorAll('#fioBody tr');
