@@ -3403,9 +3403,30 @@ async function upg(studentId, gradeKey, inputElement) {
 
         if (cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001) {
             const isUp = newAvg > oldAvg;
+            const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
+            let isFemale = false;
+            if (stObj) {
+                const g = String(stObj.gender || stObj.sex || '').toLowerCase().trim();
+                if (g === 'f' || g === 'female' || g === 'ж' || g === 'жен' || g === 'женский') {
+                    isFemale = true;
+                } else {
+                    const parts = String(stObj.full_name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+                    const patronymic = parts[2] || '';
+                    const firstName = parts[1] || '';
+                    if (patronymic.endsWith('вна') || patronymic.endsWith('чна') || patronymic.endsWith('шна')) {
+                        isFemale = true;
+                    } else if (!patronymic && (firstName.endsWith('а') || firstName.endsWith('я')) &&
+                               !['никита', 'илья', 'данила', 'лука', 'кузьма', 'савва', 'фома'].includes(firstName)) {
+                        isFemale = true;
+                    }
+                }
+            }
             const arrow = document.createElement('span');
             arrow.className = 'avg-trend-arrow ' + (isUp ? 'up' : 'down');
-            arrow.title = 'Прокомментируйте работу ученика на уроке';
+            arrow.title = isFemale
+                ? 'Прокомментируйте работу ученицы на уроке'
+                : 'Прокомментируйте работу ученика на уроке';
+
             arrow.innerHTML = isUp
                 ? '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5V2.5"/><path d="M3 5.5L6 2.5L9 5.5"/></svg>'
                 : '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V9.5"/><path d="M3 6.5L6 9.5L9 6.5"/></svg>';
