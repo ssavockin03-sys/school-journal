@@ -1390,9 +1390,9 @@ function syncBodyViewportHeight() {
         document.body.style.height = '';
         return;
     }
-    const actualZoom = (JOURNAL_ZOOM / 100) * 0.97;
-    document.body.style.height = Math.floor(window.innerHeight / actualZoom) + 'px';
+    document.body.style.height = document.documentElement.clientHeight + 'px';
 }
+
 syncBodyViewportHeight();
 window.addEventListener('resize', syncBodyViewportHeight);
 
