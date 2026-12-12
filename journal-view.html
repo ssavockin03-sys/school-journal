@@ -1621,7 +1621,8 @@ function changeJournalZoom(delta) {
     const label = document.getElementById('journalZoomValue');
     if (label) label.textContent = JOURNAL_ZOOM + ' %';
     const actualZoom = (JOURNAL_ZOOM / 100) * 0.99;
-    document.querySelectorAll('.top-nav, .header-bar, .period-tabs-wrapper, #mainContent').forEach(el => {
+    document.querySelectorAll('.top-nav, .header-bar, .period-tabs-wrapper').forEach(el => {
+
         el.style.zoom = actualZoom;
     });
     safeCall(() => {
