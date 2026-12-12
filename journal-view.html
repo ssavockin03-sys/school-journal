@@ -485,13 +485,13 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     pointer-events: none;
     z-index: 9;
 }
-.marks-table tbody tr:first-child td.col-important-type:not(.col-today) {
-    border-top: 1px solid #EF4444 !important;
+.marks-table thead tr#sRow th.col-important-header:not(.col-today) {
+    border-bottom: 1px solid #EF4444 !important;
 }
-
 .marks-table tbody tr:last-child td.col-important-type {
     border-bottom: 1px solid #EF4444 !important;
 }
+
 .marks-table tbody td.col-today.col-important-type::before,
 .marks-table tbody td.col-today.col-important-type::after {
     background: #1E40AF !important;
