@@ -3529,7 +3529,22 @@ async function upg(studentId, gradeKey, inputElement) {
                         window.openChatWithStudent(studentId);
                     }
                 });
+            } else if (up === 'Н') {
+                plane.style.cursor = 'pointer';
+                plane.title = 'Узнайте причину отсутствия';
+                plane.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                });
+                plane.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (typeof window.openChatWithStudent === 'function') {
+                        window.openChatWithStudent(studentId);
+                    }
+                });
             }
+
 
             plane.innerHTML = '<svg viewBox="0 0 24 24" fill="none">' +
                 '<defs>' +
