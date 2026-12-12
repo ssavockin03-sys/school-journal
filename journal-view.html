@@ -3402,16 +3402,28 @@ async function upg(studentId, gradeKey, inputElement) {
         if (cellTd) cellTd.classList.remove('saving-outline');
 
         if (cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001) {
-
             const isUp = newAvg > oldAvg;
             const arrow = document.createElement('span');
             arrow.className = 'avg-trend-arrow ' + (isUp ? 'up' : 'down');
+            arrow.title = 'Прокомментируйте работу ученика на уроке';
             arrow.innerHTML = isUp
                 ? '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5V2.5"/><path d="M3 5.5L6 2.5L9 5.5"/></svg>'
                 : '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V9.5"/><path d="M3 6.5L6 9.5L9 6.5"/></svg>';
+            arrow.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+            });
+            arrow.addEventListener('click', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                if (typeof window.openChatWithStudent === 'function') {
+                    window.openChatWithStudent(studentId);
+                }
+            });
             const gradeCell = cellTd.querySelector('.grade-cell');
             if (gradeCell) gradeCell.appendChild(arrow);
         }
+
     }, EDIT_DELAY_MS);
 }
 
