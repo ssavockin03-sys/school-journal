@@ -2218,13 +2218,22 @@ function renderMainTable() {
     thQtr.textContent = 'Итог';
     mRow.appendChild(thQtr);
 
+    const IMPORTANT_LESSON_TYPES_HEADER = new Set([
+        'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
+        'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
+    ]);
+
     DATES.forEach((d, dIdx) => {
         const th2 = document.createElement('th');
         th2.className = 'col-date type-lesson-col';
         th2.dataset.gradeKey = d.gradeKey;
         th2.dataset.colIdx = dIdx;
         const abbr = JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ';
+        if (IMPORTANT_LESSON_TYPES_HEADER.has(abbr.toUpperCase())) {
+            th2.classList.add('col-important-header');
+        }
         th2.textContent = abbr;
+
         th2.title = 'Нажмите, чтобы выбрать тип урока';
         if (d.iso === todayIsoStr) {
             th2.classList.add('col-today');
