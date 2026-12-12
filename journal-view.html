@@ -1385,18 +1385,30 @@ function exportJournalToExcel() {
 
 
 let JOURNAL_ZOOM = 100;
+function syncBodyViewportHeight() {
+    if (isMobileView()) {
+        document.body.style.height = '';
+        return;
+    }
+    const actualZoom = (JOURNAL_ZOOM / 100) * 0.97;
+    document.body.style.height = Math.floor(window.innerHeight / actualZoom) + 'px';
+}
+syncBodyViewportHeight();
+window.addEventListener('resize', syncBodyViewportHeight);
+
 function changeJournalZoom(delta) {
     JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
     const label = document.getElementById('journalZoomValue');
     if (label) label.textContent = JOURNAL_ZOOM + ' %';
     const actualZoom = (JOURNAL_ZOOM / 100) * 0.97;
     document.documentElement.style.zoom = actualZoom;
-    document.body.style.height = 'calc(100vh / ' + actualZoom + ')';
+    syncBodyViewportHeight();
     safeCall(() => {
         if (SUMMARY_MODE) fillFillersSummary();
         else { fillFillers(); fillPlanFillers(); }
     });
 }
+
 
 
 function isMobileView() {
