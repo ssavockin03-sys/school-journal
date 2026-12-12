@@ -3173,23 +3173,6 @@ function getGradeClass(value) {
     return '';
 }
 
-const ICON_PLANE = '<span class="cell-corner-icon"><svg viewBox="0 0 16 16" fill="#3B82F6"><path d="M15.8 0.2a0.6 0.6 0 0 0-0.65-0.13L0.4 6.2a0.6 0.6 0 0 0 0.04 1.12l4.15 1.38 1.56 4.68a0.6 0.6 0 0 0 1.03 0.2l2.24-2.46 3.74 2.75a0.6 0.6 0 0 0 0.94-0.36L15.98 0.85a0.6 0.6 0 0 0-0.18-0.65zM6.5 8.9l6.7-5.8-5.2 6.8-0.7 2.4-0.8-3.4z"/></svg></span>';
-const ICON_ARROW_UP = '<span class="cell-corner-icon"><svg viewBox="0 0 12 12" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5"/></svg></span>';
-const ICON_ARROW_DOWN = '<span class="cell-corner-icon"><svg viewBox="0 0 12 12" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5"/></svg></span>';
-
-function getCornerIconHtml(hasAttendance, gradePart) {
-    if (!gradePart && hasAttendance) {
-        return ICON_PLANE;
-    }
-    if (!gradePart) return '';
-    if (Math.random() < 0.8) {
-        return ICON_PLANE;
-    }
-    const firstDigit = parseInt(gradePart.trim().charAt(0), 10);
-    if (firstDigit >= 4) return ICON_ARROW_UP;
-    return ICON_ARROW_DOWN;
-}
-
 function makeGradeDisplay(v) {
     if (!v) return '';
     let up = v.toUpperCase().trim();
@@ -3198,17 +3181,16 @@ function makeGradeDisplay(v) {
     const foundLetter = up.match(/^(Н|О|Б|П|СП)/);
     if (foundLetter) letterPart = '<span class="status-letter">' + foundLetter[0] + '</span>';
     let gradePart = up.replace(/^(Н|О|Б|П|СП)/, '').trim();
-    const cornerIcon = getCornerIconHtml(!!foundLetter, gradePart);
-    if (!gradePart) return letterPart + cornerIcon;
+    if (!gradePart) return letterPart;
     if (gradePart.includes('/')) {
         const parts = gradePart.split('/');
-        return letterPart + cornerIcon + '<div class="grade-display">' +
+        return letterPart + '<div class="grade-display">' +
             '<div class="double-grade-box ' + getGradeClass(parts[0]) + '">' + parts[0] + '</div>' +
             '<span class="slash-divider">/</span>' +
             '<div class="double-grade-box ' + getGradeClass(parts[1]) + '">' + (parts[1] || '') + '</div>' +
         '</div>';
     }
-    return letterPart + cornerIcon + '<div class="grade-display"><div class="grade-box ' + getGradeClass(gradePart) + '">' + gradePart + '</div></div>';
+    return letterPart + '<div class="grade-display"><div class="grade-box ' + getGradeClass(gradePart) + '">' + gradePart + '</div></div>';
 }
 
 
