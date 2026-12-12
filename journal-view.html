@@ -3375,6 +3375,8 @@ function calcStudentAvg(studentId) {
     return count === 0 ? null : (sum / count);
 }
 
+let GRADE_UPDATE_SEQ = 0;
+
 async function upg(studentId, gradeKey, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
@@ -3385,6 +3387,7 @@ async function upg(studentId, gradeKey, inputElement) {
         return;
     }
 
+    const currentSeq = ++GRADE_UPDATE_SEQ;
     const oldAvg = calcStudentAvg(studentId);
 
     // Данные записываются в JOURNAL сразу, чтобы ни одна оценка не пропала
@@ -3396,7 +3399,6 @@ async function upg(studentId, gradeKey, inputElement) {
     const th = document.querySelector('#mRow th.col-date[data-grade-key="' + gradeKey + '"]');
     const dateObj = DATES.find(d => d.gradeKey === gradeKey);
     if (th && dateObj) updateNoGradesDot(th, dateObj);
-
 
     if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
     if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
@@ -3415,7 +3417,6 @@ async function upg(studentId, gradeKey, inputElement) {
     const cellTd = inputElement.closest('td');
     document.querySelectorAll('#jBody .avg-trend-arrow, #jBody .avg-neutral-plane').forEach(el => el.remove());
     if (cellTd) cellTd.classList.add('saving-outline');
-
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
 
     enqueueSaveJournal();
@@ -3424,7 +3425,10 @@ async function upg(studentId, gradeKey, inputElement) {
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
 
+        if (currentSeq !== GRADE_UPDATE_SEQ || !up) return;
+
         if (cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001) {
+
             const isUp = newAvg > oldAvg;
             const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
             let isFemale = false;
