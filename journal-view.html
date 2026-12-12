@@ -3388,9 +3388,11 @@ async function selectLessonType(abbr) {
         'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
     ]);
     const isImportant = IMPORTANT_LESSON_TYPES.has(abbr.toUpperCase());
+    if (th) th.classList.toggle('col-important-header', isImportant);
     document.querySelectorAll('#jBody td[data-grade-key="' + gradeKey + '"]').forEach(td => {
         td.classList.toggle('col-important-type', isImportant);
     });
+
 
     closeLessonTypePopup();
 }
