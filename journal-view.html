@@ -3070,9 +3070,10 @@ function fillStudentFillers() {
         }
 
         if (SUMMARY_MODE) {
-            PERIODS.forEach(() => {
+            PERIODS.forEach((p, idx) => {
                 const td = document.createElement('td');
                 td.className = 'col-period';
+                td.dataset.periodIdx = String(idx);
                 if (customH) td.style.height = customH;
                 tr.appendChild(td);
             });
@@ -3081,10 +3082,12 @@ function fillStudentFillers() {
             if (customH) tdFinal.style.height = customH;
             tr.appendChild(tdFinal);
         } else {
-            DATES.forEach(d => {
+            DATES.forEach((d, dIdx) => {
                 const td = document.createElement('td');
                 td.className = 'col-date';
+                td.dataset.col = dIdx;
                 const lessonAbbr = (JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ').toUpperCase();
+
                 if (IMPORTANT_LESSON_TYPES.has(lessonAbbr)) td.classList.add('col-important-type');
                 if (d.iso === todayIsoStr) {
                     td.classList.add('col-today');
