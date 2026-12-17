@@ -3186,10 +3186,12 @@ function fillFillers() {
 }
 
 function fillFillersSummary() {
+    fillStudentFillers();
     const mRow = document.getElementById('mRow');
     const jBody = document.getElementById('jBody');
     const journalScroll = document.getElementById('journalScroll');
     if (!mRow || !jBody || !journalScroll) return;
+
 
     const headerActions = document.getElementById('loadHeaderActions');
     if (headerActions) headerActions.style.marginRight = '0px';
