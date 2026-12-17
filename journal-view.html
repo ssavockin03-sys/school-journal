@@ -3022,23 +3022,28 @@ function fillStudentFillers() {
     fioBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
     jBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
 
+    const rowH = 38;
     const scrollHeight = journalScroll.clientHeight;
     const currentHeight = Math.ceil(marksTable.getBoundingClientRect().height);
     const freeSpace = scrollHeight - currentHeight - 2;
+
+    let fullRows = 0;
+    let remainder = 0;
+
     if (freeSpace <= 0) {
         journalScroll.style.overflowY = 'auto';
-        return;
+        fullRows = 4;
+        remainder = Math.round(rowH * 0.5);
+    } else {
+        journalScroll.style.overflowY = 'hidden';
+        journalScroll.scrollTop = 0;
+        fullRows = Math.floor(freeSpace / rowH);
+        remainder = Math.floor(freeSpace - fullRows * rowH);
     }
-    journalScroll.style.overflowY = 'hidden';
-    journalScroll.scrollTop = 0;
 
-
-
-    const rowH = 38;
-    const fullRows = Math.floor(freeSpace / rowH);
-    const remainder = Math.floor(freeSpace - fullRows * rowH);
     const totalNewRows = fullRows + (remainder >= 2 ? 1 : 0);
     if (totalNewRows <= 0) return;
+
 
     const todayIsoStr = todayIso();
     const IMPORTANT_LESSON_TYPES = new Set([
