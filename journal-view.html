@@ -3203,6 +3203,18 @@ function fillFillers() {
             tr.appendChild(td);
         });
     }
+    syncFocusCross();
+}
+
+function syncFocusCross() {
+    const td = document.activeElement && document.activeElement.closest('#jBody td');
+    if (!td) return;
+    const tr = td.closest('tr');
+    if (tr) tr.querySelectorAll('td').forEach(x => x.classList.add('highlight-cross'));
+    if (td.dataset.col !== undefined) document.querySelectorAll('#jBody td[data-col="' + td.dataset.col + '"]').forEach(x => x.classList.add('highlight-cross'));
+    else if (td.classList.contains('col-qtr')) document.querySelectorAll('#jBody td.col-qtr').forEach(x => x.classList.add('highlight-cross'));
+    else if (td.classList.contains('col-final')) document.querySelectorAll('#jBody td.col-final').forEach(x => x.classList.add('highlight-cross'));
+    else if (td.dataset.periodIdx !== undefined) document.querySelectorAll('#jBody td.col-period[data-period-idx="' + td.dataset.periodIdx + '"]').forEach(x => x.classList.add('highlight-cross'));
 }
 
 function fillFillersSummary() {
@@ -3230,8 +3242,10 @@ function fillFillersSummary() {
 
     if (freeSpace <= 0) {
         journalScroll.style.overflowX = 'auto';
+        syncFocusCross();
         return;
     }
+
     journalScroll.style.overflowX = 'hidden';
 
     const colW = getFillerColWidth();
