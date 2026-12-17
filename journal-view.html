@@ -3017,7 +3017,14 @@ function fillStudentFillers() {
     const scrollHeight = journalScroll.clientHeight;
     const currentHeight = Math.ceil(marksTable.getBoundingClientRect().height);
     const freeSpace = scrollHeight - currentHeight - 2;
-    if (freeSpace <= 0) return;
+    if (freeSpace <= 0) {
+        journalScroll.style.overflowY = 'auto';
+        return;
+    }
+    journalScroll.style.overflowY = 'hidden';
+    journalScroll.scrollTop = 0;
+
+
 
     const rowH = 38;
     const fullRows = Math.floor(freeSpace / rowH);
