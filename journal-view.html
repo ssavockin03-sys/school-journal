@@ -3666,7 +3666,7 @@ async function upg(studentId, gradeKey, inputElement) {
 
             plane.className = 'avg-neutral-plane';
 
-            if (/[1-5]/.test(up)) {
+            if (/([1-5]|НЗ|ЗЧ)/.test(up)) {
                 const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
                 let isFemale = false;
                 if (stObj) {
