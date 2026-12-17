@@ -679,7 +679,7 @@ body.plain-grades .status-letter {
     border-bottom: 1px solid #CFD8E3;
 }
 .marks-table tbody td.col-filler-body {
-    background: #FFFFFF !important;
+    background: #FFFFFF;
     border-right: 1px solid #CFD8E3;
     border-bottom: 1px solid #CFD8E3;
     pointer-events: none;
@@ -691,6 +691,19 @@ body.plain-grades .status-letter {
 .marks-table tbody td.col-filler-body.col-filler-last {
     border-right: none;
 }
+
+.fio-table tbody tr.student-filler-row td,
+.marks-table tbody tr.student-filler-row td {
+    background: #FFFFFF;
+    pointer-events: none;
+    cursor: default;
+}
+.fio-table tbody tr.student-filler-row td.highlight-cross,
+.marks-table tbody tr.student-filler-row td.highlight-cross,
+.marks-table tbody td.col-filler-body.highlight-cross {
+    background-color: #EFF6FF !important;
+}
+
 
 .fio-table tbody tr.student-filler-row td,
 .marks-table tbody tr.student-filler-row td {
