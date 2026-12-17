@@ -3331,7 +3331,10 @@ window.addEventListener('resize', () => {
 
 function getGradeClass(value) {
     if (!value || typeof value !== 'string') return '';
-    const base = value.trim().charAt(0);
+    const t = value.trim().toUpperCase();
+    if (t === 'НЗ') return 'bad-grade grade-wide';
+    if (t === 'ЗЧ') return 'grade-4 grade-wide';
+    const base = t.charAt(0);
     if (base === '1' || base === '2') return 'bad-grade';
     if (base === '3') return 'grade-3';
     if (base === '4' || base === '5') return 'grade-4';
@@ -3343,9 +3346,9 @@ function makeGradeDisplay(v) {
     let up = v.toUpperCase().trim();
     if (!up) return '';
     let letterPart = '';
-    const foundLetter = up.match(/^(Н|О|Б|П|СП)/);
+    const foundLetter = up.match(/^(СП|Н(?!З)|О|Б|П)/);
     if (foundLetter) letterPart = '<span class="status-letter">' + foundLetter[0] + '</span>';
-    let gradePart = up.replace(/^(Н|О|Б|П|СП)/, '').trim();
+    let gradePart = up.replace(/^(СП|Н(?!З)|О|Б|П)/, '').trim();
     if (!gradePart) return letterPart;
     if (gradePart.includes('/')) {
         const parts = gradePart.split('/');
@@ -3357,6 +3360,7 @@ function makeGradeDisplay(v) {
     }
     return letterPart + '<div class="grade-display"><div class="grade-box ' + getGradeClass(gradePart) + '">' + gradePart + '</div></div>';
 }
+
 
 
 function hl(input, colIdx, active) {
