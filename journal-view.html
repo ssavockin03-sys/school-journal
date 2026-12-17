@@ -3069,7 +3069,7 @@ function fillStudentFillers() {
         const customH = isLastRemainder ? (remainder + 'px') : '';
 
         const fioTr = document.createElement('tr');
-        fioTr.className = 'student-filler-row';
+        fioTr.className = 'student-filler-row' + (isLastRemainder ? ' student-filler-half' : '');
         if (customH) fioTr.style.height = customH;
         const fioTd = document.createElement('td');
         if (customH) fioTd.style.height = customH;
@@ -3077,12 +3077,13 @@ function fillStudentFillers() {
         fioFrag.appendChild(fioTr);
 
         const tr = document.createElement('tr');
-        tr.className = 'student-filler-row';
+        tr.className = 'student-filler-row' + (isLastRemainder ? ' student-filler-half' : '');
         if (customH) {
             tr.style.height = customH;
             tr.style.minHeight = customH;
             tr.style.maxHeight = customH;
         }
+
 
         if (SUMMARY_MODE) {
             PERIODS.forEach((p, idx) => {
