@@ -3003,9 +3003,104 @@ function autoGrow(el) {
     el.style.height = Math.max(32, el.scrollHeight) + 'px';
 }
 
+function fillStudentFillers() {
+    const fioBody = document.getElementById('fioBody');
+    const jBody = document.getElementById('jBody');
+    const journalScroll = document.getElementById('journalScroll');
+    const marksTable = document.getElementById('marksTable');
+    if (!fioBody || !jBody || !journalScroll || !marksTable) return;
+    if (isMobileView() && !SUMMARY_MODE && MOBILE_VIEW !== 'journal') return;
+
+    fioBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
+    jBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
+
+    const scrollHeight = journalScroll.clientHeight;
+    const currentHeight = Math.ceil(marksTable.getBoundingClientRect().height);
+    const freeSpace = scrollHeight - currentHeight - 2;
+    if (freeSpace <= 0) return;
+
+    const rowH = 38;
+    const fullRows = Math.floor(freeSpace / rowH);
+    const remainder = Math.floor(freeSpace - fullRows * rowH);
+    const totalNewRows = fullRows + (remainder >= 2 ? 1 : 0);
+    if (totalNewRows <= 0) return;
+
+    const todayIsoStr = todayIso();
+    const IMPORTANT_LESSON_TYPES = new Set([
+        'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
+        'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
+    ]);
+
+    const fioFrag = document.createDocumentFragment();
+    const marksFrag = document.createDocumentFragment();
+
+    for (let i = 0; i < totalNewRows; i++) {
+        const isLastRemainder = (i === fullRows && remainder >= 2);
+        const customH = isLastRemainder ? (remainder + 'px') : '';
+
+        const fioTr = document.createElement('tr');
+        fioTr.className = 'student-filler-row';
+        if (customH) fioTr.style.height = customH;
+        const fioTd = document.createElement('td');
+        if (customH) fioTd.style.height = customH;
+        fioTr.appendChild(fioTd);
+        fioFrag.appendChild(fioTr);
+
+        const tr = document.createElement('tr');
+        tr.className = 'student-filler-row';
+        if (customH) {
+            tr.style.height = customH;
+            tr.style.minHeight = customH;
+            tr.style.maxHeight = customH;
+        }
+
+        if (SUMMARY_MODE) {
+            PERIODS.forEach(() => {
+                const td = document.createElement('td');
+                td.className = 'col-period';
+                if (customH) td.style.height = customH;
+                tr.appendChild(td);
+            });
+            const tdFinal = document.createElement('td');
+            tdFinal.className = 'col-period col-final';
+            if (customH) tdFinal.style.height = customH;
+            tr.appendChild(tdFinal);
+        } else {
+            DATES.forEach(d => {
+                const td = document.createElement('td');
+                td.className = 'col-date';
+                const lessonAbbr = (JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ').toUpperCase();
+                if (IMPORTANT_LESSON_TYPES.has(lessonAbbr)) td.classList.add('col-important-type');
+                if (d.iso === todayIsoStr) {
+                    td.classList.add('col-today');
+                    if (isAddedLessonKey(d.gradeKey)) td.classList.add('col-added-lesson');
+                }
+                if (customH) td.style.height = customH;
+                tr.appendChild(td);
+            });
+            const tdAvg = document.createElement('td');
+            tdAvg.className = 'col-avg';
+            if (customH) tdAvg.style.height = customH;
+            tr.appendChild(tdAvg);
+
+            const tdQtr = document.createElement('td');
+            tdQtr.className = 'col-qtr';
+            if (customH) tdQtr.style.height = customH;
+            tr.appendChild(tdQtr);
+        }
+
+        marksFrag.appendChild(tr);
+    }
+
+    fioBody.appendChild(fioFrag);
+    jBody.appendChild(marksFrag);
+}
+
 function fillFillers() {
+    fillStudentFillers();
     document.querySelectorAll('.marks-table .col-filler-head').forEach(el => el.remove());
     document.querySelectorAll('.marks-table tbody td.col-filler-body').forEach(el => el.remove());
+
     const journalScroll = document.getElementById('journalScroll');
     if (!journalScroll) return;
     if (isMobileView() && MOBILE_VIEW !== 'journal') return;
