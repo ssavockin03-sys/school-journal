@@ -2509,7 +2509,7 @@ function renderMainTable() {
             DATES.forEach(d => {
                 let v = (sg[d.gradeKey] || '').toUpperCase().trim();
                 if (!v) return;
-                let gp = v.replace(/[НОБП]|СП/g, '').trim();
+                let gp = v.replace(/^(СП|Н(?!З)|О|Б|П)/, '').trim();
                 if (!gp) return;
                 if (gp.includes('/')) {
                     gp.split('/').forEach(p => { const n = parseInt(p); if (!isNaN(n)) { sum += n; count++; } });
