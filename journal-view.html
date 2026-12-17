@@ -4325,8 +4325,9 @@ window.addEventListener('pageshow', () => {
             else { panelOpen = true; activeContact = null; panel.classList.add('show'); renderContactsList(); refreshUnread(); }
         });
         document.getElementById('chatCloseBtn').addEventListener('click', (e) => {
-            e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show');
+            e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show'); panel.style.display = 'none';
         });
+
 
         const body = document.getElementById('chatContactsBody');
         if (!contactsLoaded || contacts.length === 0) {
