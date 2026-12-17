@@ -3151,8 +3151,10 @@ function fillFillers() {
     const freeSpace = scrollWidth - fioWidth - marksWidth - 2;
     if (freeSpace <= 0) {
         journalScroll.style.overflowX = 'auto';
+        syncFocusCross();
         return;
     }
+
     journalScroll.style.overflowX = 'hidden';
 
     const colW = getFillerColWidth();
