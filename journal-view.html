@@ -2302,7 +2302,7 @@ function hlSum(input, active) {
 async function upqtrSummary(studentId, periodIdx, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
-    if (!/^([1-5][+-]?)?$/.test(up)) {
+    if (!/^([1-5][+-]?|НЗ|ЗЧ)?$/.test(up)) {
         alert('Для итоговой оценки используйте баллы от 1 до 5');
         inputElement.value = (JOURNAL.qtrGrades[studentId] || {})[periodIdx] || '';
         return;
@@ -2332,7 +2332,7 @@ async function upqtrSummary(studentId, periodIdx, inputElement) {
 async function upFinal(studentId, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
-    if (!/^([1-5][+-]?)?$/.test(up)) {
+    if (!/^([1-5][+-]?|НЗ|ЗЧ)?$/.test(up)) {
         alert('Для итоговой оценки используйте баллы от 1 до 5');
         inputElement.value = (JOURNAL.qtrGrades[studentId] || {})['final'] || '';
         return;
@@ -3739,7 +3739,7 @@ async function upg(studentId, gradeKey, inputElement) {
 async function upqtr(studentId, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
-    if (!/^([1-5][+-]?)?$/.test(up)) {
+    if (!/^([1-5][+-]?|НЗ|ЗЧ)?$/.test(up)) {
         alert('Для итоговой оценки используйте баллы от 1 до 5');
         inputElement.value = (JOURNAL.qtrGrades[studentId] || {})[ACTIVE_PERIOD_INDEX] || '';
         return;
