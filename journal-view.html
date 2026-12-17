@@ -4389,7 +4389,7 @@ window.addEventListener('pageshow', () => {
         `;
 
         document.getElementById('chatBackBtn').addEventListener('click', () => { activeContact = null; renderContactsList(); refreshUnread(); });
-        document.getElementById('chatCloseBtn2').addEventListener('click', (e) => { e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show'); });
+        document.getElementById('chatCloseBtn2').addEventListener('click', (e) => { e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show'); panel.style.display = 'none'; });
 
         const input = document.getElementById('chatInput');
         const sendBtn = document.getElementById('chatSendBtn');
