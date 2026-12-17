@@ -3566,12 +3566,13 @@ let GRADE_UPDATE_SEQ = 0;
 async function upg(studentId, gradeKey, inputElement) {
     const v = inputElement.value.trim();
     const up = v.toUpperCase();
-    const validRegex = /^(([НОБП]|СП)\s*)?([1-5][+-]?(\/([1-5][+-]?)?)?)?$/i;
+    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
     if (!validRegex.test(up)) {
-        alert('Используйте оценки от 1 до 5 (можно с + или -, двойные через /), буквы отсутствия (Н, О, Б, П, СП)');
+        alert('Используйте оценки от 1 до 5 (можно с + или -), НЗ, ЗЧ (двойные через /), буквы отсутствия (Н, О, Б, П, СП)');
         inputElement.value = (JOURNAL.grades[studentId] || {})[gradeKey] || '';
         return;
     }
+
 
     const currentSeq = ++GRADE_UPDATE_SEQ;
     const oldAvg = calcStudentAvg(studentId);
