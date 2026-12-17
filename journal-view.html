@@ -2249,8 +2249,12 @@ function renderSummaryTable() {
         jBody.appendChild(tr);
     });
 
-    requestAnimationFrame(() => safeCall(fillFillersSummary));
+    requestAnimationFrame(() => {
+        safeCall(fillStudentFillers);
+        safeCall(fillFillersSummary);
+    });
 }
+
 
 function hlSum(input, active) {
     const td = input.closest('td');
