@@ -1635,9 +1635,10 @@ function changeJournalZoom(delta) {
         el.style.zoom = actualZoom;
     });
     safeCall(() => {
-        if (SUMMARY_MODE) fillFillersSummary();
-        else { fillFillers(); fillPlanFillers(); }
+        if (SUMMARY_MODE) { fillStudentFillers(); fillFillersSummary(); }
+        else { fillStudentFillers(); fillFillers(); fillPlanFillers(); }
     });
+
 }
 
 
