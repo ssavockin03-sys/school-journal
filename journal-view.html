@@ -2537,9 +2537,10 @@ async function upqtrSummary(studentId, periodIdx, inputElement) {
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569;font-weight:400;font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
     setTimeout(() => {
         if (!JOURNAL.qtrGrades[studentId]) JOURNAL.qtrGrades[studentId] = {};
-        JOURNAL.qtrGrades[studentId][periodIdx] = up;
-
         const qKey = 'qtr:' + periodIdx;
+        const prevQtrVal = JOURNAL.qtrGrades[studentId][periodIdx] || '';
+        recordGradeHistory(studentId, qKey, prevQtrVal, up);
+        JOURNAL.qtrGrades[studentId][periodIdx] = up;
         if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
         if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
         if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
