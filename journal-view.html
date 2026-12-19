@@ -2568,9 +2568,11 @@ async function upFinal(studentId, inputElement) {
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569;font-weight:400;font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
     setTimeout(() => {
         if (!JOURNAL.qtrGrades[studentId]) JOURNAL.qtrGrades[studentId] = {};
+        const qKey = 'qtr:final';
+        const prevFinalVal = JOURNAL.qtrGrades[studentId]['final'] || '';
+        recordGradeHistory(studentId, qKey, prevFinalVal, up);
         JOURNAL.qtrGrades[studentId]['final'] = up;
 
-        const qKey = 'qtr:final';
         if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
         if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
         if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
