@@ -1951,6 +1951,7 @@ function normalizeLessonsMap(lessons) {
     const src = toPlainObject(lessons);
     const out = {};
     Object.keys(src).forEach(k => {
+        if (k === '__history') return;
         const p = toPlainObject(src[k]);
         if (p && p.deleted) {
             out[k] = { deleted: true };
@@ -1960,6 +1961,23 @@ function normalizeLessonsMap(lessons) {
     });
     return out;
 }
+
+function normalizeHistoryMap(lessons) {
+    const src = toPlainObject(lessons);
+    const raw = toPlainObject(src.__history);
+    const out = {};
+    Object.keys(raw).forEach(sid => {
+        const sMap = toPlainObject(raw[sid]);
+        out[sid] = {};
+        Object.keys(sMap).forEach(cellKey => {
+            if (Array.isArray(sMap[cellKey])) {
+                out[sid][cellKey] = sMap[cellKey];
+            }
+        });
+    });
+    return out;
+}
+
 
 function normalizeQtrMap(qtr) {
     const src = toPlainObject(qtr);
