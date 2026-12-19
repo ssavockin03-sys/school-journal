@@ -2011,16 +2011,16 @@ async function loadJournalNormalized() {
     let rec = null;
     try { rec = await DB.getJournal(CLASS_ID, SUBJECT_ID); }
     catch (e) { console.warn('DB.getJournal failed', e); }
-    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {} };
-    const ts = normalizeTimestampsMap(rec.grade_timestamps);
-    syncMaxGradeTs(ts);
-    return {
-        grades: normalizeGradesMap(rec.grades),
-        lessons: normalizeLessonsMap(rec.lessons),
-        qtrGrades: normalizeQtrMap(rec.qtr_grades),
-        lessonTypes: normalizeTypesMap(rec.lesson_types),
-        gradeTimestamps: ts
-    };
+let PLAIN_GRADES_MODE = false;
+function togglePlainGrades() {
+    PLAIN_GRADES_MODE = !PLAIN_GRADES_MODE;
+    document.body.classList.toggle('plain-grades', PLAIN_GRADES_MODE);
+    const btn = document.getElementById('btnPlainGrades');
+    if (btn) {
+        btn.style.background = PLAIN_GRADES_MODE ? 'rgba(37, 99, 235, 0.12)' : '';
+    }
+}
+
 }
 
 
