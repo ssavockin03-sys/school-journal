@@ -2011,17 +2011,151 @@ async function loadJournalNormalized() {
     let rec = null;
     try { rec = await DB.getJournal(CLASS_ID, SUBJECT_ID); }
     catch (e) { console.warn('DB.getJournal failed', e); }
-let PLAIN_GRADES_MODE = false;
-function togglePlainGrades() {
-    PLAIN_GRADES_MODE = !PLAIN_GRADES_MODE;
-    document.body.classList.toggle('plain-grades', PLAIN_GRADES_MODE);
-    const btn = document.getElementById('btnPlainGrades');
-    if (btn) {
-        btn.style.background = PLAIN_GRADES_MODE ? 'rgba(37, 99, 235, 0.12)' : '';
-    }
+    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {} };
+    const ts = normalizeTimestampsMap(rec.grade_timestamps);
+    syncMaxGradeTs(ts);
+    return {
+        grades: normalizeGradesMap(rec.grades),
+        lessons: normalizeLessonsMap(rec.lessons),
+        qtrGrades: normalizeQtrMap(rec.qtr_grades),
+        lessonTypes: normalizeTypesMap(rec.lesson_types),
+        gradeTimestamps: ts,
+        gradeHistory: normalizeHistoryMap(rec.lessons)
+    };
 }
 
+let HISTORY_MODE = false;
+
+function toggleHistoryMode() {
+    HISTORY_MODE = !HISTORY_MODE;
+    document.body.classList.toggle('history-mode', HISTORY_MODE);
+    const btn = document.getElementById('btnHistoryMode');
+    if (btn) btn.classList.toggle('history-active', HISTORY_MODE);
+    if (HISTORY_MODE && document.activeElement && document.activeElement.tagName === 'INPUT') {
+        document.activeElement.blur();
+    }
+    showToast(HISTORY_MODE ? 'Режим истории просмотра включён' : 'Режим истории просмотра выключен');
 }
+
+function recordGradeHistory(studentId, cellKey, prevVal, newVal) {
+    const oldStr = String(prevVal || '').trim().toUpperCase();
+    const newStr = String(newVal || '').trim().toUpperCase();
+    if (oldStr === newStr) return;
+    if (!JOURNAL.gradeHistory) JOURNAL.gradeHistory = {};
+    if (!JOURNAL.gradeHistory[studentId]) JOURNAL.gradeHistory[studentId] = {};
+    if (!Array.isArray(JOURNAL.gradeHistory[studentId][cellKey])) {
+        JOURNAL.gradeHistory[studentId][cellKey] = [];
+    }
+    const list = JOURNAL.gradeHistory[studentId][cellKey];
+    if (list.length === 0 && oldStr !== '') {
+        const oldTs = (JOURNAL.gradeTimestamps && JOURNAL.gradeTimestamps[studentId])
+            ? JOURNAL.gradeTimestamps[studentId][cellKey]
+            : null;
+        list.push({
+            val: oldStr,
+            prev: '',
+            ts: oldTs || null,
+            author: TEACHER_NAME || 'Учитель'
+        });
+    }
+    list.push({
+        val: newStr,
+        prev: oldStr,
+        ts: Date.now(),
+        author: TEACHER_NAME || 'Учитель'
+    });
+}
+
+function formatHistoryDateTime(ts) {
+    if (!ts) return { date: 'Дата не зафиксирована', time: 'ранее' };
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return { date: 'Дата не зафиксирована', time: '' };
+    const date = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return { date, time };
+}
+
+function openCellHistoryModal(studentId, cellKey, contextTitle) {
+    const backdrop = document.getElementById('historyModalBackdrop');
+    const metaEl = document.getElementById('historyModalMeta');
+    const bodyEl = document.getElementById('historyModalBody');
+    if (!backdrop || !metaEl || !bodyEl) return;
+
+    const student = STUDENTS.find(s => String(s.id) === String(studentId));
+    const studentName = student ? (student.full_name || formatShortName(student.full_name)) : 'Ученик';
+
+    let currentVal = '';
+    if (cellKey.startsWith('qtr:')) {
+        const qKey = cellKey.slice(4);
+        currentVal = (JOURNAL.qtrGrades[studentId] || {})[qKey] || '';
+    } else {
+        currentVal = (JOURNAL.grades[studentId] || {})[cellKey] || '';
+    }
+
+    metaEl.innerHTML =
+        '<div>Ученик: <strong>' + escapeHtml(studentName) + '</strong></div>' +
+        '<div>Ячейка: <strong>' + escapeHtml(contextTitle) + '</strong></div>';
+
+    let entries = [];
+    if (JOURNAL.gradeHistory && JOURNAL.gradeHistory[studentId] && Array.isArray(JOURNAL.gradeHistory[studentId][cellKey])) {
+        entries = [...JOURNAL.gradeHistory[studentId][cellKey]];
+    }
+
+    if (entries.length === 0 && currentVal) {
+        const fallbackTs = (JOURNAL.gradeTimestamps && JOURNAL.gradeTimestamps[studentId])
+            ? JOURNAL.gradeTimestamps[studentId][cellKey]
+            : null;
+        entries.push({
+            val: currentVal,
+            prev: '',
+            ts: fallbackTs || null,
+            author: TEACHER_NAME || 'Учитель'
+        });
+    }
+
+    if (entries.length === 0) {
+        bodyEl.innerHTML = '<div class="history-no-data">В эту ячейку ещё не выставлялись значения</div>';
+    } else {
+        entries.reverse();
+        const html = entries.map((item, idx) => {
+            const dt = formatHistoryDateTime(item.ts);
+            let actionLabel = '';
+            if (!item.val) {
+                actionLabel = 'Значение удалено' + (item.prev ? ' (было «' + escapeHtml(item.prev) + '»)' : '');
+            } else if (item.prev) {
+                actionLabel = 'Изменено с «' + escapeHtml(item.prev) + '»';
+            } else {
+                actionLabel = idx === entries.length - 1 ? 'Выставлено значение' : 'Установлено значение';
+            }
+            const badgeHtml = item.val
+                ? makeGradeDisplay(item.val)
+                : '<span class="history-empty-val">пусто</span>';
+
+            return '<div class="history-item">' +
+                '<div class="history-item-left">' +
+                    '<div class="history-badge-slot">' + badgeHtml + '</div>' +
+                    '<div>' +
+                        '<div class="history-item-action">' + actionLabel + '</div>' +
+                        '<div class="history-item-author">' + escapeHtml(item.author || 'Учитель') + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="history-item-time">' +
+                    escapeHtml(dt.date) +
+                    '<span>' + escapeHtml(dt.time) + '</span>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+        bodyEl.innerHTML = '<div class="history-timeline">' + html + '</div>';
+    }
+
+    backdrop.classList.add('show');
+}
+
+function closeHistoryModal() {
+    const backdrop = document.getElementById('historyModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
 
 
 let activeEditor = null;
