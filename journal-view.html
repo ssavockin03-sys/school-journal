@@ -3973,9 +3973,11 @@ async function upqtr(studentId, inputElement) {
     }
 
     if (!JOURNAL.qtrGrades[studentId]) JOURNAL.qtrGrades[studentId] = {};
+    const qKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
+    const prevQtrVal = JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] || '';
+    recordGradeHistory(studentId, qKey, prevQtrVal, up);
     JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] = up;
 
-    const qKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
     if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
     if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
     if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
