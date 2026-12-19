@@ -3802,7 +3802,10 @@ async function upg(studentId, gradeKey, inputElement) {
 
     // Данные записываются в JOURNAL сразу, чтобы ни одна оценка не пропала
     if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+    const prevGradeVal = JOURNAL.grades[studentId][gradeKey] || '';
+    recordGradeHistory(studentId, gradeKey, prevGradeVal, up);
     JOURNAL.grades[studentId][gradeKey] = up;
+
 
     const newAvg = calcStudentAvg(studentId);
 
