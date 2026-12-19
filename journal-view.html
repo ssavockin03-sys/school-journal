@@ -3721,6 +3721,7 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
 
         if (oldVal === updatedVal) return;
 
+        recordGradeHistory(studentId, key, oldVal, updatedVal);
         JOURNAL.grades[studentId][key] = updatedVal;
 
         if (!updatedVal) {
