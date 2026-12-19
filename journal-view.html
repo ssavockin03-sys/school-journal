@@ -1521,7 +1521,24 @@ body.history-mode .history-banner {
     </div>
 </div>
 
+<div class="history-modal-backdrop" id="historyModalBackdrop" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="history-modal" role="dialog" aria-modal="true">
+        <div class="history-modal-header">
+            <div class="history-modal-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                История изменений ячейки
+            </div>
+            <button type="button" class="history-modal-close" onclick="closeHistoryModal()" title="Закрыть">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="history-modal-meta" id="historyModalMeta"></div>
+        <div class="history-modal-body" id="historyModalBody"></div>
+    </div>
+</div>
+
 <div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+
 
 <div id="chatPanel"></div>
 
