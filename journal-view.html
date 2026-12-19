@@ -4274,7 +4274,57 @@ document.addEventListener('mousedown', (e) => {
     if (!popup || !popup.classList.contains('show') || popupJustOpened) return;
     if (!popup.contains(e.target) && !e.target.closest('.type-lesson-col')) closeLessonTypePopup();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLessonTypePopup(); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeLessonTypePopup();
+        closeHistoryModal();
+    }
+});
+
+document.addEventListener('mousedown', (e) => {
+    if (!HISTORY_MODE) return;
+    const td = e.target.closest('#jBody td');
+    if (!td || td.classList.contains('col-avg') || td.classList.contains('col-filler-body')) return;
+    const tr = td.closest('tr');
+    if (!tr || tr.classList.contains('student-filler-row')) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const jBody = document.getElementById('jBody');
+    const rowIdx = Array.from(jBody.querySelectorAll('tr:not(.student-filler-row)')).indexOf(tr);
+    const student = STUDENTS[rowIdx];
+    if (!student) return;
+
+    let cellKey = null;
+    let contextTitle = '';
+
+    if (SUMMARY_MODE) {
+        if (td.classList.contains('col-final')) {
+            cellKey = 'qtr:final';
+            contextTitle = 'Годовая / итоговая оценка';
+        } else if (td.dataset.periodIdx !== undefined) {
+            const pIdx = parseInt(td.dataset.periodIdx, 10);
+            cellKey = 'qtr:' + pIdx;
+            contextTitle = (pIdx + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период');
+        }
+    } else {
+        if (td.classList.contains('col-qtr')) {
+            cellKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
+            contextTitle = 'Итог за ' + (ACTIVE_PERIOD_INDEX + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период');
+        } else if (td.dataset.gradeKey) {
+            cellKey = td.dataset.gradeKey;
+            const dObj = DATES.find(d => d.gradeKey === cellKey);
+            const lessonType = (JOURNAL.lessonTypes || {})[cellKey] || 'ОТВ';
+            contextTitle = dObj ? ('Урок от ' + dObj.dateFull + ' (' + lessonType + ')') : 'Урок';
+        }
+    }
+
+    if (cellKey) {
+        openCellHistoryModal(student.id, cellKey, contextTitle);
+    }
+}, true);
+
 
 function syncImportBtnPosition() {
     const headerActions = document.getElementById('loadHeaderActions');
