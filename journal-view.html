@@ -3687,17 +3687,6 @@ ${colsXml}
 </Relationships>`;
 
 
-    const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://openxmlformats.org" xmlns:r="http://openxmlformats.org">
-  <sheets><sheet name="Журнал" sheetId="1" r:id="rId1"/></sheets>
-</workbook>`;
-
-    const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://openxmlformats.org">
-  <Relationship Id="rId1" Type="http://openxmlformats.org" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://openxmlformats.org" Target="styles.xml"/>
-</Relationships>`;
-
     const blob = buildZipBlob([
         { name: '[Content_Types].xml', data: contentTypesXml },
         { name: '_rels/.rels', data: relsXml },
