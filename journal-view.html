@@ -1674,7 +1674,46 @@ body.history-mode .history-banner {
     </div>
 </div>
 
+<div class="online-modal-backdrop" id="onlineModalBackdrop" onclick="if(event.target===this) closeOnlineModal()">
+    <div class="online-modal" role="dialog" aria-modal="true">
+        <div class="online-modal-header">
+            <div class="online-modal-title">Выдать онлайн-задание</div>
+            <button type="button" class="online-modal-close" onclick="closeOnlineModal()" title="Закрыть">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="online-modal-body">
+            <div class="online-modal-info" id="onlineModalInfo"></div>
+            <div class="online-field">
+                <label for="onlinePlatformSelect">Образовательная платформа</label>
+                <select id="onlinePlatformSelect">
+                    <option value="ЯКласс">ЯКласс</option>
+                    <option value="Учи.ру">Учи.ру</option>
+                    <option value="РЭШ">Российская электронная школа (РЭШ)</option>
+                    <option value="МЭШ">Московская электронная школа (МЭШ)</option>
+                    <option value="Яндекс.Учебник">Яндекс.Учебник</option>
+                    <option value="Сферум">Сферум / VK Мессенджер</option>
+                    <option value="Внешняя ссылка">Другой ресурс (по ссылке)</option>
+                </select>
+            </div>
+            <div class="online-field">
+                <label for="onlineTaskText">Задание / инструкция для учеников</label>
+                <textarea id="onlineTaskText" placeholder="Например: Пройти интерактивный тест по теме урока и прикрепить скриншот результата..."></textarea>
+            </div>
+            <div class="online-field">
+                <label for="onlineTaskUrl">Ссылка на задание (необязательно)</label>
+                <input type="url" id="onlineTaskUrl" placeholder="https://...">
+            </div>
+        </div>
+        <div class="online-modal-footer">
+            <button type="button" class="online-btn-cancel" onclick="closeOnlineModal()">Отмена</button>
+            <button type="button" class="online-btn-submit" onclick="submitOnlineHomework()">Выдать задание</button>
+        </div>
+    </div>
+</div>
+
 <div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+
 
 
 <div id="chatPanel"></div>
