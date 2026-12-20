@@ -3490,28 +3490,65 @@ function closeImportModal() {
 }
 
 function downloadImportTemplate() {
-    const headers = ['ФИО'];
-    DATES.forEach(d => headers.push(d.dateNoYear));
-    headers.push('Итог');
+    const periodTitle = (ACTIVE_PERIOD_INDEX + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период');
 
-    const rows = [headers.join(';')];
-    STUDENTS.forEach(st => {
-        const line = [st.full_name || formatShortName(st.full_name)];
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+        'xmlns="http://w3.org">' +
+        '<head><meta charset="UTF-8">' +
+        '<style>' +
+        'table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }' +
+        'th, td { border: 1px solid #94A3B8; padding: 6px 10px; text-align: center; vertical-align: middle; mso-number-format:"\\@"; }' +
+        'th { background-color: #E2E8F0; font-weight: bold; color: #1E293B; }' +
+        'th.sub { background-color: #F1F5F9; font-weight: normal; font-size: 9.5pt; color: #475569; }' +
+        'td.num { width: 36px; background-color: #F8FAFC; color: #64748B; }' +
+        'td.fio { text-align: left; white-space: nowrap; min-width: 240px; }' +
+        'td.grade-slot { width: 64px; }' +
+        '.meta td { border: none; text-align: left; font-weight: bold; padding: 3px 6px; }' +
+        '.meta span { font-weight: normal; }' +
+        '</style></head><body>';
+
+    html += '<table class="meta">' +
+        '<tr><td colspan="2">Класс: <span>' + escapeHtml(CLASS_OBJ ? CLASS_OBJ.name : '') + '</span></td>' +
+        '<td colspan="4">Предмет: <span>' + escapeHtml(SUBJECT_NAME || '') + '</span></td></tr>' +
+        '<tr><td colspan="2">Учитель: <span>' + escapeHtml(TEACHER_NAME || '—') + '</span></td>' +
+        '<td colspan="4">Период: <span>' + escapeHtml(periodTitle) + '</span></td></tr>' +
+        '<tr><td></td></tr></table>';
+
+    html += '<table id="importGrid"><thead>';
+    html += '<tr><th rowspan="2" style="width:36px;">№</th><th rowspan="2" style="min-width:240px;">ФИО</th>';
+    DATES.forEach(d => {
+        html += '<th style="width:68px;">' + escapeHtml(d.dateFull) + '</th>';
+    });
+    html += '<th rowspan="2" style="width:68px;">Итог</th></tr>';
+
+    html += '<tr>';
+    DATES.forEach(d => {
+        html += '<th class="sub">' + escapeHtml(JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ') + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+
+    STUDENTS.forEach((st, idx) => {
         const sg = JOURNAL.grades[st.id] || {};
-        DATES.forEach(d => line.push(sg[d.gradeKey] || ''));
         const qtr = (JOURNAL.qtrGrades[st.id] || {})[ACTIVE_PERIOD_INDEX] || '';
-        line.push(qtr);
-        rows.push(line.join(';'));
+        html += '<tr>' +
+            '<td class="num">' + (idx + 1) + '</td>' +
+            '<td class="fio">' + escapeHtml(st.full_name || formatShortName(st.full_name)) + '</td>';
+        DATES.forEach(d => {
+            html += '<td class="grade-slot">' + escapeHtml(sg[d.gradeKey] || '') + '</td>';
+        });
+        html += '<td class="grade-slot">' + escapeHtml(qtr) + '</td></tr>';
     });
 
-    const csvContent = '\uFEFF' + rows.join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    html += '</tbody></table></body></html>';
+
+    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const safeClass = (CLASS_OBJ ? CLASS_OBJ.name : 'Класс').replace(/[\\/:*?"<>|]/g, '_');
     const safeSubj = (SUBJECT_NAME || 'Предмет').replace(/[\\/:*?"<>|]/g, '_');
     a.href = url;
-    a.download = `Шаблон_${safeClass}_${safeSubj}.csv`;
+    a.download = `Шаблон_${safeClass}_${safeSubj}.xls`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -3524,9 +3561,96 @@ function handleImportFileSelect(event) {
     const reader = new FileReader();
     reader.onload = function(e) {
         const text = e.target.result || '';
-        parseImportCsv(text, file.name);
+        if (text.includes('<table') || text.includes('<TABLE')) {
+            parseImportHtmlTable(text, file.name);
+        } else {
+            parseImportCsv(text, file.name);
+        }
     };
     reader.readAsText(file, 'UTF-8');
+}
+
+function normalizeImportedDateHeader(raw) {
+    const s = String(raw || '').trim();
+    if (/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+    if (/^\d{2}\.\d{2}$/.test(s)) return s;
+    const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) return isoMatch[3] + '.' + isoMatch[2] + '.' + isoMatch[1];
+    return s;
+}
+
+function parseImportHtmlTable(htmlText, fileName) {
+    const preview = document.getElementById('importPreviewBox');
+    const btn = document.getElementById('importSubmitBtn');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, 'text/html');
+
+    const tables = Array.from(doc.querySelectorAll('table'));
+    const gridTable = doc.getElementById('importGrid') || tables.find(t => t.textContent.includes('ФИО'));
+    if (!gridTable) {
+        showToast('Не удалось найти таблицу с учениками в файле');
+        return;
+    }
+
+    const allRows = Array.from(gridTable.querySelectorAll('tr'));
+    const headerRowIdx = allRows.findIndex(r => Array.from(r.querySelectorAll('th, td')).some(c => c.textContent.trim() === 'ФИО'));
+    if (headerRowIdx === -1) {
+        showToast('В таблице не найдена колонка «ФИО»');
+        return;
+    }
+
+    const headerCells = Array.from(allRows[headerRowIdx].querySelectorAll('th, td'));
+    const hasNumCol = headerCells[0] && headerCells[0].textContent.trim() === '№';
+    const fioColIdx = hasNumCol ? 1 : 0;
+
+    const colHeaders = headerCells.map(c => normalizeImportedDateHeader(c.textContent));
+    const hasSubHeaderRow = allRows[headerRowIdx + 1] && allRows[headerRowIdx + 1].querySelector('th.sub');
+    const dataStartIdx = headerRowIdx + (hasSubHeaderRow ? 2 : 1);
+
+    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
+    const qtrRegex = /^([1-5][+-]?|НЗ|ЗЧ)?$/;
+
+    const updates = [];
+    let matchedStudents = 0;
+
+    for (let i = dataStartIdx; i < allRows.length; i++) {
+        const cells = Array.from(allRows[i].querySelectorAll('td, th')).map(c => c.textContent.trim());
+        const rawName = (cells[fioColIdx] || '').toLowerCase();
+        if (!rawName) continue;
+
+        const student = STUDENTS.find(s => {
+            const full = (s.full_name || '').toLowerCase().trim();
+            const short = formatShortName(s.full_name).toLowerCase().trim();
+            return full === rawName || short === rawName || full.startsWith(rawName);
+        });
+        if (!student) continue;
+        matchedStudents++;
+
+        for (let c = fioColIdx + 1; c < colHeaders.length && c < cells.length; c++) {
+            const colHeader = colHeaders[c];
+            const val = (cells[c] || '').toUpperCase().trim();
+            if (!val) continue;
+
+            if (colHeader.toLowerCase() === 'итог') {
+                if (qtrRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'qtr', val });
+                }
+            } else {
+                const dateObj = DATES.find(d => d.dateFull === colHeader || d.dateNoYear === colHeader);
+                if (dateObj && validRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
+                }
+            }
+        }
+    }
+
+    PARSED_IMPORT_DATA = updates;
+    if (preview) {
+        preview.classList.add('show');
+        preview.innerHTML = 'Файл: <strong>' + escapeHtml(fileName) + '</strong><br>' +
+            'Найдено учеников: <strong>' + matchedStudents + '</strong> · Готово к загрузке оценок: <strong>' + updates.length + '</strong>';
+    }
+    if (btn) btn.disabled = updates.length === 0;
 }
 
 function parseImportCsv(text, fileName) {
@@ -3539,7 +3663,7 @@ function parseImportCsv(text, fileName) {
     }
 
     const sep = lines[0].includes(';') ? ';' : ',';
-    const headers = lines[0].split(sep).map(h => h.trim());
+    const headers = lines[0].split(sep).map(h => normalizeImportedDateHeader(h));
     const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
     const qtrRegex = /^([1-5][+-]?|НЗ|ЗЧ)?$/;
 
@@ -3569,7 +3693,7 @@ function parseImportCsv(text, fileName) {
                     updates.push({ studentId: student.id, type: 'qtr', val });
                 }
             } else {
-                const dateObj = DATES.find(d => d.dateNoYear === colHeader || d.dateFull === colHeader);
+                const dateObj = DATES.find(d => d.dateFull === colHeader || d.dateNoYear === colHeader);
                 if (dateObj && validRegex.test(val)) {
                     updates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
                 }
@@ -3585,6 +3709,7 @@ function parseImportCsv(text, fileName) {
     }
     if (btn) btn.disabled = updates.length === 0;
 }
+
 
 async function applyImportedGrades() {
     if (!PARSED_IMPORT_DATA || PARSED_IMPORT_DATA.length === 0) return;
