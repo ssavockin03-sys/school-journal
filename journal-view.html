@@ -3560,17 +3560,96 @@ function downloadImportTemplate() {
 function handleImportFileSelect(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+
+    if (typeof XLSX === 'undefined') {
+        showToast('Библиотека Excel не загрузилась. Проверьте интернет.');
+        return;
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
-        const text = e.target.result || '';
-        if (text.includes('<table') || text.includes('<TABLE')) {
-            parseImportHtmlTable(text, file.name);
-        } else {
-            parseImportCsv(text, file.name);
+        try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, defval: '' });
+            parseImportMatrix(rows, file.name);
+        } catch (err) {
+            console.error(err);
+            showToast('Ошибка при чтении файла Excel');
         }
     };
-    reader.readAsText(file, 'UTF-8');
+    reader.readAsArrayBuffer(file);
 }
+
+function parseImportMatrix(rows, fileName) {
+    const preview = document.getElementById('importPreviewBox');
+    const btn = document.getElementById('importSubmitBtn');
+
+    if (!Array.isArray(rows) || rows.length < 2) {
+        showToast('Файл пустой или не содержит строк');
+        return;
+    }
+
+    const headerRowIdx = rows.findIndex(r => Array.isArray(r) && r.some(cell => String(cell).trim() === 'ФИО'));
+    if (headerRowIdx === -1) {
+        showToast('В таблице не найдена колонка «ФИО»');
+        return;
+    }
+
+    const headerRow = rows[headerRowIdx];
+    const fioColIdx = headerRow.findIndex(cell => String(cell).trim() === 'ФИО');
+    const colHeaders = headerRow.map(c => normalizeImportedDateHeader(c));
+
+    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
+    const qtrRegex = /^([1-5][+-]?|НЗ|ЗЧ)?$/;
+
+    const updates = [];
+    let matchedStudents = 0;
+
+    for (let i = headerRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!Array.isArray(row)) continue;
+
+        const rawName = String(row[fioColIdx] || '').toLowerCase().trim();
+        if (!rawName) continue;
+
+        const student = STUDENTS.find(s => {
+            const full = (s.full_name || '').toLowerCase().trim();
+            const short = formatShortName(s.full_name).toLowerCase().trim();
+            return full === rawName || short === rawName || full.startsWith(rawName);
+        });
+        if (!student) continue;
+        matchedStudents++;
+
+        for (let c = fioColIdx + 1; c < colHeaders.length && c < row.length; c++) {
+            const colHeader = colHeaders[c];
+            const val = String(row[c] || '').toUpperCase().trim();
+            if (!val) continue;
+
+            if (colHeader.toLowerCase() === 'итог') {
+                if (qtrRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'qtr', val });
+                }
+            } else {
+                const dateObj = DATES.find(d => d.dateFull === colHeader || d.dateNoYear === colHeader);
+                if (dateObj && validRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
+                }
+            }
+        }
+    }
+
+    PARSED_IMPORT_DATA = updates;
+    if (preview) {
+        preview.classList.add('show');
+        preview.innerHTML = 'Файл: <strong>' + escapeHtml(fileName) + '</strong><br>' +
+            'Найдено учеников: <strong>' + matchedStudents + '</strong> · Готово к загрузке оценок: <strong>' + updates.length + '</strong>';
+    }
+    if (btn) btn.disabled = updates.length === 0;
+}
+
 
 function normalizeImportedDateHeader(raw) {
     const s = String(raw || '').trim();
