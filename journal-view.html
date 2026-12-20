@@ -1791,9 +1791,9 @@ body.history-mode .history-banner {
                 <strong>Шаг 2.</strong> Сохраните файл в Excel и выберите его ниже для загрузки в журнал.
             </div>
             <div class="import-dropzone" onclick="document.getElementById('importFileInput').click()">
-                <div class="import-dropzone-title">Нажмите, чтобы выбрать заполненный файл (.xls / .csv)</div>
-                <div class="import-dropzone-sub">Поддерживается шаблон Excel (.xls) и таблицы .csv</div>
-                <input type="file" id="importFileInput" accept=".xls,.html,.htm,.csv,.txt" style="display:none" onchange="handleImportFileSelect(event)">
+                <div class="import-dropzone-title">Нажмите, чтобы выбрать заполненный файл Excel (.xls / .xlsx / .csv)</div>
+                <div class="import-dropzone-sub">Поддерживаются любые таблицы Excel после сохранения</div>
+                <input type="file" id="importFileInput" accept=".xls,.xlsx,.html,.htm,.csv,.txt" style="display:none" onchange="handleImportFileSelect(event)">
             </div>
             <div class="import-preview" id="importPreviewBox"></div>
         </div>
