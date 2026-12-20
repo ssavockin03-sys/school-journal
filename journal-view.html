@@ -3489,97 +3489,355 @@ function closeImportModal() {
     PARSED_IMPORT_DATA = null;
 }
 
+function xmlEsc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function colIndexToLetter(idx) {
+    let s = '';
+    idx++;
+    while (idx > 0) {
+        const m = (idx - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        idx = Math.floor((idx - m) / 26);
+    }
+    return s;
+}
+
+function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipBlob(files) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach(f => {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+        const crc = crc32(dataBytes);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+}
+
 function downloadImportTemplate() {
     const periodTitle = (ACTIVE_PERIOD_INDEX + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период');
+    const totalCols = DATES.length + 3;
 
-    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-        'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
-        'xmlns="http://w3.org">' +
-        '<head><meta charset="UTF-8">' +
-        '<style>' +
-        'table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }' +
-        'th, td { border: 1px solid #94A3B8; padding: 6px 10px; text-align: center; vertical-align: middle; mso-number-format:"\\@"; }' +
-        'th { background-color: #E2E8F0; font-weight: bold; color: #1E293B; }' +
-        'th.sub { background-color: #F1F5F9; font-weight: normal; font-size: 9.5pt; color: #475569; }' +
-        'td.num { width: 36px; background-color: #F8FAFC; color: #64748B; }' +
-        'td.fio { text-align: left; white-space: nowrap; min-width: 240px; }' +
-        'td.grade-slot { width: 64px; }' +
-        '.meta td { border: none; text-align: left; font-weight: bold; padding: 3px 6px; }' +
-        '.meta span { font-weight: normal; }' +
-        '</style></head><body>';
+    let colsXml = '<cols>' +
+        '<col min="1" max="1" width="5" customWidth="1"/>' +
+        '<col min="2" max="2" width="36" customWidth="1"/>' +
+        `<col min="3" max="${totalCols}" width="12" customWidth="1"/>` +
+        '</cols>';
 
-    html += '<table class="meta">' +
-        '<tr><td colspan="2">Класс: <span>' + escapeHtml(CLASS_OBJ ? CLASS_OBJ.name : '') + '</span></td>' +
-        '<td colspan="4">Предмет: <span>' + escapeHtml(SUBJECT_NAME || '') + '</span></td></tr>' +
-        '<tr><td colspan="2">Учитель: <span>' + escapeHtml(TEACHER_NAME || '—') + '</span></td>' +
-        '<td colspan="4">Период: <span>' + escapeHtml(periodTitle) + '</span></td></tr>' +
-        '<tr><td></td></tr></table>';
+    let rowsXml = '';
+    const makeCell = (r, c, val, styleIdx) => {
+        const ref = colIndexToLetter(c) + r;
+        if (val === '' || val === null || val === undefined) {
+            return `<c r="${ref}" s="${styleIdx}"/>`;
+        }
+        return `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t>${xmlEsc(val)}</t></is></c>`;
+    };
 
-    html += '<table id="importGrid"><thead>';
-    html += '<tr><th rowspan="2" style="width:36px;">№</th><th rowspan="2" style="min-width:240px;">ФИО</th>';
-    DATES.forEach(d => {
-        html += '<th style="width:68px;">' + escapeHtml(d.dateFull) + '</th>';
-    });
-    html += '<th rowspan="2" style="width:68px;">Итог</th></tr>';
+    rowsXml += `<row r="1">${makeCell(1, 0, 'Класс: ' + (CLASS_OBJ ? CLASS_OBJ.name : ''), 3)}${makeCell(1, 2, 'Предмет: ' + (SUBJECT_NAME || ''), 3)}</row>`;
+    rowsXml += `<row r="2">${makeCell(2, 0, 'Учитель: ' + (TEACHER_NAME || '—'), 3)}${makeCell(2, 2, 'Период: ' + periodTitle, 3)}</row>`;
+    rowsXml += `<row r="3"></row>`;
 
-    html += '<tr>';
-    DATES.forEach(d => {
-        html += '<th class="sub">' + escapeHtml(JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ') + '</th>';
-    });
-    html += '</tr></thead><tbody>';
+    let r4 = `<row r="4" ht="24" customHeight="1">${makeCell(4, 0, '№', 1)}${makeCell(4, 1, 'ФИО', 1)}`;
+    DATES.forEach((d, i) => { r4 += makeCell(4, 2 + i, d.dateFull, 1); });
+    r4 += makeCell(4, 2 + DATES.length, 'Итог', 1) + '</row>';
+    rowsXml += r4;
+
+    let r5 = `<row r="5" ht="20" customHeight="1">${makeCell(5, 0, '', 2)}${makeCell(5, 1, '', 2)}`;
+    DATES.forEach((d, i) => { r5 += makeCell(5, 2 + i, JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ', 2); });
+    r5 += makeCell(5, 2 + DATES.length, '', 2) + '</row>';
+    rowsXml += r5;
 
     STUDENTS.forEach((st, idx) => {
+        const rNum = 6 + idx;
         const sg = JOURNAL.grades[st.id] || {};
         const qtr = (JOURNAL.qtrGrades[st.id] || {})[ACTIVE_PERIOD_INDEX] || '';
-        html += '<tr>' +
-            '<td class="num">' + (idx + 1) + '</td>' +
-            '<td class="fio">' + escapeHtml(st.full_name || formatShortName(st.full_name)) + '</td>';
-        DATES.forEach(d => {
-            html += '<td class="grade-slot">' + escapeHtml(sg[d.gradeKey] || '') + '</td>';
-        });
-        html += '<td class="grade-slot">' + escapeHtml(qtr) + '</td></tr>';
+        let rowStr = `<row r="${rNum}" ht="21" customHeight="1">` +
+            makeCell(rNum, 0, String(idx + 1), 4) +
+            makeCell(rNum, 1, st.full_name || formatShortName(st.full_name), 5);
+        DATES.forEach((d, i) => { rowStr += makeCell(rNum, 2 + i, sg[d.gradeKey] || '', 4); });
+        rowStr += makeCell(rNum, 2 + DATES.length, qtr, 4) + '</row>';
+        rowsXml += rowStr;
     });
 
-    html += '</tbody></table></body></html>';
+    const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://openxmlformats.org">
+${colsXml}
+<sheetData>${rowsXml}</sheetData>
+</worksheet>`;
 
-    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://openxmlformats.org">
+<fonts count="3">
+  <font><sz val="11"/><name val="Calibri"/></font>
+  <font><b/><sz val="11"/><name val="Calibri"/></font>
+  <font><sz val="9.5"/><color rgb="FF475569"/><name val="Calibri"/></font>
+</fonts>
+<fills count="4">
+  <fill><patternFill patternType="none"/></fill>
+  <fill><patternFill patternType="gray125"/></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+</fills>
+<borders count="2">
+  <border><left/><right/><top/><bottom/><diagonal/></border>
+  <border>
+    <left style="thin"><color rgb="FF94A3B8"/></left>
+    <right style="thin"><color rgb="FF94A3B8"/></right>
+    <top style="thin"><color rgb="FF94A3B8"/></top>
+    <bottom style="thin"><color rgb="FF94A3B8"/></bottom>
+  </border>
+</borders>
+<cellXfs count="6">
+  <xf numFmtId="49" fontId="0" fillId="0" borderId="0"/>
+  <xf numFmtId="49" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  <xf numFmtId="49" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  <xf numFmtId="49" fontId="1" fillId="0" borderId="0" applyFont="1"/>
+  <xf numFmtId="49" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  <xf numFmtId="49" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+</cellXfs>
+</styleSheet>`;
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://openxmlformats.org">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://openxmlformats.org">
+  <Relationship Id="rId1" Type="http://openxmlformats.org" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://openxmlformats.org" xmlns:r="http://openxmlformats.org">
+  <sheets><sheet name="Журнал" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+    const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://openxmlformats.org">
+  <Relationship Id="rId1" Type="http://openxmlformats.org" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://openxmlformats.org" Target="styles.xml"/>
+</Relationships>`;
+
+    const blob = buildZipBlob([
+        { name: '[Content_Types].xml', data: contentTypesXml },
+        { name: '_rels/.rels', data: relsXml },
+        { name: 'xl/workbook.xml', data: wbXml },
+        { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
+        { name: 'xl/styles.xml', data: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+    ]);
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const safeClass = (CLASS_OBJ ? CLASS_OBJ.name : 'Класс').replace(/[\\/:*?"<>|]/g, '_');
     const safeSubj = (SUBJECT_NAME || 'Предмет').replace(/[\\/:*?"<>|]/g, '_');
     a.href = url;
-    a.download = `Шаблон_${safeClass}_${safeSubj}.xls`;
+    a.download = `Шаблон_${safeClass}_${safeSubj}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 }
+async function unzipEntries(buffer) {
+    const view = new DataView(buffer);
+    const bytes = new Uint8Array(buffer);
+    const dec = new TextDecoder('utf-8');
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+    }
+    if (eocdOffset === -1) return null;
 
-function handleImportFileSelect(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    const map = {};
+    let ptr = cdOffset;
 
-    if (typeof XLSX === 'undefined') {
-        showToast('Библиотека Excel не загрузилась. Проверьте интернет.');
+    for (let i = 0; i < totalEntries; i++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localOffset = view.getUint32(ptr + 42, true);
+        const fileName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+        const lNameLen = view.getUint16(localOffset + 26, true);
+        const lExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+        if (method === 0) {
+            map[fileName] = dec.decode(compData);
+        } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const outBuf = await new Response(ds.readable).arrayBuffer();
+            map[fileName] = dec.decode(outBuf);
+        }
+        ptr += 46 + nameLen + extraLen + commentLen;
+    }
+    return map;
+}
+
+function colLetterToIndex(letters) {
+    let col = 0;
+    for (let i = 0; i < letters.length; i++) {
+        col = col * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return col - 1;
+}
+
+function xlsxSerialToDate(serial) {
+    const n = Number(serial);
+    if (isNaN(n) || n < 30000 || n > 70000) return String(serial);
+    const utcDays = Math.floor(n - 25569);
+    const d = new Date(utcDays * 86400 * 1000);
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = d.getUTCFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+}
+
+async function parseXlsxBuffer(buffer, fileName) {
+    const entries = await unzipEntries(buffer);
+    if (!entries) {
+        showToast('Не удалось распаковать файл .xlsx');
+        return;
+    }
+    const parser = new DOMParser();
+    const sharedStrings = [];
+    if (entries['xl/sharedStrings.xml']) {
+        const ssDoc = parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+        ssDoc.querySelectorAll('si').forEach(si => {
+            const texts = Array.from(si.querySelectorAll('t')).map(t => t.textContent).join('');
+            sharedStrings.push(texts);
+        });
+    }
+
+    const sheetKey = Object.keys(entries).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
+    if (!sheetKey) {
+        showToast('В файле Excel не найден лист с данными');
         return;
     }
 
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
-            const firstSheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[firstSheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, defval: '' });
-            parseImportMatrix(rows, file.name);
-        } catch (err) {
-            console.error(err);
-            showToast('Ошибка при чтении файла Excel');
-        }
-    };
-    reader.readAsArrayBuffer(file);
+    const sheetDoc = parser.parseFromString(entries[sheetKey], 'application/xml');
+    const matrix = [];
+
+    sheetDoc.querySelectorAll('sheetData > row').forEach(rowEl => {
+        const rowArr = [];
+        rowEl.querySelectorAll('c').forEach(cEl => {
+            const ref = cEl.getAttribute('r') || '';
+            const match = ref.match(/^([A-Z]+)/);
+            const colIdx = match ? colLetterToIndex(match[1]) : rowArr.length;
+            const type = cEl.getAttribute('t') || '';
+            let val = '';
+
+            if (type === 's') {
+                const vEl = cEl.querySelector('v');
+                const idx = vEl ? parseInt(vEl.textContent, 10) : -1;
+                val = sharedStrings[idx] !== undefined ? sharedStrings[idx] : '';
+            } else if (type === 'inlineStr') {
+                val = Array.from(cEl.querySelectorAll('t')).map(t => t.textContent).join('');
+            } else {
+                const vEl = cEl.querySelector('v');
+                val = vEl ? vEl.textContent : '';
+                if (val && /^\d{5}$/.test(val.trim())) {
+                    val = xlsxSerialToDate(val.trim());
+                }
+            }
+            rowArr[colIdx] = val;
+        });
+        matrix.push(rowArr);
+    });
+
+    parseImportMatrix(matrix, fileName);
 }
+
+async function handleImportFileSelect(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    if (bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4B) {
+        await parseXlsxBuffer(buffer, file.name);
+        return;
+    }
+
+    const text = new TextDecoder('utf-8').decode(bytes);
+    if (text.includes('<table') || text.includes('<TABLE')) {
+        parseImportHtmlTable(text, file.name);
+    } else {
+        parseImportCsv(text, file.name);
+    }
+}
+
 
 function parseImportMatrix(rows, fileName) {
     const preview = document.getElementById('importPreviewBox');
