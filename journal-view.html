@@ -3199,6 +3199,7 @@ function openThemeEditInline(cell, gradeKey, value) {
 function renderHwContent(cell, gradeKey, hwList) {
     const onlineBtn = cell.querySelector('.cell-online-btn');
     cell.innerHTML = '';
+    if (onlineBtn) cell.appendChild(onlineBtn);
     const listWrap = document.createElement('div');
     listWrap.className = 'hw-list';
     if (hwList.length === 0) {
@@ -3227,8 +3228,8 @@ function renderHwContent(cell, gradeKey, hwList) {
         listWrap.appendChild(addBtn);
     }
     cell.appendChild(listWrap);
-    if (onlineBtn) cell.appendChild(onlineBtn);
 }
+
 
 function findHwItemByIndex(listWrap, idx) {
     const items = listWrap.querySelectorAll('.hw-list-item');
