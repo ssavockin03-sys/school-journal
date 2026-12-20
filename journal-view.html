@@ -1781,22 +1781,23 @@ body.history-mode .history-banner {
         </div>
         <div class="online-modal-body">
             <div class="online-modal-info">
-                <strong>Шаг 1.</strong> Скачайте шаблон для текущего класса и заполните оценки в Excel (разделитель — точка с запятой или запятая).
+                <strong>Шаг 1.</strong> Скачайте оформленный шаблон Excel для текущего класса и впишите оценки в нужные ячейки.
             </div>
             <button type="button" class="import-template-btn" onclick="downloadImportTemplate()">
                 <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.5"/><path d="M6.8 9.5L10 12.7l3.2-3.2"/><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
-                Скачать шаблон для заполнения (.csv)
+                Скачать шаблон Excel (.xls)
             </button>
             <div class="online-modal-info">
-                <strong>Шаг 2.</strong> Выберите заполненный файл формата <strong>.csv</strong> для загрузки в журнал.
+                <strong>Шаг 2.</strong> Сохраните файл в Excel и выберите его ниже для загрузки в журнал.
             </div>
             <div class="import-dropzone" onclick="document.getElementById('importFileInput').click()">
-                <div class="import-dropzone-title">Нажмите, чтобы выбрать файл (.csv)</div>
-                <div class="import-dropzone-sub">Поддерживается кодировка UTF-8 и Windows-1251</div>
-                <input type="file" id="importFileInput" accept=".csv,.txt" style="display:none" onchange="handleImportFileSelect(event)">
+                <div class="import-dropzone-title">Нажмите, чтобы выбрать заполненный файл (.xls / .csv)</div>
+                <div class="import-dropzone-sub">Поддерживается шаблон Excel (.xls) и таблицы .csv</div>
+                <input type="file" id="importFileInput" accept=".xls,.html,.htm,.csv,.txt" style="display:none" onchange="handleImportFileSelect(event)">
             </div>
             <div class="import-preview" id="importPreviewBox"></div>
         </div>
+
         <div class="online-modal-footer">
             <button type="button" class="online-btn-cancel" onclick="closeImportModal()">Отмена</button>
             <button type="button" class="online-btn-submit" id="importSubmitBtn" style="background:#534DC7;" onclick="applyImportedGrades()" disabled>Загрузить в журнал</button>
