@@ -3633,6 +3633,43 @@ ${colsXml}
 <sheetData>${rowsXml}</sheetData>
 </worksheet>`;
 
+    const planColsXml = '<cols>' +
+        '<col min="1" max="1" width="6" customWidth="1"/>' +
+        '<col min="2" max="2" width="14" customWidth="1"/>' +
+        '<col min="3" max="3" width="44" customWidth="1"/>' +
+        '<col min="4" max="4" width="52" customWidth="1"/>' +
+        '</cols>';
+
+    let planRowsXml = '';
+    planRowsXml += `<row r="1">${makeCell(1, 0, 'Класс: ' + (CLASS_OBJ ? CLASS_OBJ.name : ''), 3)}${makeCell(1, 2, 'Предмет: ' + (SUBJECT_NAME || ''), 3)}</row>`;
+    planRowsXml += `<row r="2">${makeCell(2, 0, 'Учитель: ' + (TEACHER_NAME || '—'), 3)}${makeCell(2, 2, 'Период: ' + periodTitle + ' (несколько ДЗ можно разделять символом | )', 3)}</row>`;
+    planRowsXml += `<row r="3"></row>`;
+    planRowsXml += `<row r="4" ht="24" customHeight="1">` +
+        makeCell(4, 0, '№', 1) +
+        makeCell(4, 1, 'Дата', 1) +
+        makeCell(4, 2, 'Тема урока', 1) +
+        makeCell(4, 3, 'Домашнее задание к следующему уроку', 1) +
+        `</row>`;
+
+    const baseDates = DATES.filter(d => !isAddedLessonKey(d.gradeKey));
+    baseDates.forEach((d, idx) => {
+        const rNum = 5 + idx;
+        const l = JOURNAL.lessons[d.gradeKey] || { t: '', h: [] };
+        const hwJoined = normalizeHwList(l.h).join(' | ');
+        planRowsXml += `<row r="${rNum}" ht="22" customHeight="1">` +
+            makeCell(rNum, 0, String(idx + 1), 4) +
+            makeCell(rNum, 1, d.dateFull, 4) +
+            makeCell(rNum, 2, l.t || '', 5) +
+            makeCell(rNum, 3, hwJoined, 5) +
+            `</row>`;
+    });
+
+    const planSheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${nsMain}">
+${planColsXml}
+<sheetData>${planRowsXml}</sheetData>
+</worksheet>`;
+
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="${nsMain}">
 <fonts count="3">
@@ -3662,7 +3699,7 @@ ${colsXml}
   <xf numFmtId="49" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
   <xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
   <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-  <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+  <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
 </cellXfs>
 </styleSheet>`;
 
@@ -3672,6 +3709,7 @@ ${colsXml}
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>`;
 
@@ -3682,15 +3720,18 @@ ${colsXml}
 
     const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="${nsMain}" xmlns:r="${nsRel}">
-  <sheets><sheet name="Журнал" sheetId="1" r:id="rId1"/></sheets>
+  <sheets>
+    <sheet name="Оценки" sheetId="1" r:id="rId1"/>
+    <sheet name="Поурочное планирование" sheetId="2" r:id="rId2"/>
+  </sheets>
 </workbook>`;
 
     const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="${nsPkgRel}">
   <Relationship Id="rId1" Type="${nsRel}/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="${nsRel}/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="${nsRel}/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="${nsRel}/styles" Target="styles.xml"/>
 </Relationships>`;
-
 
     const blob = buildZipBlob([
         { name: '[Content_Types].xml', data: contentTypesXml },
@@ -3698,8 +3739,10 @@ ${colsXml}
         { name: 'xl/workbook.xml', data: wbXml },
         { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
         { name: 'xl/styles.xml', data: stylesXml },
-        { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+        { name: 'xl/worksheets/sheet1.xml', data: sheetXml },
+        { name: 'xl/worksheets/sheet2.xml', data: planSheetXml }
     ]);
+
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
