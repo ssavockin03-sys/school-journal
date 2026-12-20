@@ -3261,8 +3261,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cell) openOnlineModal(cell, cell.dataset.gradeKey);
             return;
         }
+        if (e.target.closest('.hw-link')) {
+            e.stopPropagation();
+            return;
+        }
         const hwItem = e.target.closest('.hw-list-item');
-
         if (hwItem) {
             e.stopPropagation();
             detachActiveEditorDom();
@@ -3272,6 +3275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             openHwItemEdit(cell, gradeKey, idx, hwItem.dataset.value || '');
             return;
         }
+
         const addHwBtn = e.target.closest('.add-hw-btn');
         if (addHwBtn) {
             e.stopPropagation();
