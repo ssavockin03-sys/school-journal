@@ -3444,6 +3444,11 @@ function openThemeEditInline(cell, gradeKey, value) {
     ok.addEventListener('click', (e) => { e.stopPropagation(); commitActiveEditor(); });
 }
 
+function formatHwHtml(text) {
+    const escaped = escapeHtml(text);
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" class="hw-link" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
 function renderHwContent(cell, gradeKey, hwList) {
     const onlineBtn = cell.querySelector('.cell-online-btn');
     cell.innerHTML = '';
@@ -3459,7 +3464,7 @@ function renderHwContent(cell, gradeKey, hwList) {
         hwList.forEach((hw, idx) => {
             const item = document.createElement('div');
             item.className = 'hw-list-item';
-            item.textContent = hw;
+            item.innerHTML = formatHwHtml(hw);
             item.dataset.idx = idx;
             item.dataset.value = hw;
             item.title = 'Нажмите, чтобы редактировать';
@@ -3469,6 +3474,7 @@ function renderHwContent(cell, gradeKey, hwList) {
             divider.dataset.afterIdx = idx;
             listWrap.appendChild(divider);
         });
+
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.className = 'add-hw-btn';
