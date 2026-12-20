@@ -3819,29 +3819,8 @@ function xlsxSerialToDate(serial) {
     return `${dd}.${mm}.${yyyy}`;
 }
 
-async function parseXlsxBuffer(buffer, fileName) {
-    const entries = await unzipEntries(buffer);
-    if (!entries) {
-        showToast('Не удалось распаковать файл .xlsx');
-        return;
-    }
-    const parser = new DOMParser();
-    const sharedStrings = [];
-    if (entries['xl/sharedStrings.xml']) {
-        const ssDoc = parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
-        ssDoc.querySelectorAll('si').forEach(si => {
-            const texts = Array.from(si.querySelectorAll('t')).map(t => t.textContent).join('');
-            sharedStrings.push(texts);
-        });
-    }
-
-    const sheetKey = Object.keys(entries).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
-    if (!sheetKey) {
-        showToast('В файле Excel не найден лист с данными');
-        return;
-    }
-
-    const sheetDoc = parser.parseFromString(entries[sheetKey], 'application/xml');
+function xmlSheetToMatrix(sheetXmlText, sharedStrings, parser) {
+    const sheetDoc = parser.parseFromString(sheetXmlText, 'application/xml');
     const matrix = [];
 
     sheetDoc.querySelectorAll('sheetData > row').forEach(rowEl => {
@@ -3870,8 +3849,36 @@ async function parseXlsxBuffer(buffer, fileName) {
         });
         matrix.push(rowArr);
     });
+    return matrix;
+}
 
-    parseImportMatrix(matrix, fileName);
+async function parseXlsxBuffer(buffer, fileName) {
+    const entries = await unzipEntries(buffer);
+    if (!entries) {
+        showToast('Не удалось распаковать файл .xlsx');
+        return;
+    }
+    const parser = new DOMParser();
+    const sharedStrings = [];
+    if (entries['xl/sharedStrings.xml']) {
+        const ssDoc = parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+        ssDoc.querySelectorAll('si').forEach(si => {
+            const texts = Array.from(si.querySelectorAll('t')).map(t => t.textContent).join('');
+            sharedStrings.push(texts);
+        });
+    }
+
+    const sheetKeys = Object.keys(entries)
+        .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    if (sheetKeys.length === 0) {
+        showToast('В файле Excel не найдены листы с данными');
+        return;
+    }
+
+    const matrices = sheetKeys.map(k => xmlSheetToMatrix(entries[k], sharedStrings, parser));
+    parseAllImportedMatrices(matrices, fileName);
 }
 
 async function handleImportFileSelect(event) {
@@ -3893,73 +3900,114 @@ async function handleImportFileSelect(event) {
     }
 }
 
-
-function parseImportMatrix(rows, fileName) {
+function parseAllImportedMatrices(matrices, fileName) {
     const preview = document.getElementById('importPreviewBox');
     const btn = document.getElementById('importSubmitBtn');
-
-    if (!Array.isArray(rows) || rows.length < 2) {
-        showToast('Файл пустой или не содержит строк');
-        return;
-    }
-
-    const headerRowIdx = rows.findIndex(r => Array.isArray(r) && r.some(cell => String(cell).trim() === 'ФИО'));
-    if (headerRowIdx === -1) {
-        showToast('В таблице не найдена колонка «ФИО»');
-        return;
-    }
-
-    const headerRow = rows[headerRowIdx];
-    const fioColIdx = headerRow.findIndex(cell => String(cell).trim() === 'ФИО');
-    const colHeaders = headerRow.map(c => normalizeImportedDateHeader(c));
 
     const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
     const qtrRegex = /^([1-5][+-]?|НЗ|ЗЧ)?$/;
 
-    const updates = [];
+    const gradeUpdates = [];
+    const lessonUpdates = [];
     let matchedStudents = 0;
 
-    for (let i = headerRowIdx + 1; i < rows.length; i++) {
-        const row = rows[i];
-        if (!Array.isArray(row)) continue;
+    matrices.forEach(rows => {
+        if (!Array.isArray(rows) || rows.length < 2) return;
 
-        const rawName = String(row[fioColIdx] || '').toLowerCase().trim();
-        if (!rawName) continue;
+        // 1. Проверяем, лист ли это с оценками (есть колонка «ФИО»)
+        const fioHeaderIdx = rows.findIndex(r => Array.isArray(r) && r.some(cell => String(cell).trim() === 'ФИО'));
+        if (fioHeaderIdx !== -1) {
+            const headerRow = rows[fioHeaderIdx];
+            const fioColIdx = headerRow.findIndex(cell => String(cell).trim() === 'ФИО');
+            const colHeaders = headerRow.map(c => normalizeImportedDateHeader(c));
 
-        const student = STUDENTS.find(s => {
-            const full = (s.full_name || '').toLowerCase().trim();
-            const short = formatShortName(s.full_name).toLowerCase().trim();
-            return full === rawName || short === rawName || full.startsWith(rawName);
-        });
-        if (!student) continue;
-        matchedStudents++;
+            for (let i = fioHeaderIdx + 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!Array.isArray(row)) continue;
+                const rawName = String(row[fioColIdx] || '').toLowerCase().trim();
+                if (!rawName) continue;
 
-        for (let c = fioColIdx + 1; c < colHeaders.length && c < row.length; c++) {
-            const colHeader = colHeaders[c];
-            const val = String(row[c] || '').toUpperCase().trim();
-            if (!val) continue;
+                const student = STUDENTS.find(s => {
+                    const full = (s.full_name || '').toLowerCase().trim();
+                    const short = formatShortName(s.full_name).toLowerCase().trim();
+                    return full === rawName || short === rawName || full.startsWith(rawName);
+                });
+                if (!student) continue;
+                matchedStudents++;
 
-            if (colHeader.toLowerCase() === 'итог') {
-                if (qtrRegex.test(val)) {
-                    updates.push({ studentId: student.id, type: 'qtr', val });
+                for (let c = fioColIdx + 1; c < colHeaders.length && c < row.length; c++) {
+                    const colHeader = colHeaders[c];
+                    const val = String(row[c] || '').toUpperCase().trim();
+                    if (!val) continue;
+
+                    if (colHeader.toLowerCase() === 'итог') {
+                        if (qtrRegex.test(val)) {
+                            gradeUpdates.push({ studentId: student.id, type: 'qtr', val });
+                        }
+                    } else {
+                        const dateObj = DATES.find(d => d.dateFull === colHeader || d.dateNoYear === colHeader);
+                        if (dateObj && validRegex.test(val)) {
+                            gradeUpdates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
+                        }
+                    }
                 }
-            } else {
-                const dateObj = DATES.find(d => d.dateFull === colHeader || d.dateNoYear === colHeader);
-                if (dateObj && validRegex.test(val)) {
-                    updates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
+            }
+            return;
+        }
+
+        // 2. Проверяем, лист ли это с поурочным планированием (есть «Дата» и «Тема урока»)
+        const planHeaderIdx = rows.findIndex(r => Array.isArray(r) &&
+            r.some(cell => String(cell).trim() === 'Дата') &&
+            r.some(cell => String(cell).trim().toLowerCase().includes('тема')));
+
+        if (planHeaderIdx !== -1) {
+            const headerRow = rows[planHeaderIdx];
+            const dateColIdx = headerRow.findIndex(cell => String(cell).trim() === 'Дата');
+            const themeColIdx = headerRow.findIndex(cell => String(cell).trim().toLowerCase().includes('тема'));
+            const hwColIdx = headerRow.findIndex(cell => String(cell).trim().toLowerCase().includes('домашн'));
+
+            const baseDates = DATES.filter(d => !isAddedLessonKey(d.gradeKey));
+            const usedGradeKeys = new Set();
+
+            for (let i = planHeaderIdx + 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!Array.isArray(row)) continue;
+                const rawDate = normalizeImportedDateHeader(row[dateColIdx]);
+                if (!rawDate) continue;
+
+                const dateObj = baseDates.find(d => !usedGradeKeys.has(d.gradeKey) && (d.dateFull === rawDate || d.dateNoYear === rawDate));
+                if (!dateObj) continue;
+                usedGradeKeys.add(dateObj.gradeKey);
+
+                const themeVal = themeColIdx !== -1 ? String(row[themeColIdx] || '').trim() : '';
+                const hwRaw = hwColIdx !== -1 ? String(row[hwColIdx] || '').trim() : '';
+                const hwList = hwRaw ? hwRaw.split('|').map(x => x.trim()).filter(Boolean) : [];
+
+                if (themeVal || hwList.length > 0) {
+                    lessonUpdates.push({
+                        gradeKey: dateObj.gradeKey,
+                        theme: themeVal,
+                        hasThemeCol: themeColIdx !== -1,
+                        hwList,
+                        hasHwCol: hwColIdx !== -1
+                    });
                 }
             }
         }
-    }
+    });
 
-    PARSED_IMPORT_DATA = updates;
+    PARSED_IMPORT_DATA = { grades: gradeUpdates, lessons: lessonUpdates };
+    const totalCount = gradeUpdates.length + lessonUpdates.length;
+
     if (preview) {
         preview.classList.add('show');
         preview.innerHTML = 'Файл: <strong>' + escapeHtml(fileName) + '</strong><br>' +
-            'Найдено учеников: <strong>' + matchedStudents + '</strong> · Готово к загрузке оценок: <strong>' + updates.length + '</strong>';
+            'Оценок к загрузке: <strong>' + gradeUpdates.length + '</strong> (учеников: ' + matchedStudents + ')<br>' +
+            'Уроков поурочного плана к обновлению: <strong>' + lessonUpdates.length + '</strong>';
     }
-    if (btn) btn.disabled = updates.length === 0;
+    if (btn) btn.disabled = totalCount === 0;
 }
+
 
 
 function normalizeImportedDateHeader(raw) {
