@@ -3303,6 +3303,65 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+let currentOnlineContext = { cell: null, gradeKey: null };
+
+function openOnlineModal(cell, gradeKey) {
+    commitActiveEditor();
+    const backdrop = document.getElementById('onlineModalBackdrop');
+    const infoEl = document.getElementById('onlineModalInfo');
+    const taskEl = document.getElementById('onlineTaskText');
+    const urlEl = document.getElementById('onlineTaskUrl');
+    if (!backdrop || !infoEl || !taskEl || !urlEl) return;
+
+    currentOnlineContext = { cell, gradeKey };
+    const dateObj = DATES.find(d => d.gradeKey === gradeKey);
+    const lessonData = (JOURNAL.lessons && JOURNAL.lessons[gradeKey]) || {};
+    const dateStr = dateObj ? dateObj.dateFull : '';
+    const themeStr = lessonData.t ? (' · ' + escapeHtml(lessonData.t)) : '';
+
+    infoEl.innerHTML = 'Урок: <strong>' + escapeHtml(dateStr) + '</strong>' + themeStr;
+    taskEl.value = '';
+    urlEl.value = '';
+    backdrop.classList.add('show');
+    setTimeout(() => taskEl.focus(), 50);
+}
+
+function closeOnlineModal() {
+    const backdrop = document.getElementById('onlineModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+    currentOnlineContext = { cell: null, gradeKey: null };
+}
+
+function submitOnlineHomework() {
+    const { cell, gradeKey } = currentOnlineContext;
+    if (!cell || !gradeKey) return;
+
+    const platform = document.getElementById('onlinePlatformSelect').value;
+    const task = document.getElementById('onlineTaskText').value.trim();
+    const url = document.getElementById('onlineTaskUrl').value.trim();
+
+    if (!task && !url) {
+        showToast('Укажите текст задания или ссылку');
+        return;
+    }
+
+    let hwEntry = '[Онлайн · ' + platform + ']';
+    if (task) hwEntry += ' ' + task;
+    if (url) hwEntry += (task ? ' — ' : ' ') + url;
+
+    if (!JOURNAL.lessons[gradeKey]) JOURNAL.lessons[gradeKey] = { t: '', h: [] };
+    const arr = normalizeHwList(JOURNAL.lessons[gradeKey].h);
+    arr.push(hwEntry);
+    JOURNAL.lessons[gradeKey].h = arr;
+
+    renderHwContent(cell, gradeKey, arr);
+    saveJournal();
+    refillPlan();
+    closeOnlineModal();
+    showToast('Онлайн-задание выдано и добавлено в ДЗ');
+}
+
+
 function renderThemeContent(cell, gradeKey, value) {
     cell.innerHTML = '';
     if (!value) {
