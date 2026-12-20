@@ -3458,6 +3458,171 @@ function submitOnlineHomework() {
     showToast('Онлайн-задание выдано и добавлено в ДЗ');
 }
 
+let PARSED_IMPORT_DATA = null;
+
+function openImportModal() {
+    if (SUMMARY_MODE) {
+        showToast('Переключитесь на учебный период для импорта оценок');
+        return;
+    }
+    if (!STUDENTS.length || !DATES.length) {
+        showToast('Нет учеников или уроков для импорта');
+        return;
+    }
+    commitActiveEditor();
+    PARSED_IMPORT_DATA = null;
+    const fileInput = document.getElementById('importFileInput');
+    const preview = document.getElementById('importPreviewBox');
+    const btn = document.getElementById('importSubmitBtn');
+    if (fileInput) fileInput.value = '';
+    if (preview) { preview.classList.remove('show'); preview.textContent = ''; }
+    if (btn) btn.disabled = true;
+
+    const backdrop = document.getElementById('importModalBackdrop');
+    if (backdrop) backdrop.classList.add('show');
+}
+
+function closeImportModal() {
+    const backdrop = document.getElementById('importModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+    PARSED_IMPORT_DATA = null;
+}
+
+function downloadImportTemplate() {
+    const headers = ['ФИО'];
+    DATES.forEach(d => headers.push(d.dateNoYear));
+    headers.push('Итог');
+
+    const rows = [headers.join(';')];
+    STUDENTS.forEach(st => {
+        const line = [st.full_name || formatShortName(st.full_name)];
+        const sg = JOURNAL.grades[st.id] || {};
+        DATES.forEach(d => line.push(sg[d.gradeKey] || ''));
+        const qtr = (JOURNAL.qtrGrades[st.id] || {})[ACTIVE_PERIOD_INDEX] || '';
+        line.push(qtr);
+        rows.push(line.join(';'));
+    });
+
+    const csvContent = '\uFEFF' + rows.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeClass = (CLASS_OBJ ? CLASS_OBJ.name : 'Класс').replace(/[\\/:*?"<>|]/g, '_');
+    const safeSubj = (SUBJECT_NAME || 'Предмет').replace(/[\\/:*?"<>|]/g, '_');
+    a.href = url;
+    a.download = `Шаблон_${safeClass}_${safeSubj}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function handleImportFileSelect(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const text = e.target.result || '';
+        parseImportCsv(text, file.name);
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+
+function parseImportCsv(text, fileName) {
+    const preview = document.getElementById('importPreviewBox');
+    const btn = document.getElementById('importSubmitBtn');
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length < 2) {
+        showToast('Файл пустой или не содержит строк с учениками');
+        return;
+    }
+
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const headers = lines[0].split(sep).map(h => h.trim());
+    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
+    const qtrRegex = /^([1-5][+-]?|НЗ|ЗЧ)?$/;
+
+    const updates = [];
+    let matchedStudents = 0;
+
+    for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map(c => c.trim());
+        const rawName = (cols[0] || '').toLowerCase();
+        if (!rawName) continue;
+
+        const student = STUDENTS.find(s => {
+            const full = (s.full_name || '').toLowerCase().trim();
+            const short = formatShortName(s.full_name).toLowerCase().trim();
+            return full === rawName || short === rawName || full.startsWith(rawName);
+        });
+        if (!student) continue;
+        matchedStudents++;
+
+        for (let c = 1; c < headers.length && c < cols.length; c++) {
+            const colHeader = headers[c];
+            const val = (cols[c] || '').toUpperCase().trim();
+            if (!val) continue;
+
+            if (colHeader.toLowerCase() === 'итог') {
+                if (qtrRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'qtr', val });
+                }
+            } else {
+                const dateObj = DATES.find(d => d.dateNoYear === colHeader || d.dateFull === colHeader);
+                if (dateObj && validRegex.test(val)) {
+                    updates.push({ studentId: student.id, type: 'grade', gradeKey: dateObj.gradeKey, val });
+                }
+            }
+        }
+    }
+
+    PARSED_IMPORT_DATA = updates;
+    if (preview) {
+        preview.classList.add('show');
+        preview.innerHTML = 'Файл: <strong>' + escapeHtml(fileName) + '</strong><br>' +
+            'Найдено учеников: <strong>' + matchedStudents + '</strong> · Готово к загрузке оценок: <strong>' + updates.length + '</strong>';
+    }
+    if (btn) btn.disabled = updates.length === 0;
+}
+
+async function applyImportedGrades() {
+    if (!PARSED_IMPORT_DATA || PARSED_IMPORT_DATA.length === 0) return;
+
+    PARSED_IMPORT_DATA.forEach(item => {
+        if (item.type === 'grade') {
+            if (!JOURNAL.grades[item.studentId]) JOURNAL.grades[item.studentId] = {};
+            const prev = JOURNAL.grades[item.studentId][item.gradeKey] || '';
+            recordGradeHistory(item.studentId, item.gradeKey, prev, item.val);
+            JOURNAL.grades[item.studentId][item.gradeKey] = item.val;
+
+            if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+            if (!JOURNAL.gradeTimestamps[item.studentId]) JOURNAL.gradeTimestamps[item.studentId] = {};
+            JOURNAL.gradeTimestamps[item.studentId][item.gradeKey] = getSafeNow();
+        } else if (item.type === 'qtr') {
+            if (!JOURNAL.qtrGrades[item.studentId]) JOURNAL.qtrGrades[item.studentId] = {};
+            const qKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
+            const prev = JOURNAL.qtrGrades[item.studentId][ACTIVE_PERIOD_INDEX] || '';
+            recordGradeHistory(item.studentId, qKey, prev, item.val);
+            JOURNAL.qtrGrades[item.studentId][ACTIVE_PERIOD_INDEX] = item.val;
+
+            if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+            if (!JOURNAL.gradeTimestamps[item.studentId]) JOURNAL.gradeTimestamps[item.studentId] = {};
+            JOURNAL.gradeTimestamps[item.studentId][qKey] = getSafeNow();
+        }
+    });
+
+    const count = PARSED_IMPORT_DATA.length;
+    closeImportModal();
+    renderMainTable();
+    safeCall(fillFillers);
+    requestAnimationFrame(() => {
+        safeCall(fillFillers);
+        safeCall(fillPlanFillers);
+    });
+    await saveJournal();
+    showToast('Импортировано оценок: ' + count);
+}
+
 
 function renderThemeContent(cell, gradeKey, value) {
     cell.innerHTML = '';
