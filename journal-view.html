@@ -763,40 +763,10 @@ body.plain-grades .status-letter {
     word-wrap: break-word;
     vertical-align: top;
 }
-.homework-cell {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-.homework-cell .hw-list {
-    flex: 1 1 auto;
-    min-width: 0;
-}
+.homework-cell { padding-right: 112px !important; }
 
-.cell-online-btn {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3px 10px;
-    background: #FFFFFF;
-    border: 1px solid #93B4D8;
-    border-radius: 4px;
-    color: #5C88B8;
-    font-size: 11px;
-    font-weight: 400;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
-    line-height: 1.2;
-    transition: all 0.15s ease;
-}
-.cell-online-btn:hover {
-    background: #EFF6FF;
-    border-color: #3B82F6;
-    color: #2563EB;
-}
+.cell-online-btn { position: absolute; top: 50%; transform: translateY(-50%); right: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; background: #FFFFFF; border: 1px solid #93B4D8; border-radius: 4px; color: #5C88B8; font-size: 11px; font-weight: 400; cursor: pointer; font-family: inherit; white-space: nowrap; line-height: 1.2; transition: all 0.15s ease; z-index: 2; }
+.cell-online-btn:hover { background: #EFF6FF; border-color: #3B82F6; color: #2563EB; }
 
 
 .hw-list { display: block; }
