@@ -4152,9 +4152,13 @@ function parseImportCsv(text, fileName) {
 
 
 async function applyImportedGrades() {
-    if (!PARSED_IMPORT_DATA || PARSED_IMPORT_DATA.length === 0) return;
+    if (!PARSED_IMPORT_DATA) return;
+    const gradesList = Array.isArray(PARSED_IMPORT_DATA) ? PARSED_IMPORT_DATA : (PARSED_IMPORT_DATA.grades || []);
+    const lessonsList = Array.isArray(PARSED_IMPORT_DATA) ? [] : (PARSED_IMPORT_DATA.lessons || []);
 
-    PARSED_IMPORT_DATA.forEach(item => {
+    if (gradesList.length === 0 && lessonsList.length === 0) return;
+
+    gradesList.forEach(item => {
         if (item.type === 'grade') {
             if (!JOURNAL.grades[item.studentId]) JOURNAL.grades[item.studentId] = {};
             const prev = JOURNAL.grades[item.studentId][item.gradeKey] || '';
@@ -4177,7 +4181,18 @@ async function applyImportedGrades() {
         }
     });
 
-    const count = PARSED_IMPORT_DATA.length;
+    lessonsList.forEach(item => {
+        if (!JOURNAL.lessons[item.gradeKey]) JOURNAL.lessons[item.gradeKey] = { t: '', h: [] };
+        if (item.hasThemeCol && item.theme) {
+            JOURNAL.lessons[item.gradeKey].t = item.theme;
+        }
+        if (item.hasHwCol && item.hwList.length > 0) {
+            JOURNAL.lessons[item.gradeKey].h = item.hwList;
+        }
+    });
+
+    const gCount = gradesList.length;
+    const lCount = lessonsList.length;
     closeImportModal();
     renderMainTable();
     safeCall(fillFillers);
@@ -4186,7 +4201,7 @@ async function applyImportedGrades() {
         safeCall(fillPlanFillers);
     });
     await saveJournal();
-    showToast('Импортировано оценок: ' + count);
+    showToast(`Импортировано: оценок — ${gCount}, уроков — ${lCount}`);
 }
 
 
