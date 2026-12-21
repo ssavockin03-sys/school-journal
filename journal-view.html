@@ -2698,7 +2698,7 @@ async function loadJournalNormalized() {
     let rec = null;
     try { rec = await DB.getJournal(CLASS_ID, SUBJECT_ID); }
     catch (e) { console.warn('DB.getJournal failed', e); }
-    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {} };
+    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {}, remarks: [] };
     const ts = normalizeTimestampsMap(rec.grade_timestamps);
     syncMaxGradeTs(ts);
     return {
@@ -2707,8 +2707,10 @@ async function loadJournalNormalized() {
         qtrGrades: normalizeQtrMap(rec.qtr_grades),
         lessonTypes: normalizeTypesMap(rec.lesson_types),
         gradeTimestamps: ts,
-        gradeHistory: normalizeHistoryMap(rec.lessons)
+        gradeHistory: normalizeHistoryMap(rec.lessons),
+        remarks: normalizeRemarksList(rec.lessons)
     };
+
 }
 
 let HISTORY_MODE = false;
