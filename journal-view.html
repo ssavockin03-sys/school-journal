@@ -1378,8 +1378,12 @@ body.history-mode .history-banner {
 }
 .online-field textarea {
     min-height: 68px;
-    resize: vertical;
+    max-height: 240px;
+    resize: none;
+    overflow-y: auto;
+    line-height: 1.4;
 }
+
 .online-modal-footer {
     display: flex;
     justify-content: flex-end;
