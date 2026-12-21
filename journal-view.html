@@ -1590,7 +1590,136 @@ body.history-mode .history-banner {
 .import-preview.show {
     display: block;
 }
+
+/* ===================== ЗАМЕЧАНИЯ АДМИНИСТРАТОРА ===================== */
+.remark-badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    background: #DC2626;
+    color: #FFFFFF;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+}
+.remark-modal {
+    max-width: 500px;
+}
+.remark-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+.remark-card {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #FECACA;
+    background: #FEF2F2;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.remark-card.resolved {
+    border-color: #E2E8F0;
+    background: #F8FAFC;
+    opacity: 0.85;
+}
+.remark-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.remark-cat-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: #B91C1C;
+    background: #FEE2E2;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.remark-card.resolved .remark-cat-pill {
+    color: #15803D;
+    background: #DCFCE7;
+}
+.remark-date {
+    font-size: 11px;
+    color: #64748B;
+}
+.remark-text {
+    font-size: 13px;
+    color: #1E293B;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.remark-card.resolved .remark-text {
+    text-decoration: line-through;
+    color: #64748B;
+}
+.remark-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #64748B;
+}
+.remark-mini-btns {
+    display: inline-flex;
+    gap: 6px;
+}
+.remark-mini-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+}
+.remark-mini-btn:hover {
+    background: #F1F5F9;
+}
+.remark-mini-btn.resolve {
+    color: #15803D;
+    border-color: #86EFAC;
+}
+.remark-mini-btn.resolve:hover {
+    background: #DCFCE7;
+}
+.remark-mini-btn.del {
+    color: #DC2626;
+    border-color: #FCA5A5;
+}
+.remark-mini-btn.del:hover {
+    background: #FEE2E2;
+}
+.remark-empty {
+    text-align: center;
+    padding: 14px;
+    font-size: 12.5px;
+    color: #94A3B8;
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    border-radius: 8px;
+}
+.remark-divider {
+    height: 1px;
+    background: #E2E8F0;
+    margin: 2px 0;
+}
 </style>
+
 
 
 
