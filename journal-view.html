@@ -389,10 +389,39 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .fio-table thead th { background: #EBF0F6 !important; font-weight: 400; color: #334155; font-size: 13px !important; text-align: center !important; height: 76px; line-height: 1.2; padding: 0 10px; border-bottom: 1px solid #CFD8E3; vertical-align: middle; }
 .fio-table tbody { }
 .fio-table tbody tr { height: 38px; }
-.fio-table td { padding: 0 10px; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fio-table td { padding: 0 28px 0 10px; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
 .fio-table .student-number-text { display: inline-block; width: 22px; margin-right: 6px; font-size: 13.65px; text-align: right; transform: translateX(-10.5px); }
 .fio-table .student-name-text { display: inline-block; font-size: 13.65px; }
 .fio-table tbody tr:nth-child(5n) td { border-bottom: 1px solid #000000 !important; }
+
+.student-chat-btn {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.15s ease, transform 0.15s ease;
+    z-index: 2;
+}
+.student-chat-btn:hover {
+    background: #EFF6FF;
+    transform: translateY(-50%) scale(1.12);
+}
+.student-chat-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
 
 .marks-table-wrapper { flex-shrink: 0; background: #FFFFFF; }
 
