@@ -2339,21 +2339,66 @@ body.history-mode .history-banner {
 </div>
 
 <div class="lesson-type-popup" id="lessonTypePopup">
-    <div class="lesson-type-popup-search">
-        <input type="text" id="lessonTypePopupSearch" placeholder="Поиск..." oninput="renderLessonTypePopupList()">
-    </div>
-    <div class="lesson-type-popup-list" id="lessonTypePopupList"></div>
-    <div class="lesson-type-popup-actions">
-        <button type="button" class="lesson-action-btn add-btn" onclick="addLessonColumn()">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-            Добавить
-        </button>
-        <button type="button" class="lesson-action-btn delete-btn" onclick="deleteLessonColumn()">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-            Удалить
-        </button>
+    <button type="button" class="lesson-menu-item" onclick="openWorkEditModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+        </svg>
+        <span>Изменить</span>
+    </button>
+    <button type="button" class="lesson-menu-item" onclick="addLessonColumn()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Добавить</span>
+    </button>
+    <button type="button" class="lesson-menu-item" onclick="deleteLessonColumn()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
+        <span>Удалить</span>
+    </button>
+</div>
+
+<div class="online-modal-backdrop" id="workEditModalBackdrop" onclick="if(event.target===this) closeWorkEditModal()">
+    <div class="work-edit-modal" role="dialog" aria-modal="true">
+        <div class="work-edit-header">
+            <div>
+                <div class="work-edit-title">Редактирование работы на уроке</div>
+                <div class="work-edit-date" id="workEditDateLabel">—</div>
+            </div>
+            <button type="button" class="remark-create-close" onclick="closeWorkEditModal()" title="Закрыть">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="work-edit-body">
+            <div class="work-edit-row">
+                <div class="work-edit-label">Вид работы</div>
+                <select class="work-edit-select" id="workEditTypeSelect"></select>
+            </div>
+            <div class="work-edit-row">
+                <div class="work-edit-label">Вид оценки</div>
+                <div class="work-grade-radio">
+                    <span class="work-grade-radio-dot"></span>
+                    <span>5-балльная оценка</span>
+                </div>
+            </div>
+            <div class="work-edit-row align-top">
+                <div class="work-edit-label">Описание</div>
+                <textarea class="work-edit-textarea" id="workEditDescInput"></textarea>
+            </div>
+            <div class="work-edit-footer">
+                <button type="button" class="work-btn-delete" id="workEditDeleteBtn" onclick="deleteWorkFromModal()">Удалить</button>
+                <button type="button" class="work-btn-save" onclick="saveWorkFromModal()">Сохранить</button>
+            </div>
+        </div>
     </div>
 </div>
+
 
 <div class="history-modal-backdrop" id="historyModalBackdrop" onclick="if(event.target===this) closeHistoryModal()">
     <div class="history-modal" role="dialog" aria-modal="true">
