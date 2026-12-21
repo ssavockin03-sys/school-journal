@@ -1814,39 +1814,40 @@ body.history-mode .history-banner {
             </button>
         </div>
 
-        <div class="panel-right" id="panelRight">
-            <table id="lessonPlanTable">
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Дата</th>
-                        <th>Тема урока</th>
-                        <th>Домашнее задание к следующему уроку</th>
-                    </tr>
-                </thead>
-                <tbody id="pBody"></tbody>
-            </table>
-            <div class="plan-empty-state" id="planEmptyState">
-                <svg viewBox="0 0 110 110" fill="none">
-                    <path d="M35 30C47 16 72 18 82 34C92 50 86 73 70 81C54 89 29 84 22 68C15 52 23 44 35 30Z" fill="#EDF4FC"/>
-                    <circle cx="84" cy="31" r="2.2" fill="#DCE9F8"/>
-                    <circle cx="24" cy="77" r="2.6" fill="#DCE9F8"/>
-                    <path d="M65 65L79 79" stroke="#7BA4D9" stroke-width="5.5" stroke-linecap="round"/>
-                    <path d="M68 68L78 78" stroke="#9EC0EB" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="50" cy="50" r="21" fill="#D6E6FA" stroke="#7BA4D9" stroke-width="3.2"/>
-                    <circle cx="50" cy="50" r="17.5" fill="#CFE2FA"/>
-                    <path d="M37 44C38.5 39 43 36 48 36" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-                    <path d="M40.5 45.5L45 43.5" stroke="#5B84B8" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M59.5 45.5L55 43.5" stroke="#5B84B8" stroke-width="1.8" stroke-linecap="round"/>
-                    <ellipse cx="43.5" cy="49" rx="1.6" ry="2.2" fill="#4A73A8"/>
-                    <ellipse cx="56.5" cy="49" rx="1.6" ry="2.2" fill="#4A73A8"/>
-                    <path d="M46 57.5C47.8 55.2 52.2 55.2 54 57.5" stroke="#5B84B8" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
-                <div class="plan-empty-text">За выбранный период уроков нет</div>
+        <div class="panel-right-wrapper" id="panelRightWrapper">
+            <div class="panel-right" id="panelRight">
+                <table id="lessonPlanTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Дата</th>
+                            <th>Тема урока</th>
+                            <th>Домашнее задание к следующему уроку</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pBody"></tbody>
+                </table>
+                <div class="plan-empty-state" id="planEmptyState">
+                    <svg viewBox="0 0 110 110" fill="none">
+                        <path d="M35 30C47 16 72 18 82 34C92 50 86 73 70 81C54 89 29 84 22 68C15 52 23 44 35 30Z" fill="#EDF4FC"/>
+                        <circle cx="84" cy="31" r="2.2" fill="#DCE9F8"/>
+                        <circle cx="24" cy="77" r="2.6" fill="#DCE9F8"/>
+                        <path d="M65 65L79 79" stroke="#7BA4D9" stroke-width="5.5" stroke-linecap="round"/>
+                        <path d="M68 68L78 78" stroke="#9EC0EB" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="21" fill="#D6E6FA" stroke="#7BA4D9" stroke-width="3.2"/>
+                        <circle cx="50" cy="50" r="17.5" fill="#CFE2FA"/>
+                        <path d="M37 44C38.5 39 43 36 48 36" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+                        <path d="M40.5 45.5L45 43.5" stroke="#5B84B8" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M59.5 45.5L55 43.5" stroke="#5B84B8" stroke-width="1.8" stroke-linecap="round"/>
+                        <ellipse cx="43.5" cy="49" rx="1.6" ry="2.2" fill="#4A73A8"/>
+                        <ellipse cx="56.5" cy="49" rx="1.6" ry="2.2" fill="#4A73A8"/>
+                        <path d="M46 57.5C47.8 55.2 52.2 55.2 54 57.5" stroke="#5B84B8" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                    <div class="plan-empty-text">За выбранный период уроков нет</div>
+                </div>
             </div>
         </div>
 
-        </div>
     </div>
 </div>
 
