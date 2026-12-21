@@ -5973,8 +5973,10 @@ function handlePanelTabClick(target) {
 
     container.classList.toggle('left-collapsed', leftCollapsed);
     container.classList.toggle('right-collapsed', rightCollapsed);
+    document.body.classList.toggle('plan-full-mode', leftCollapsed);
     tabLeft.classList.remove('active');
     tabRight.classList.remove('active');
+
 
     syncImportBtnPosition();
     updateTabIcons();
