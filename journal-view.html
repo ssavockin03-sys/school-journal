@@ -2055,7 +2055,71 @@ body.history-mode .history-banner {
     color: #FFFFFF;
 }
 
+/* ===================== МОДАЛЬНОЕ ОКНО «ЗАПИСЬ КЛАССА» ===================== */
+.class-record-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 185px;
+    overflow-y: auto;
+    border-top: 1px solid #E5E9F0;
+    padding-top: 14px;
+    margin-top: 2px;
+}
+.class-record-list:empty {
+    display: none;
+}
+.class-record-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.class-record-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.class-record-target {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2B7DE9;
+}
+.class-record-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.class-record-date {
+    font-size: 12px;
+    color: #94A3B8;
+}
+.class-record-del {
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 3px;
+    line-height: 1;
+}
+.class-record-del:hover {
+    color: #E11D48;
+}
+.class-record-text {
+    font-size: 13.5px;
+    color: #1E293B;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
 </style>
+
 
 
 
