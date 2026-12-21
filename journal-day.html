@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал за день — Дневник.ру</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+* { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; caret-color: transparent; }
+input, textarea, [contenteditable="true"] { caret-color: auto; }
+html { -webkit-font-smoothing: antialiased; height: 100%; }
+body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; font-size: 13px; line-height: 1.4; overflow: hidden; display: flex; flex-direction: column; }
+.top-nav, .header-bar, .day-toolbar-wrapper { zoom: 0.99; }
+
+@font-face {
+    font-family: 'TallCaretFont';
+    src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+    ascent-override: 118%;
+    descent-override: 38%;
+    size-adjust: 100%;
+}
+
+.top-nav {
+    font-size: 13px;
+    color: #94A3B8;
+    padding: 14px 36px 6px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #F4F6F8;
+    flex-shrink: 0;
+}
+.top-nav-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.top-nav a { color: #2563EB; text-decoration: none; font-weight: 500; cursor: pointer; }
+.top-nav a:hover { color: #1D4ED8; text-decoration: underline; }
+.top-nav .sep { color: #CBD5E1; font-size: 12px; }
+.top-nav .current { color: #2563EB; font-weight: 500; }
+
+.top-nav-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #334155;
+    user-select: none;
+}
+.top-nav-tools .tool-link { color: #4678C8; text-decoration: none; cursor: pointer; }
+.top-nav-tools .tool-link:hover { color: #2563EB; text-decoration: underline; }
+.top-nav-tools .tool-divider { width: 1px; height: 16px; background: #CBD5E1; }
+.top-nav-tools .zoom-group { display: inline-flex; align-items: center; gap: 6px; }
+.top-nav-tools .zoom-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; background: #FFFFFF; border: 1px solid #CBD5E1;
+    border-radius: 6px; color: #94A3B8; cursor: pointer; padding: 0;
+}
+.top-nav-tools .zoom-btn:hover { border-color: #94A3B8; color: #475569; }
+.top-nav-tools .zoom-value { font-size: 13px; font-weight: 500; color: #334155; min-width: 38px; text-align: center; }
+
+.header-bar {
+    padding: 4px 30px 14px 30px;
+    background: #F4F6F8;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.header-left-block { display: flex; flex-direction: column; gap: 6px; }
+.header-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dropdown { position: relative; display: inline-block; }
+.dropdown-trigger {
+    display: inline-flex; align-items: center; gap: 7px; padding: 2px 0;
+    background: transparent; border: none; font-size: 18.5px; font-weight: 700;
+    color: #3B82F6; cursor: pointer; font-family: inherit; white-space: nowrap; letter-spacing: -0.4px;
+}
+.dropdown-trigger:hover { color: #2563EB; }
+.dropdown-trigger .chevron { width: 13px; height: 13px; fill: #3B82F6; transition: transform 0.2s ease; margin-top: 3px; }
+.dropdown.open .dropdown-trigger .chevron { transform: rotate(180deg); }
+.dropdown-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 160px;
+    background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 5000;
+    display: none; max-height: 320px; overflow-y: auto;
+}
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-menu-item {
+    display: block; width: 100%; padding: 8px 12px; background: transparent; border: none;
+    border-radius: 5px; color: #1E293B; font-size: 14px; font-weight: 500;
+    cursor: pointer; text-align: left; font-family: inherit;
+}
+.dropdown-menu-item:hover { background: #EFF6FF; color: #2563EB; }
+.dropdown-menu-item.active { background: #DBEAFE; color: #1D4ED8; font-weight: 600; }
+
+.day-page-subtitle { font-size: 18px; font-weight: 600; color: #1E293B; }
+.header-meta-row { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #475569; flex-wrap: wrap; }
+.header-meta-row strong { color: #1E293B; font-weight: 600; }
+
+.header-bar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-outlined-blue {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 8px;
+    background: #2B7DE9; border: 1px solid #2B7DE9; border-radius: 999px; color: #FFFFFF;
+    font-size: 13px; font-weight: 400; line-height: 1; cursor: pointer; font-family: inherit;
+}
+.btn-outlined-blue:hover { background: #236CD0; border-color: #236CD0; }
+.btn-outlined-blue svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.icon-actions { display: inline-flex; align-items: center; gap: 4px; }
+.icon-action-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; background: transparent; border: none; border-radius: 6px;
+    cursor: pointer; padding: 0; transition: background 0.15s ease;
+}
+.icon-action-btn:hover { background: rgba(15, 23, 42, 0.06); }
+.icon-action-btn svg { width: 29px; height: 29px; display: block; }
+
+.day-toolbar-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    margin: 0 18px;
+    border-radius: 12px 12px 0 0;
+    box-shadow: -3px 0 6px -3px rgba(15, 23, 42, 0.14), 3px 0 6px -3px rgba(15, 23, 42, 0.14);
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+.date-nav-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.date-step-btn {
+    height: 33px; padding: 0 12px; background: #FFFFFF; border: 1px solid #E0E7ED;
+    border-radius: 8px; color: #0F3159; font-size: 13.5px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+}
+.date-step-btn:hover { border-color: #2F80ED; color: #2F80ED; }
+.date-picker-input {
+    height: 33px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 8px;
+    font-size: 13.5px; font-weight: 600; color: #1E293B; background: #F8FAFC;
+    cursor: pointer; outline: none; font-family: inherit;
+}
+.date-picker-input:focus { border-color: #2B7DE9; background: #FFFFFF; }
+.day-human-label { font-size: 14px; font-weight: 600; color: #1E293B; margin-left: 6px; }
+.day-weekday-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 6px; background: #EFF6FF;
+    color: #2563EB; font-size: 12px; font-weight: 600;
+}
+.day-weekday-badge.today { background: #DBEAFE; color: #1D4ED8; }
+
+.legend-pills { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B; flex-wrap: wrap; }
+.legend-pill { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot-pr { width: 10px; height: 10px; border-radius: 3px; background: #FEE2E2; border: 1px solid #FCA5A5; }
+.legend-dot-work { width: 10px; height: 10px; border-radius: 3px; background: #DCFCE7; border: 1px solid #86EFAC; }
+
+#mainContent { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #F4F6F8; }
+.day-card-container {
+    display: flex;
+    flex-direction: column;
+    padding: 0 18px 16px 18px;
+    margin: 0 18px 0 18px;
+    box-shadow: -3px 0 6px -3px rgba(15, 23, 42, 0.14), 3px 0 6px -3px rgba(15, 23, 42, 0.14);
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #FFFFFF;
+}
+.day-table-box {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 1px solid #CFD8E3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+}
+.journal-scroll { width: 100%; height: 100%; overflow: auto; position: relative; scrollbar-gutter: stable; }
+.journal-tables-wrapper { display: flex; width: max-content; min-width: 100%; }
+
+.fio-table-wrapper { flex-shrink: 0; width: 235px; background: #FFFFFF; position: sticky; left: 0; z-index: 300; }
+.fio-table-wrapper::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: #CFD8E3; pointer-events: none; z-index: 200; }
+.fio-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 235px; }
+.fio-table thead { position: sticky; top: 0; z-index: 250; }
+.fio-table thead th {
+    background: #F1F2F4 !important; font-weight: 400; color: #334155; font-size: 13px;
+    text-align: center; height: 84px; padding: 0 10px; border-bottom: 1px solid #CFD8E3; vertical-align: middle;
+}
+.fio-table td {
+    padding: 0 28px 0 10px; text-align: left; font-size: 13.5px; height: 38px;
+    border-bottom: 1px solid #CFD8E3; background: #FFFFFF; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; position: relative; vertical-align: middle;
+}
+.fio-table .student-number-text { display: inline-block; width: 22px; margin-right: 6px; font-size: 13.5px; text-align: right; transform: translateX(-8px); color: #64748B; }
+.fio-table .student-name-text { display: inline-block; font-size: 13.5px; color: #1E293B; }
+.fio-table tbody tr:nth-child(5n) td { border-bottom: 1px solid #000000 !important; }
+
+.marks-table-wrapper { flex-shrink: 0; background: #FFFFFF; }
+.marks-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; }
+.marks-table thead { position: sticky; top: 0; z-index: 200; }
+.marks-table th, .marks-table td {
+    padding: 0; text-align: center; font-size: 12px; vertical-align: middle;
+    border-right: 1px solid #CFD8E3; border-bottom: 1px solid #CFD8E3; box-sizing: border-box; position: relative;
+}
+.marks-table tbody td { height: 38px; background: #FFFFFF; }
+.marks-table tbody tr:nth-child(5n) td { border-bottom: 1px solid #000000 !important; }
+
+/* Двухуровневая шапка уроков за день */
+.marks-table thead tr.lesson-group-row th {
+    height: 48px;
+    background: #F1F2F4 !important;
+    padding: 4px 6px;
+    border-bottom: 1px solid #CFD8E3;
+    border-right: 2px solid #94A3B8;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.marks-table thead tr.lesson-group-row th:hover { background: #E6ECF5 !important; }
+.lesson-hdr-top { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 700; color: #2563EB; line-height: 1.15; }
+.lesson-hdr-time { font-size: 10px; font-weight: 400; color: #64748B; }
+.lesson-hdr-subj {
+    font-size: 12px; font-weight: 600; color: #1E293B; line-height: 1.2; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+
+.marks-table thead tr.lesson-sub-row th {
+    height: 36px;
+    background: #F8FAFC !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    border-bottom: 1px solid #CFD8E3;
+}
+.marks-table thead tr.lesson-sub-row th.col-pr-head {
+    width: 44px; min-width: 44px; max-width: 44px;
+    background: #FEF2F2 !important;
+    color: #B91C1C !important;
+    font-weight: 700;
+}
+.marks-table thead tr.lesson-sub-row th.col-work-head {
+    width: 48px; min-width: 48px; max-width: 48px;
+    cursor: pointer;
+    user-select: none;
+}
+.marks-table thead tr.lesson-sub-row th.col-work-head:hover { background: #E2E8F0 !important; }
+.marks-table thead tr.lesson-sub-row th.lesson-end-border,
+.marks-table tbody td.lesson-end-border { border-right: 2px solid #94A3B8 !important; }
+
+.col-pr-cell { width: 44px; min-width: 44px; max-width: 44px; background: #FFFDFD !important; }
+.col-work-cell { width: 48px; min-width: 48px; max-width: 48px; }
+
+.marks-table tbody td.col-important-type::before {
+    content: ''; position: absolute; top: 0; bottom: -1px; left: 0; width: 1px; background: #EF4444; pointer-events: none; z-index: 9;
+}
+.marks-table tbody td.col-important-type::after {
+    content: ''; position: absolute; top: 0; bottom: -1px; right: -1px; width: 1px; background: #EF4444; pointer-events: none; z-index: 9;
+}
+.marks-table thead tr.lesson-sub-row th.col-important-header { border-bottom: 1px solid #EF4444 !important; }
+
+.grade-cell { display: flex; justify-content: center; align-items: center; width: 100%; height: 36px; position: relative; }
+.grade-cell input {
+    width: 100%; height: 28px; text-align: center; border: none; background: transparent;
+    font-size: 16.5px; cursor: pointer; position: absolute; top: 4px; left: 0; z-index: 5;
+    padding: 0; color: transparent; font-family: 'TallCaretFont', Arial, sans-serif; outline: none;
+}
+.grade-cell input:focus { background: #FFFFFF; cursor: text; color: #1E293B !important; }
+
+.focus-outline {
+    position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 1.5px solid #5CA1F4; pointer-events: none; z-index: 100; display: none;
+}
+.marks-table td:focus-within .focus-outline { display: block; }
+.marks-table td.highlight-cross, .fio-table td.highlight-cross { background-color: #EFF6FF !important; }
+
+.grade-display { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; pointer-events: none; gap: 1px; z-index: 1; position: absolute; top: 0; left: 0; }
+.grade-box { display: flex; align-items: center; justify-content: center; min-width: 14px; height: 16px; padding: 0 2px; color: #FFFFFF !important; font-weight: 700; font-size: 13.5px; line-height: 1; }
+.double-grade-box { display: flex; align-items: center; justify-content: center; min-width: 11px; height: 14px; padding: 0 1px; color: #FFFFFF !important; font-weight: 700; font-size: 12px; line-height: 1; }
+.slash-divider { color: #CBD5E1; font-weight: 700; font-size: 10px; margin: 0 -1px; }
+.grade-4, .grade-5 { background: #65A30D !important; }
+.grade-3 { background: #EB8A00 !important; }
+.bad-grade { background: #E1061D !important; }
+.grade-box.grade-wide { min-width: 23px; padding: 0 3px; font-size: 12px; }
+.double-grade-box.grade-wide { min-width: 17px; padding: 0 2px; font-size: 10px; }
+
+body.plain-grades .grade-box, body.plain-grades .double-grade-box { background: transparent !important; color: #000000 !important; font-weight: 400 !important; }
+body.plain-grades .slash-divider { color: #000000 !important; font-weight: 400 !important; }
+
+.pr-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #DC2626; line-height: 1;
+}
+
+/* Заполнители */
+.marks-table thead th.col-filler-head { background: #F1F2F4 !important; border-right: 1px solid #CFD8E3; border-bottom: 1px solid #CFD8E3; }
+.marks-table tbody td.col-filler-body { background: #FFFFFF; border-right: 1px solid #CFD8E3; border-bottom: 1px solid #CFD8E3; pointer-events: none; }
+.marks-table tbody tr:nth-child(5n) td.col-filler-body { border-bottom: 1px solid #000000 !important; }
+.fio-table tbody tr.student-filler-row td, .marks-table tbody tr.student-filler-row td { background: #FFFFFF; pointer-events: none; }
+
+/* Всплывающее меню выбора вида работы */
+.work-popup {
+    position: fixed; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); z-index: 9999; display: none;
+    flex-direction: column; width: 270px; max-height: 360px; overflow: hidden;
+}
+.work-popup.show { display: flex; }
+.work-popup-search { padding: 6px; border-bottom: 1px solid #E2E8F0; }
+.work-popup-search input { width: 100%; height: 30px; padding: 0 10px; font-size: 12.5px; border: 1px solid #CBD5E1; border-radius: 6px; outline: none; }
+.work-popup-list { overflow-y: auto; flex: 1; padding: 4px; }
+.work-popup-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
+    background: transparent; border: none; border-radius: 5px; cursor: pointer; text-align: left;
+}
+.work-popup-item:hover { background: #EFF6FF; }
+.work-popup-item.active { background: #DBEAFE; }
+.work-popup-item .abbr {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 20px;
+    padding: 0 6px; background: #F1F5F9; border-radius: 4px; font-size: 10.5px; font-weight: 700; color: #2563EB; font-family: monospace;
+}
+.work-popup-item.active .abbr { background: #2563EB; color: #FFFFFF; }
+.work-popup-item .full { font-size: 12px; color: #1E293B; font-weight: 500; }
+.work-popup-actions { display: flex; gap: 4px; padding: 8px; border-top: 1px solid #E2E8F0; background: #F8FAFC; }
+.work-action-btn {
+    flex: 1; padding: 6px 8px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer;
+    border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+}
+.work-action-btn.add { color: #2563EB; border-color: #93C5FD; }
+.work-action-btn.add:hover { background: #EFF6FF; }
+.work-action-btn.del { color: #DC2626; border-color: #FCA5A5; }
+.work-action-btn.del:hover { background: #FEF2F2; }
+
+/* Пустой день */
+.empty-day-box {
+    flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 20px; text-align: center; color: #64748B;
+}
+.empty-day-box.show { display: flex; }
+.empty-day-box h3 { font-size: 17px; font-weight: 700; color: #1E293B; margin-bottom: 6px; }
+.empty-day-box p { font-size: 13.5px; max-width: 420px; }
+
+/* Модалка информации об уроке (тема и ДЗ) */
+.modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 9500;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.show { display: flex; }
+.lesson-info-modal {
+    width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22); overflow: hidden;
+}
+.lesson-info-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid #E2E8F0;
+}
+.lesson-info-title { font-size: 16px; font-weight: 700; color: #0F2B46; }
+.lesson-info-close {
+    width: 26px; height: 26px; border-radius: 50%; border: none; background: #CBD5E1;
+    color: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.lesson-info-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.lesson-info-field label { display: block; font-size: 12px; font-weight: 600; color: #64748B; margin-bottom: 5px; }
+.lesson-info-field input, .lesson-info-field textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid #CBD5E1; border-radius: 8px;
+    font-size: 13.5px; color: #1E293B; outline: none; font-family: inherit;
+}
+.lesson-info-field textarea { min-height: 76px; resize: vertical; }
+.lesson-info-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #F8FAFC; border-top: 1px solid #E2E8F0; }
+.btn-open-full-journal {
+    background: transparent; border: none; color: #2563EB; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-open-full-journal:hover { text-decoration: underline; }
+.btn-save-lesson-info {
+    padding: 8px 20px; background: #2B7DE9; border: none; border-radius: 8px;
+    color: #FFFFFF; font-size: 13.5px; font-weight: 500; cursor: pointer;
+}
+.btn-save-lesson-info:hover { background: #1D6AD6; }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="top-nav-left">
+        <a onclick="goBack()">Стартовая учителя</a>
+        <span class="sep">›</span>
+        <a onclick="goBack()">Журналы</a>
+        <span class="sep">›</span>
+        <span class="current" id="navChain">Класс, Журнал за день</span>
+    </div>
+    <div class="top-nav-tools">
+        <a class="tool-link" onclick="showToast('Обратная связь — в разработке')">Поделиться мнением о журнале</a>
+        <span class="tool-divider"></span>
+        <div class="zoom-group">
+            <button type="button" class="zoom-btn" onclick="changeDayZoom(-10)" title="Уменьшить масштаб">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="6" x2="9.5" y2="6"/></svg>
+            </button>
+            <span class="zoom-value" id="dayZoomValue">100 %</span>
+            <button type="button" class="zoom-btn" onclick="changeDayZoom(10)" title="Увеличить масштаб">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="6" y1="2.5" x2="6" y2="9.5"/><line x1="2.5" y1="6" x2="9.5" y2="6"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="header-bar">
+    <div class="header-left-block">
+        <div class="header-title-row">
+            <div class="dropdown" id="classDropdown">
+                <button type="button" class="dropdown-trigger" onclick="toggleClassDropdown(event)">
+                    <span id="classDropdownName">—</span>
+                    <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                </button>
+                <div class="dropdown-menu" id="classDropdownMenu"></div>
+            </div>
+            <span class="day-page-subtitle">Журнал за день</span>
+        </div>
+        <div class="header-meta-row">
+            <span>2026/2027 учебный год</span>
+            <span>Классный руководитель: <strong id="classTeacherLabel">—</strong></span>
+            <span>Учеников: <strong id="studentsCountLabel">0</strong></span>
+        </div>
+    </div>
+
+    <div class="header-bar-actions">
+        <button type="button" class="btn-outlined-blue" onclick="openFirstSubjectJournal()">
+            <svg viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="1.5">
+                <path d="M4 3.5h9.5L16.5 6.5V16.5H4z"/>
+                <line x1="7" y1="8.5" x2="13.5" y2="8.5"/>
+                <line x1="7" y1="11.5" x2="13.5" y2="11.5"/>
+            </svg>
+            журнал предмета
+        </button>
+
+        <div class="icon-actions">
+            <button type="button" class="icon-action-btn" id="btnPlainGrades" onclick="togglePlainGrades()" title="Убрать цветную заливку оценок">
+                <svg viewBox="0 0 28 28">
+                    <defs>
+                        <linearGradient id="bucketGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#4B5563"/>
+                            <stop offset="100%" stop-color="#111827"/>
+                        </linearGradient>
+                    </defs>
+                    <g transform="translate(-3.4 -2.2) scale(1.24)">
+                        <path d="M14 6.5c4.2-2.2 8.2 0.2 8.4 4.2" fill="none" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/>
+                        <path d="M11.2 7.2l9.3 6.2-4.6 8.3a2.2 2.2 0 0 1-3 .8l-5.3-3.5a2.2 2.2 0 0 1-.8-3l4.4-8.8z" fill="url(#bucketGrad)"/>
+                        <ellipse cx="15.8" cy="10.3" rx="5.5" ry="2.2" transform="rotate(34 15.8 10.3)" fill="#1F2937" stroke="#6B7280" stroke-width="0.9"/>
+                        <path d="M12.5 9.2C9.2 8.8 6.4 10.5 6.2 13.8c-.1 1.4.8 2.2 1.6 1.5.7-.6.5-2.1 1.8-2.6 1.4-.5 3.2.2 4.6-.9z" fill="#9CA3AF"/>
+                        <circle cx="6.2" cy="16.8" r="1.1" fill="#6B7280"/>
+                    </g>
+                </svg>
+            </button>
+
+            <button type="button" class="icon-action-btn" onclick="exportDayToExcel()" title="Экспорт за день в Excel">
+                <svg viewBox="0 0 28 28">
+                    <defs>
+                        <linearGradient id="xlRight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#33C481"/>
+                            <stop offset="100%" stop-color="#107C41"/>
+                        </linearGradient>
+                        <linearGradient id="xlBadge" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1E8E52"/>
+                            <stop offset="100%" stop-color="#0E5C2F"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="9" y="4" width="15" height="20" rx="2" fill="url(#xlRight)"/>
+                    <rect x="3.5" y="8" width="12" height="12" rx="1.8" fill="url(#xlBadge)"/>
+                    <path d="M6.8 11.2l2.7 2.8-2.7 2.8h1.8l1.8-2 1.8 2h1.8l-2.7-2.8 2.7-2.8h-1.8l-1.8 2-1.8-2H6.8z" fill="#FFFFFF"/>
+                </svg>
+            </button>
+
+            <button type="button" class="icon-action-btn" onclick="window.print()" title="Печать">
+                <svg viewBox="0 0 28 28">
+                    <defs>
+                        <linearGradient id="printerBody" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#3B4A5A"/>
+                            <stop offset="100%" stop-color="#1E293B"/>
+                        </linearGradient>
+                        <linearGradient id="printerScreen" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#34D399"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="8" y="3.5" width="12" height="6.5" rx="1" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="3.5" y="9.5" width="21" height="10.5" rx="2.2" fill="url(#printerBody)"/>
+                    <rect x="7" y="15.5" width="14" height="9" rx="1.2" fill="#E2E8F0" stroke="#64748B" stroke-width="0.9"/>
+                    <rect x="8.5" y="16.5" width="11" height="6.8" rx="0.6" fill="url(#printerScreen)"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="day-toolbar-wrapper">
+    <div class="date-nav-group">
+        <button type="button" class="date-step-btn" onclick="shiftDay(-1)" title="Предыдущий день">‹ Пред. день</button>
+        <input type="date" class="date-picker-input" id="dayDatePicker" onchange="onDatePickerChange(this.value)">
+        <button type="button" class="date-step-btn" onclick="shiftDay(1)" title="Следующий день">След. день ›</button>
+        <button type="button" class="date-step-btn" onclick="jumpToToday()">Сегодня</button>
+        <span class="day-human-label" id="dayHumanLabel">—</span>
+        <span class="day-weekday-badge" id="dayWeekdayBadge">—</span>
+    </div>
+
+    <div class="legend-pills">
+        <span class="legend-pill"><span class="legend-dot-pr"></span> <strong>ПР</strong> — только метки отсутствия (Н, Б, П, О, СП)</span>
+        <span class="legend-pill"><span class="legend-dot-work"></span> <strong>Вид работы</strong> — только оценки (1–5, НЗ, ЗЧ)</span>
+    </div>
+</div>
+<div id="mainContent">
+    <div class="day-card-container">
+        <div class="day-table-box" id="dayTableBox">
+            <div class="journal-scroll" id="journalScroll">
+                <div class="journal-tables-wrapper">
+                    <div class="fio-table-wrapper">
+                        <table class="fio-table">
+                            <thead><tr><th>ФИО</th></tr></thead>
+                            <tbody id="fioBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="marks-table-wrapper">
+                        <table class="marks-table" id="marksTable">
+                            <thead>
+                                <tr class="lesson-group-row" id="lessonGroupRow"></tr>
+                                <tr class="lesson-sub-row" id="lessonSubRow"></tr>
+                            </thead>
+                            <tbody id="jBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-day-box" id="emptyDayBox">
+            <h3 id="emptyDayTitle">На выбранный день уроков нет</h3>
+            <p id="emptyDayText">В расписании класса на этот день недели не назначены занятия, либо выбран выходной / каникулярный день.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Всплывающее меню выбора вида работы и добавления/удаления столбца -->
+<div class="work-popup" id="workPopup">
+    <div class="work-popup-search">
+        <input type="text" id="workPopupSearch" placeholder="Поиск вида работы..." oninput="renderWorkPopupList()">
+    </div>
+    <div class="work-popup-list" id="workPopupList"></div>
+    <div class="work-popup-actions">
+        <button type="button" class="work-action-btn add" onclick="addWorkColumnForLesson()">+ Вид работы</button>
+        <button type="button" class="work-action-btn del" onclick="deleteWorkColumnForLesson()">Удалить</button>
+    </div>
+</div>
+
+<!-- Модалка редактирования темы и ДЗ конкретного урока -->
+<div class="modal-backdrop" id="lessonInfoBackdrop" onclick="if(event.target===this) closeLessonInfoModal()">
+    <div class="lesson-info-modal">
+        <div class="lesson-info-header">
+            <div class="lesson-info-title" id="lessonInfoTitle">Урок</div>
+            <button type="button" class="lesson-info-close" onclick="closeLessonInfoModal()">✕</button>
+        </div>
+        <div class="lesson-info-body">
+            <div class="lesson-info-field">
+                <label>Учитель и кабинет</label>
+                <div id="lessonInfoMeta" style="font-size:13px; color:#334155;">—</div>
+            </div>
+            <div class="lesson-info-field">
+                <label for="lessonInfoTheme">Тема урока</label>
+                <input type="text" id="lessonInfoTheme" placeholder="Введите тему урока...">
+            </div>
+            <div class="lesson-info-field">
+                <label for="lessonInfoHw">Домашнее задание к следующему уроку</label>
+                <textarea id="lessonInfoHw" placeholder="Введите домашнее задание (несколько заданий можно разделять новой строкой)..."></textarea>
+            </div>
+        </div>
+        <div class="lesson-info-footer">
+            <button type="button" class="btn-open-full-journal" onclick="openSubjectJournalFromModal()">Открыть журнал предмета →</button>
+            <button type="button" class="btn-save-lesson-info" onclick="saveLessonInfoFromModal()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;"></div>
+
+<script src="supabase-config.js"></script>
+<script>
+const DAYS_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const JS_DAY_TO_KEY = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat' };
+const WEEKDAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+const LESSON_TYPES = [
+    { abbr: 'АК/Р', full: 'Административная контрольная работа' }, { abbr: 'АД', full: 'Арифметический диктант' },
+    { abbr: 'АУД', full: 'Аудирование' }, { abbr: 'ВКР', full: 'Входная контрольная работа' },
+    { abbr: 'ВКД', full: 'Входной контрольный диктант' }, { abbr: 'ГОВОР', full: 'Говорение' },
+    { abbr: 'ГИА', full: 'Государственная итоговая аттестация' }, { abbr: 'ГЗ', full: 'Грамматическое задание' },
+    { abbr: 'ДИАЛ', full: 'Диалогическая речь' }, { abbr: 'Д', full: 'Диктант' }, { abbr: 'ДУ', full: 'Дистанционный урок' },
+    { abbr: 'ДОК', full: 'Доклад' }, { abbr: 'Д/Р', full: 'Домашняя работа' }, { abbr: 'Зчт', full: 'Зачет' },
+    { abbr: 'И', full: 'Изложение' }, { abbr: 'ИПр', full: 'Индивидуальный проект' },
+    { abbr: 'ИК/Р', full: 'Итоговая контрольная работа' }, { abbr: 'ИКД', full: 'Итоговый контрольный диктант' },
+    { abbr: 'КПр', full: 'Коллективный проект' }, { abbr: 'ККР', full: 'Комплексная контрольная работа' },
+    { abbr: 'КАТ', full: 'Комплексный анализ текста' }, { abbr: 'КОНС', full: 'Консультация' },
+    { abbr: 'К/Р', full: 'Контрольная работа' }, { abbr: 'КС', full: 'Контрольное списывание' },
+    { abbr: 'КД', full: 'Контрольный диктант' }, { abbr: 'КОРР', full: 'Корректированная' },
+    { abbr: 'КП', full: 'Курсовая работа' }, { abbr: 'Л/Р', full: 'Лабораторная работа' },
+    { abbr: 'ЛЗ', full: 'Лабораторное занятие' }, { abbr: 'ЛЕК', full: 'Лекция' },
+    { abbr: 'М/Д', full: 'Математический диктант' }, { abbr: 'МЗ', full: 'Модульный зачет' },
+    { abbr: 'МИУД', full: 'Мониторинг индивидуальных учебных достижений' }, { abbr: 'Наиз', full: 'Наизусть' },
+    { abbr: 'Н/З', full: 'Недельное задание' }, { abbr: 'ОЗ', full: 'Обзорное занятие' },
+    { abbr: 'ОИ', full: 'Обучающее изложение' }, { abbr: 'ОИКП', full: 'Обучающее изложение по коллективно составленному плану' },
+    { abbr: 'ОС', full: 'Обучающее сочинение' }, { abbr: 'О', full: 'Опрос' }, { abbr: 'ОР', full: 'Орфографическая работа' },
+    { abbr: 'ОТВ', full: 'Ответ на уроке' }, { abbr: 'ПрЗ', full: 'Практическое занятие' },
+    { abbr: 'ПР', full: 'Проверочная работа' }, { abbr: 'ПрЗд', full: 'Продуктивные задания' },
+    { abbr: 'Пр-т', full: 'Проект' }, { abbr: 'ПА', full: 'Промежуточная аттестация' },
+    { abbr: 'Р/У', full: 'Работа на уроке' }, { abbr: 'РНО', full: 'Работа над ошибками' },
+    { abbr: 'К/К', full: 'Работа с контурными картами' }, { abbr: 'РСТ', full: 'Работа с таблицами' },
+    { abbr: 'Р/Т', full: 'Рабочая тетрадь' }, { abbr: 'РЕФ', full: 'Реферат' }, { abbr: 'С/Р', full: 'Самостоятельная работа' },
+    { abbr: 'СЕМ', full: 'Семинар' }, { abbr: 'СД', full: 'Словарный диктант' }, { abbr: 'СОЧ', full: 'Сочинение' },
+    { abbr: 'СК', full: 'Сочинение по картине' }, { abbr: 'СПИС', full: 'Списывание' }, { abbr: 'ТР', full: 'Творческая работа' },
+    { abbr: 'Тест', full: 'Тест' }, { abbr: 'ТЧ', full: 'Техника чтения' }, { abbr: 'УР', full: 'Урок' },
+    { abbr: 'У/И', full: 'Устное изложение' }, { abbr: 'У/С', full: 'Устное сочинение' }, { abbr: 'УС', full: 'Устный счет' },
+    { abbr: 'ФВ', full: 'Факультатив' }, { abbr: 'ЧИТ', full: 'Чтение' }, { abbr: 'ЧТ/В', full: 'Чтение вслух' },
+    { abbr: 'ЧТ/М', full: 'Чтение молча' }, { abbr: 'ЭКС', full: 'Экскурсия' }, { abbr: 'Я/Т', full: 'Языковая тема' }
+];
+LESSON_TYPES.sort((a, b) => a.full.localeCompare(b.full, 'ru'));
+
+const IMPORTANT_TYPES = new Set([
+    'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
+    'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
+]);
+let CLASS_ID = null;
+let CURRENT_DATE = '';
+let CLASS_OBJ = null;
+let ALL_CLASSES = [];
+let ALL_SUBJECTS = [];
+let ALL_TEACHERS = [];
+let ALL_SCHEDULES = [];
+let BELL_SCHEDULES = [];
+let BELL_SHIFTS = [];
+let PERIODS = [];
+let STUDENTS = [];
+let DAY_LESSONS = [];
+let JOURNALS_CACHE = {};
+
+function escapeHtml(t) {
+    if (t === null || t === undefined) return '';
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function formatShortName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return parts[0] || '';
+    return parts[0] + ' ' + parts[1];
+}
+
+function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function toPlainObject(x) {
+    if (!x) return {};
+    if (typeof x === 'string') {
+        try { const p = JSON.parse(x); if (p && typeof p === 'object' && !Array.isArray(p)) return p; } catch (e) {}
+        return {};
+    }
+    return (typeof x === 'object' && !Array.isArray(x)) ? x : {};
+}
+
+function normalizeHwList(h) {
+    if (Array.isArray(h)) return h.filter(x => typeof x === 'string' && x.trim() !== '');
+    if (typeof h === 'string' && h.trim() !== '') return [h];
+    return [];
+}
+
+let toastTimer = null;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateY(0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; }, 2500);
+}
+
+function goBack() { window.location.href = 'admin.html'; }
+
+function findPeriodIndexForDate(isoStr) {
+    if (!PERIODS.length) return 0;
+    const d = new Date(isoStr + 'T12:00:00');
+    for (let i = 0; i < PERIODS.length; i++) {
+        const s = new Date(PERIODS[i].start + 'T00:00:00');
+        const e = new Date(PERIODS[i].end + 'T23:59:59');
+        if (d >= s && d <= e) return i;
+    }
+    return 0;
+}
+
+async function getSubjectJournal(subjectId) {
+    if (JOURNALS_CACHE[subjectId]) return JOURNALS_CACHE[subjectId];
+    let rec = null;
+    try { rec = await DB.getJournal(CLASS_ID, subjectId); } catch (e) {}
+    const rawLessons = toPlainObject(rec ? rec.lessons : {});
+    const cleanLessons = {};
+    Object.keys(rawLessons).forEach(k => {
+        if (k.startsWith('__')) return;
+        const p = toPlainObject(rawLessons[k]);
+        cleanLessons[k] = p.deleted ? { deleted: true } : { t: p.t || '', h: normalizeHwList(p.h) };
+    });
+    const jObj = {
+        grades: toPlainObject(rec ? rec.grades : {}),
+        lessons: cleanLessons,
+        rawLessonsMeta: {
+            __history: toPlainObject(rawLessons.__history),
+            __remarks: Array.isArray(rawLessons.__remarks) ? rawLessons.__remarks : [],
+            __workDesc: toPlainObject(rawLessons.__workDesc),
+            __classRecords: Array.isArray(rawLessons.__classRecords) ? rawLessons.__classRecords : []
+        },
+        qtrGrades: toPlainObject(rec ? rec.qtr_grades : {}),
+        lessonTypes: toPlainObject(rec ? rec.lesson_types : {}),
+        gradeTimestamps: toPlainObject(rec ? rec.grade_timestamps : {})
+    };
+    JOURNALS_CACHE[subjectId] = jObj;
+    return jObj;
+}
+
+async function persistSubjectJournal(subjectId) {
+    const jObj = JOURNALS_CACHE[subjectId];
+    if (!jObj) return;
+    const lessonsToSave = {};
+    Object.keys(jObj.lessons || {}).forEach(k => {
+        const item = jObj.lessons[k];
+        if (!item) return;
+        lessonsToSave[k] = item.deleted ? { deleted: true } : { t: item.t || '', h: normalizeHwList(item.h) };
+    });
+    if (jObj.rawLessonsMeta) {
+        if (Object.keys(jObj.rawLessonsMeta.__history || {}).length > 0) lessonsToSave.__history = jObj.rawLessonsMeta.__history;
+        if ((jObj.rawLessonsMeta.__remarks || []).length > 0) lessonsToSave.__remarks = jObj.rawLessonsMeta.__remarks;
+        if (Object.keys(jObj.rawLessonsMeta.__workDesc || {}).length > 0) lessonsToSave.__workDesc = jObj.rawLessonsMeta.__workDesc;
+        if ((jObj.rawLessonsMeta.__classRecords || []).length > 0) lessonsToSave.__classRecords = jObj.rawLessonsMeta.__classRecords;
+    }
+    await DB.upsertJournal(CLASS_ID, subjectId, {
+        grades: jObj.grades,
+        lessons: lessonsToSave,
+        qtr_grades: jObj.qtrGrades,
+        lesson_types: jObj.lessonTypes,
+        grade_timestamps: jObj.gradeTimestamps
+    });
+}
+
+function getBellTimeForLesson(dayKey, lessonNum) {
+    if (!CLASS_OBJ || !BELL_SHIFTS.length) return '';
+    const shift = BELL_SHIFTS.find(s => s.name === CLASS_OBJ.shift) || BELL_SHIFTS[0];
+    if (!shift) return '';
+    const bSched = BELL_SCHEDULES.find(b => b.shift_id === shift.id);
+    if (!bSched || !bSched.times) return '';
+    const st = bSched.times[dayKey + '_' + lessonNum + '_start'];
+    const en = bSched.times[dayKey + '_' + lessonNum + '_end'];
+    return (st && en) ? (st + '–' + en) : (st || '');
+}
+
+async function init() {
+    const params = new URLSearchParams(window.location.search);
+    CLASS_ID = params.get('class');
+    CURRENT_DATE = params.get('date') || todayIso();
+
+    const [classes, subjects, teachers, students, schedules, periodDocs, shifts, bellScheds] = await Promise.all([
+        DB.getAll('classes'),
+        DB.getAll('subjects'),
+        DB.getAll('teachers'),
+        DB.getAll('students'),
+        DB.getAll('class_schedules'),
+        DB.getAll('educational_periods'),
+        DB.getAll('bell_shifts').catch(() => []),
+        DB.getAll('bell_schedules').catch(() => [])
+    ]);
+
+    ALL_CLASSES = classes;
+    ALL_SUBJECTS = subjects;
+    ALL_TEACHERS = teachers;
+    ALL_SCHEDULES = schedules;
+    BELL_SHIFTS = shifts;
+    BELL_SCHEDULES = bellScheds;
+    PERIODS = (periodDocs[0] && periodDocs[0].periods) ? periodDocs[0].periods : [];
+
+    if (!CLASS_ID && ALL_CLASSES.length > 0) CLASS_ID = ALL_CLASSES[0].id;
+    CLASS_OBJ = ALL_CLASSES.find(c => c.id === CLASS_ID);
+    if (!CLASS_OBJ) {
+        showEmptyDay('Класс не найден', 'Выберите класс из списка или вернитесь в панель администратора.');
+        return;
+    }
+
+    STUDENTS = students
+        .filter(s => s.class_id === CLASS_ID)
+        .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || '', 'ru'));
+
+    renderHeader();
+    await loadDayView(CURRENT_DATE);
+}
+function renderHeader() {
+    document.getElementById('classDropdownName').textContent = CLASS_OBJ.name;
+    document.getElementById('navChain').textContent = CLASS_OBJ.name + ', Журнал за день';
+    const tch = ALL_TEACHERS.find(t => t.id === CLASS_OBJ.teacher_id);
+    document.getElementById('classTeacherLabel').textContent = tch ? tch.full_name : '—';
+    document.getElementById('studentsCountLabel').textContent = String(STUDENTS.length);
+    document.title = CLASS_OBJ.name + ' · Журнал за день';
+
+    const menu = document.getElementById('classDropdownMenu');
+    menu.innerHTML = '';
+    ALL_CLASSES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dropdown-menu-item' + (c.id === CLASS_ID ? ' active' : '');
+        btn.textContent = c.name;
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            if (c.id !== CLASS_ID) {
+                window.location.href = 'journal-day.html?class=' + encodeURIComponent(c.id) + '&date=' + encodeURIComponent(CURRENT_DATE);
+            }
+        };
+        menu.appendChild(btn);
+    });
+}
+
+function toggleClassDropdown(e) {
+    e.stopPropagation();
+    document.getElementById('classDropdown').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+    const dd = document.getElementById('classDropdown');
+    if (dd) dd.classList.remove('open');
+});
+
+function updateDateToolbar(isoStr) {
+    const picker = document.getElementById('dayDatePicker');
+    if (picker) picker.value = isoStr;
+    const dObj = new Date(isoStr + 'T12:00:00');
+    const dayNum = dObj.getDate();
+    const monthName = MONTHS_GEN[dObj.getMonth()] || '';
+    const year = dObj.getFullYear();
+    const wdIndex = dObj.getDay();
+    const isToday = (isoStr === todayIso());
+
+    document.getElementById('dayHumanLabel').textContent = dayNum + ' ' + monthName + ' ' + year;
+    const badge = document.getElementById('dayWeekdayBadge');
+    badge.textContent = isToday ? (WEEKDAYS_FULL[wdIndex] + ' · сегодня') : WEEKDAYS_FULL[wdIndex];
+    badge.classList.toggle('today', isToday);
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('class', CLASS_ID);
+    url.searchParams.set('date', isoStr);
+    window.history.replaceState({}, '', url.toString());
+}
+
+function shiftDay(delta) {
+    const d = new Date(CURRENT_DATE + 'T12:00:00');
+    d.setDate(d.getDate() + delta);
+    const nextIso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    loadDayView(nextIso);
+}
+
+function onDatePickerChange(val) {
+    if (val) loadDayView(val);
+}
+
+function jumpToToday() {
+    loadDayView(todayIso());
+}
+
+function showEmptyDay(title, text) {
+    document.getElementById('dayTableBox').style.display = 'none';
+    const box = document.getElementById('emptyDayBox');
+    box.classList.add('show');
+    document.getElementById('emptyDayTitle').textContent = title;
+    document.getElementById('emptyDayText').textContent = text;
+}
+
+async function loadDayView(isoStr) {
+    CURRENT_DATE = isoStr;
+    updateDateToolbar(isoStr);
+
+    if (STUDENTS.length === 0) {
+        showEmptyDay('В классе нет учеников', 'Добавьте учеников в этот класс через панель администратора.');
+        return;
+    }
+
+    const dObj = new Date(isoStr + 'T12:00:00');
+    const dayKey = JS_DAY_TO_KEY[dObj.getDay()];
+    if (!dayKey) {
+        DAY_LESSONS = [];
+        showEmptyDay('Воскресенье — выходной день', 'Выберите учебный день с понедельника по субботу.');
+        return;
+    }
+
+    const pIdx = findPeriodIndexForDate(isoStr);
+    let sched = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === pIdx);
+    if (!sched) sched = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === undefined);
+    if (!sched && ALL_SCHEDULES.length) sched = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID);
+
+    const dayGrid = (sched && sched.grid && sched.grid[dayKey]) ? sched.grid[dayKey] : {};
+    const lessonNums = Object.keys(dayGrid)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && dayGrid[n] && dayGrid[n].subject)
+        .sort((a, b) => a - b);
+
+    if (lessonNums.length === 0) {
+        DAY_LESSONS = [];
+        showEmptyDay('На этот день уроков в расписании нет', 'Назначьте уроки в расписании класса или выберите другой день.');
+        return;
+    }
+
+    DAY_LESSONS = [];
+    for (const num of lessonNums) {
+        const slot = dayGrid[num];
+        const subjObj = ALL_SUBJECTS.find(s => s.name === slot.subject);
+        if (!subjObj) continue;
+
+        const jObj = await getSubjectJournal(subjObj.id);
+        const baseGradeKey = isoStr + '_' + num;
+        const workKeys = [baseGradeKey + '_0'];
+        let c = 1;
+        while (jObj.lessons[baseGradeKey + '_' + c] && !jObj.lessons[baseGradeKey + '_' + c].deleted) {
+            workKeys.push(baseGradeKey + '_' + c);
+            c++;
+        }
+
+        DAY_LESSONS.push({
+            lessonNum: num,
+            dayKey,
+            timeStr: getBellTimeForLesson(dayKey, num),
+            subjectId: subjObj.id,
+            subjectName: subjObj.name,
+            teacherName: slot.teacherName || '',
+            roomName: slot.roomName || '',
+            baseGradeKey,
+            workKeys
+        });
+    }
+
+    if (DAY_LESSONS.length === 0) {
+        showEmptyDay('Предметы не найдены', 'Проверьте справочник предметов в панели администратора.');
+        return;
+    }
+
+    document.getElementById('emptyDayBox').classList.remove('show');
+    document.getElementById('dayTableBox').style.display = 'flex';
+    renderDayTable();
+}
+
+function getGradeClass(value) {
+    if (!value) return '';
+    const t = String(value).trim().toUpperCase();
+    if (t === 'НЗ') return 'bad-grade grade-wide';
+    if (t === 'ЗЧ') return 'grade-4 grade-wide';
+    const base = t.charAt(0);
+    if (base === '1' || base === '2') return 'bad-grade';
+    if (base === '3') return 'grade-3';
+    if (base === '4' || base === '5') return 'grade-4';
+    return '';
+}
+
+function makeGradeOnlyDisplay(rawVal) {
+    if (!rawVal) return '';
+    const gradeOnly = String(rawVal).toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+    if (!gradeOnly) return '';
+    if (gradeOnly.includes('/')) {
+        const parts = gradeOnly.split('/');
+        return '<div class="grade-display">' +
+            '<div class="double-grade-box ' + getGradeClass(parts[0]) + '">' + escapeHtml(parts[0]) + '</div>' +
+            '<span class="slash-divider">/</span>' +
+            '<div class="double-grade-box ' + getGradeClass(parts[1]) + '">' + escapeHtml(parts[1] || '') + '</div>' +
+        '</div>';
+    }
+    return '<div class="grade-display"><div class="grade-box ' + getGradeClass(gradeOnly) + '">' + escapeHtml(gradeOnly) + '</div></div>';
+}
+
+function extractAttendanceOnly(rawVal) {
+    if (!rawVal) return '';
+    const m = String(rawVal).toUpperCase().trim().match(/^(СП|Н(?!З)|О|Б|П)/);
+    return m ? m[0] : '';
+}
+
+function renderDayTable() {
+    const fioBody = document.getElementById('fioBody');
+    const groupRow = document.getElementById('lessonGroupRow');
+    const subRow = document.getElementById('lessonSubRow');
+    const jBody = document.getElementById('jBody');
+
+    fioBody.innerHTML = '';
+    groupRow.innerHTML = '';
+    subRow.innerHTML = '';
+    jBody.innerHTML = '';
+
+    // 1. Колонка ФИО
+    STUDENTS.forEach((st, idx) => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.style.cursor = 'pointer';
+        td.innerHTML = '<span class="student-number-text">' + (idx + 1) + '</span>' +
+            '<span class="student-name-text">' + escapeHtml(formatShortName(st.full_name)) + '</span>';
+        td.onclick = () => { window.location.href = 'student-view.html?id=' + encodeURIComponent(st.id); };
+        tr.appendChild(td);
+        fioBody.appendChild(tr);
+    });
+
+    // 2. Шапка уроков: верхний уровень (номер, время, предмет) и нижний (ПР + виды работ)
+    DAY_LESSONS.forEach((les, lIdx) => {
+        const thGroup = document.createElement('th');
+        thGroup.colSpan = 1 + les.workKeys.length;
+        thGroup.style.width = (44 + les.workKeys.length * 48) + 'px';
+        thGroup.title = 'Нажмите, чтобы посмотреть или изменить тему и ДЗ урока';
+        thGroup.innerHTML =
+            '<div class="lesson-hdr-top">' +
+                '<span>' + les.lessonNum + ' урок</span>' +
+                (les.timeStr ? '<span class="lesson-hdr-time">(' + escapeHtml(les.timeStr) + ')</span>' : '') +
+            '</div>' +
+            '<div class="lesson-hdr-subj">' + escapeHtml(les.subjectName) + '</div>';
+        thGroup.onclick = () => openLessonInfoModal(lIdx);
+        groupRow.appendChild(thGroup);
+
+        // Подколонка ПР (присутствие)
+        const thPr = document.createElement('th');
+        thPr.className = 'col-pr-head';
+        thPr.textContent = 'ПР';
+        thPr.title = 'Присутствие (только метки: Н, Б, П, О, СП)';
+        subRow.appendChild(thPr);
+
+        // Подколонки видов работ
+        const jObj = JOURNALS_CACHE[les.subjectId];
+        les.workKeys.forEach((gk, wIdx) => {
+            const thWork = document.createElement('th');
+            thWork.className = 'col-work-head';
+            if (wIdx === les.workKeys.length - 1) thWork.classList.add('lesson-end-border');
+            const abbr = (jObj && jObj.lessonTypes && jObj.lessonTypes[gk]) || 'ОТВ';
+            if (IMPORTANT_TYPES.has(abbr.toUpperCase())) thWork.classList.add('col-important-header');
+            thWork.textContent = abbr;
+            thWork.title = 'Нажмите, чтобы выбрать вид работы или добавить столбец';
+            thWork.onclick = (e) => { e.stopPropagation(); openWorkPopup(e.currentTarget, lIdx, gk); };
+            subRow.appendChild(thWork);
+        });
+    });
+
+    // 3. Строки учеников
+    STUDENTS.forEach((st, sIdx) => {
+        const tr = document.createElement('tr');
+        let colCounter = 0;
+
+        DAY_LESSONS.forEach((les, lIdx) => {
+            const jObj = JOURNALS_CACHE[les.subjectId] || { grades: {} };
+            const sg = jObj.grades[st.id] || {};
+
+            // Собираем метку присутствия из любого столбца этого урока
+            let prVal = '';
+            for (const gk of les.workKeys) {
+                const found = extractAttendanceOnly(sg[gk]);
+                if (found) { prVal = found; break; }
+            }
+
+            // Ячейка ПР (только метки присутствия)
+            const tdPr = document.createElement('td');
+            tdPr.className = 'col-pr-cell';
+            tdPr.dataset.col = String(colCounter++);
+            tdPr.dataset.lessonIdx = String(lIdx);
+            tdPr.innerHTML =
+                '<div class="focus-outline"></div>' +
+                '<div class="grade-cell">' +
+                    '<div class="display-layer" style="width:100%;height:100%;pointer-events:none;">' +
+                        (prVal ? '<div class="grade-display"><span class="pr-badge">' + escapeHtml(prVal) + '</span></div>' : '') +
+                    '</div>' +
+                    '<input type="text" value="' + escapeHtml(prVal) + '"' +
+                        ' onfocus="hlCell(this, true); this.style.color=\'#1E293B\';"' +
+                        ' onblur="hlCell(this, false); this.style.color=\'transparent\';"' +
+                        ' onkeydown="handleDayKeydown(event, this)"' +
+                        ' onchange="updatePresenceCell(\'' + st.id + '\', ' + lIdx + ', this)">' +
+                '</div>';
+            tr.appendChild(tdPr);
+
+            // Ячейки видов работ (только оценки, без меток отсутствия)
+            les.workKeys.forEach((gk, wIdx) => {
+                const rawVal = sg[gk] || '';
+                const gradeOnly = String(rawVal).toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+                const abbr = (jObj.lessonTypes && jObj.lessonTypes[gk]) || 'ОТВ';
+
+                const tdWork = document.createElement('td');
+                tdWork.className = 'col-work-cell';
+                if (wIdx === les.workKeys.length - 1) tdWork.classList.add('lesson-end-border');
+                if (IMPORTANT_TYPES.has(abbr.toUpperCase())) tdWork.classList.add('col-important-type');
+                tdWork.dataset.col = String(colCounter++);
+                tdWork.dataset.lessonIdx = String(lIdx);
+                tdWork.dataset.gradeKey = gk;
+
+                tdWork.innerHTML =
+                    '<div class="focus-outline"></div>' +
+                    '<div class="grade-cell">' +
+                        '<div class="display-layer" style="width:100%;height:100%;pointer-events:none;">' +
+                            makeGradeOnlyDisplay(gradeOnly) +
+                        '</div>' +
+                        '<input type="text" value="' + escapeHtml(gradeOnly) + '"' +
+                            ' onfocus="hlCell(this, true); this.style.color=\'#1E293B\';"' +
+                            ' onblur="hlCell(this, false); this.style.color=\'transparent\';"' +
+                            ' onkeydown="handleDayKeydown(event, this)"' +
+                            ' onchange="updateWorkGradeCell(\'' + st.id + '\', ' + lIdx + ', \'' + gk + '\', this)">' +
+                    '</div>';
+                tr.appendChild(tdWork);
+            });
+        });
+
+        jBody.appendChild(tr);
+    });
+
+    requestAnimationFrame(fillDayFillers);
+}
+
+/* Валидация и сохранение колонки ПР (цифры ЗАПРЕЩЕНЫ) */
+async function updatePresenceCell(studentId, lessonIdx, inputEl) {
+    const up = inputEl.value.trim().toUpperCase();
+    const les = DAY_LESSONS[lessonIdx];
+    if (!les) return;
+
+    const jObj = await getSubjectJournal(les.subjectId);
+    if (!jObj.grades[studentId]) jObj.grades[studentId] = {};
+
+    let prevPr = '';
+    for (const gk of les.workKeys) {
+        const f = extractAttendanceOnly(jObj.grades[studentId][gk]);
+        if (f) { prevPr = f; break; }
+    }
+
+    if (!/^(Н|Б|П|О|СП)?$/.test(up)) {
+        alert('В колонку «ПР» (присутствие) можно вводить только метки: Н, Б, П, О, СП. Цифры вводить нельзя.');
+        inputEl.value = prevPr;
+        return;
+    }
+
+    // Синхронизируем метку присутствия во все столбцы этого урока в общем журнале предмета
+    const now = Date.now();
+    if (!jObj.gradeTimestamps[studentId]) jObj.gradeTimestamps[studentId] = {};
+
+    les.workKeys.forEach(gk => {
+        const oldRaw = String(jObj.grades[studentId][gk] || '').toUpperCase().trim();
+        const gradeOnly = oldRaw.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+        const nextRaw = up ? (gradeOnly ? up + gradeOnly : up) : gradeOnly;
+
+        if (nextRaw) {
+            jObj.grades[studentId][gk] = nextRaw;
+            jObj.gradeTimestamps[studentId][gk] = now;
+        } else {
+            delete jObj.grades[studentId][gk];
+            delete jObj.gradeTimestamps[studentId][gk];
+        }
+    });
+
+    const disp = inputEl.previousElementSibling;
+    if (disp) {
+        disp.innerHTML = up ? '<div class="grade-display"><span class="pr-badge">' + escapeHtml(up) + '</span></div>' : '';
+    }
+
+    await persistSubjectJournal(les.subjectId);
+}
+
+/* Валидация и сохранение вида работы (метки присутствия ЗАПРЕЩЕНЫ) */
+async function updateWorkGradeCell(studentId, lessonIdx, gradeKey, inputEl) {
+    const up = inputEl.value.trim().toUpperCase();
+    const les = DAY_LESSONS[lessonIdx];
+    if (!les) return;
+
+    const jObj = await getSubjectJournal(les.subjectId);
+    if (!jObj.grades[studentId]) jObj.grades[studentId] = {};
+
+    const oldRaw = String(jObj.grades[studentId][gradeKey] || '').toUpperCase().trim();
+    const prevGradeOnly = oldRaw.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+
+    if (/^(СП|Н(?!З)|О|Б|П)/.test(up)) {
+        alert('В колонку вида работы нельзя вводить метку присутствия (Н, Б, П, О, СП). Указывайте её в столбце «ПР».');
+        inputEl.value = prevGradeOnly;
+        return;
+    }
+
+    if (!/^(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/.test(up)) {
+        alert('Используйте только оценки от 1 до 5 (можно с + или -), НЗ, ЗЧ (двойные через /)');
+        inputEl.value = prevGradeOnly;
+        return;
+    }
+
+    // Сохраняем текущую метку ПР (если она стоит у ученика на этом уроке) и приклеиваем новую оценку
+    let currentPr = '';
+    for (const gk of les.workKeys) {
+        const f = extractAttendanceOnly(jObj.grades[studentId][gk]);
+        if (f) { currentPr = f; break; }
+    }
+
+    const finalStored = currentPr ? (up ? currentPr + up : currentPr) : up;
+    if (!jObj.gradeTimestamps[studentId]) jObj.gradeTimestamps[studentId] = {};
+
+    if (finalStored) {
+        jObj.grades[studentId][gradeKey] = finalStored;
+        jObj.gradeTimestamps[studentId][gradeKey] = Date.now();
+    } else {
+        delete jObj.grades[studentId][gradeKey];
+        delete jObj.gradeTimestamps[studentId][gradeKey];
+    }
+
+    const disp = inputEl.previousElementSibling;
+    if (disp) disp.innerHTML = makeGradeOnlyDisplay(up);
+
+    await persistSubjectJournal(les.subjectId);
+}
+
+function hlCell(input, active) {
+    const td = input.closest('td');
+    const tr = input.closest('tr');
+    if (!tr || !td) return;
+    tr.querySelectorAll('td').forEach(x => x.classList.toggle('highlight-cross', active));
+    const rowIdx = Array.from(tr.parentNode.children).indexOf(tr);
+    const fioRows = document.querySelectorAll('#fioBody tr');
+    if (fioRows[rowIdx]) fioRows[rowIdx].querySelectorAll('td').forEach(x => x.classList.toggle('highlight-cross', active));
+    const col = td.dataset.col;
+    if (col !== undefined) {
+        document.querySelectorAll('#jBody td[data-col="' + col + '"]').forEach(x => x.classList.toggle('highlight-cross', active));
+    }
+}
+
+function handleDayKeydown(e, input) {
+    const k = e.key;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+    const val = input.value || '';
+    if (k === 'ArrowLeft' && (input.selectionStart || 0) > 0) return;
+    if (k === 'ArrowRight' && (input.selectionEnd || 0) < val.length) return;
+    e.preventDefault();
+
+    const td = input.closest('td');
+    const tr = td ? td.closest('tr') : null;
+    if (!td || !tr) return;
+    const rows = Array.from(document.querySelectorAll('#jBody tr:not(.student-filler-row)'));
+    const rIdx = rows.indexOf(tr);
+    const cells = Array.from(tr.querySelectorAll('td[data-col]'));
+    const cIdx = cells.indexOf(td);
+
+    let targetTd = null;
+    if (k === 'ArrowLeft' && cIdx > 0) targetTd = cells[cIdx - 1];
+    if (k === 'ArrowRight' && cIdx < cells.length - 1) targetTd = cells[cIdx + 1];
+    if (k === 'ArrowUp' && rIdx > 0) targetTd = rows[rIdx - 1].querySelectorAll('td[data-col]')[cIdx];
+    if (k === 'ArrowDown' && rIdx < rows.length - 1) targetTd = rows[rIdx + 1].querySelectorAll('td[data-col]')[cIdx];
+
+    if (targetTd) {
+        const inp = targetTd.querySelector('input');
+        if (inp) { inp.focus(); setTimeout(() => inp.select(), 0); }
+    }
+}
+
+function fillDayFillers() {
+    const fioBody = document.getElementById('fioBody');
+    const jBody = document.getElementById('jBody');
+    const groupRow = document.getElementById('lessonGroupRow');
+    const subRow = document.getElementById('lessonSubRow');
+    const journalScroll = document.getElementById('journalScroll');
+    const marksTable = document.getElementById('marksTable');
+    if (!fioBody || !jBody || !journalScroll || !marksTable) return;
+
+    fioBody.querySelectorAll('tr.student-filler-row').forEach(e => e.remove());
+    jBody.querySelectorAll('tr.student-filler-row').forEach(e => e.remove());
+    document.querySelectorAll('.col-filler-head, .col-filler-body').forEach(e => e.remove());
+
+    const rowH = 38;
+    const freeH = journalScroll.clientHeight - Math.ceil(marksTable.getBoundingClientRect().height) - 2;
+    if (freeH > 0) {
+        const fullRows = Math.floor(freeH / rowH);
+        const totalCols = subRow.querySelectorAll('th').length;
+        for (let i = 0; i < fullRows; i++) {
+            const fTr = document.createElement('tr');
+            fTr.className = 'student-filler-row';
+            fTr.innerHTML = '<td></td>';
+            fioBody.appendChild(fTr);
+
+            const mTr = document.createElement('tr');
+            mTr.className = 'student-filler-row';
+            for (let c = 0; c < totalCols; c++) {
+                const td = document.createElement('td');
+                if (subRow.children[c] && subRow.children[c].classList.contains('lesson-end-border')) {
+                    td.classList.add('lesson-end-border');
+                }
+                mTr.appendChild(td);
+            }
+            jBody.appendChild(mTr);
+        }
+    }
+
+    const marksW = Math.ceil(marksTable.getBoundingClientRect().width);
+    const freeW = journalScroll.clientWidth - 235 - marksW - 2;
+    if (freeW > 0) {
+        const colW = 48;
+        const fullCols = Math.floor(freeW / colW);
+        for (let i = 0; i < fullCols; i++) {
+            [groupRow, subRow].forEach(r => {
+                const th = document.createElement('th');
+                th.className = 'col-filler-head';
+                th.style.width = colW + 'px';
+                th.style.minWidth = colW + 'px';
+                r.appendChild(th);
+            });
+            jBody.querySelectorAll('tr').forEach(tr => {
+                const td = document.createElement('td');
+                td.className = 'col-filler-body';
+                td.style.width = colW + 'px';
+                td.style.minWidth = colW + 'px';
+                tr.appendChild(td);
+            });
+        }
+    }
+}
+window.addEventListener('resize', () => requestAnimationFrame(fillDayFillers));
+
+let WORK_POPUP_CTX = { lessonIdx: -1, gradeKey: null };
+let workPopupJustOpened = false;
+
+function openWorkPopup(anchorEl, lessonIdx, gradeKey) {
+    WORK_POPUP_CTX = { lessonIdx, gradeKey };
+    workPopupJustOpened = true;
+    const popup = document.getElementById('workPopup');
+    const search = document.getElementById('workPopupSearch');
+    search.value = '';
+    renderWorkPopupList();
+    popup.classList.add('show');
+
+    const rect = anchorEl.getBoundingClientRect();
+    let left = rect.left;
+    if (left + 270 > window.innerWidth - 8) left = window.innerWidth - 278;
+    if (left < 8) left = 8;
+    let top = rect.bottom + 4;
+    if (top + 360 > window.innerHeight - 8) top = Math.max(8, rect.top - 364);
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+    setTimeout(() => search.focus(), 40);
+    setTimeout(() => { workPopupJustOpened = false; }, 100);
+}
+
+function closeWorkPopup() {
+    const popup = document.getElementById('workPopup');
+    if (popup) popup.classList.remove('show');
+}
+
+document.addEventListener('click', (e) => {
+    const popup = document.getElementById('workPopup');
+    if (popup && popup.classList.contains('show') && !workPopupJustOpened && !popup.contains(e.target)) {
+        closeWorkPopup();
+    }
+});
+
+function renderWorkPopupList() {
+    const list = document.getElementById('workPopupList');
+    const q = (document.getElementById('workPopupSearch').value || '').toLowerCase().trim();
+    const les = DAY_LESSONS[WORK_POPUP_CTX.lessonIdx];
+    const jObj = les ? JOURNALS_CACHE[les.subjectId] : null;
+    const curAbbr = (jObj && jObj.lessonTypes && jObj.lessonTypes[WORK_POPUP_CTX.gradeKey]) || 'ОТВ';
+
+    list.innerHTML = '';
+    LESSON_TYPES
+        .filter(t => !q || t.abbr.toLowerCase().includes(q) || t.full.toLowerCase().includes(q))
+        .forEach(t => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'work-popup-item' + (t.abbr === curAbbr ? ' active' : '');
+            btn.innerHTML = '<span class="abbr">' + escapeHtml(t.abbr) + '</span><span class="full">' + escapeHtml(t.full) + '</span>';
+            btn.onclick = async (e) => {
+                e.stopPropagation();
+                if (!les) return;
+                jObj.lessonTypes[WORK_POPUP_CTX.gradeKey] = t.abbr;
+                await persistSubjectJournal(les.subjectId);
+                closeWorkPopup();
+                renderDayTable();
+            };
+            list.appendChild(btn);
+        });
+}
+
+async function addWorkColumnForLesson() {
+    const les = DAY_LESSONS[WORK_POPUP_CTX.lessonIdx];
+    if (!les) return;
+    const jObj = await getSubjectJournal(les.subjectId);
+
+    let idx = 1;
+    while (jObj.lessons[les.baseGradeKey + '_' + idx] && !jObj.lessons[les.baseGradeKey + '_' + idx].deleted) idx++;
+    if (idx >= 5) { showToast('Максимум 5 видов работ на один урок'); return; }
+
+    const newKey = les.baseGradeKey + '_' + idx;
+    jObj.lessons[newKey] = { t: '', h: [] };
+    jObj.lessonTypes[newKey] = 'ОТВ';
+
+    STUDENTS.forEach(st => {
+        const sg = jObj.grades[st.id] || {};
+        let pr = '';
+        for (const gk of les.workKeys) {
+            const f = extractAttendanceOnly(sg[gk]);
+            if (f) { pr = f; break; }
+        }
+        if (pr) {
+            if (!jObj.grades[st.id]) jObj.grades[st.id] = {};
+            jObj.grades[st.id][newKey] = pr;
+        }
+    });
+
+    await persistSubjectJournal(les.subjectId);
+    closeWorkPopup();
+    await loadDayView(CURRENT_DATE);
+}
+
+async function deleteWorkColumnForLesson() {
+    const { lessonIdx, gradeKey } = WORK_POPUP_CTX;
+    const les = DAY_LESSONS[lessonIdx];
+    if (!les || !gradeKey) return;
+    if (gradeKey.endsWith('_0')) { showToast('Базовый вид работы удалить нельзя'); return; }
+
+    const jObj = await getSubjectJournal(les.subjectId);
+    jObj.lessons[gradeKey] = { deleted: true };
+    delete jObj.lessonTypes[gradeKey];
+    STUDENTS.forEach(st => {
+        if (jObj.grades[st.id]) delete jObj.grades[st.id][gradeKey];
+    });
+
+    await persistSubjectJournal(les.subjectId);
+    closeWorkPopup();
+    await loadDayView(CURRENT_DATE);
+}
+let INFO_MODAL_LESSON_IDX = -1;
+
+async function openLessonInfoModal(lessonIdx) {
+    const les = DAY_LESSONS[lessonIdx];
+    if (!les) return;
+    INFO_MODAL_LESSON_IDX = lessonIdx;
+
+    const jObj = await getSubjectJournal(les.subjectId);
+    const baseKey = les.baseGradeKey + '_0';
+    const lData = jObj.lessons[baseKey] || { t: '', h: [] };
+
+    document.getElementById('lessonInfoTitle').textContent = les.lessonNum + ' урок · ' + les.subjectName;
+    document.getElementById('lessonInfoMeta').textContent =
+        (les.teacherName || 'Учитель не указан') + (les.roomName ? (' · Каб. ' + les.roomName) : '');
+    document.getElementById('lessonInfoTheme').value = lData.t || '';
+    document.getElementById('lessonInfoHw').value = normalizeHwList(lData.h).join('\n');
+    document.getElementById('lessonInfoBackdrop').classList.add('show');
+}
+
+function closeLessonInfoModal() {
+    document.getElementById('lessonInfoBackdrop').classList.remove('show');
+}
+
+async function saveLessonInfoFromModal() {
+    const les = DAY_LESSONS[INFO_MODAL_LESSON_IDX];
+    if (!les) return;
+    const jObj = await getSubjectJournal(les.subjectId);
+    const baseKey = les.baseGradeKey + '_0';
+    const themeVal = document.getElementById('lessonInfoTheme').value.trim();
+    const hwLines = document.getElementById('lessonInfoHw').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+    jObj.lessons[baseKey] = { t: themeVal, h: hwLines };
+    await persistSubjectJournal(les.subjectId);
+    closeLessonInfoModal();
+    showToast('Тема и ДЗ сохранены');
+}
+
+function openSubjectJournalFromModal() {
+    const les = DAY_LESSONS[INFO_MODAL_LESSON_IDX];
+    if (!les) return;
+    window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(les.subjectId);
+}
+
+function openFirstSubjectJournal() {
+    if (DAY_LESSONS.length > 0) {
+        window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(DAY_LESSONS[0].subjectId);
+    } else {
+        goBack();
+    }
+}
+
+let PLAIN_MODE = false;
+function togglePlainGrades() {
+    PLAIN_MODE = !PLAIN_MODE;
+    document.body.classList.toggle('plain-grades', PLAIN_MODE);
+    const btn = document.getElementById('btnPlainGrades');
+    if (btn) btn.style.background = PLAIN_MODE ? 'rgba(37, 99, 235, 0.12)' : '';
+}
+
+let DAY_ZOOM = 100;
+function changeDayZoom(delta) {
+    DAY_ZOOM = Math.min(150, Math.max(70, DAY_ZOOM + delta));
+    document.getElementById('dayZoomValue').textContent = DAY_ZOOM + ' %';
+    document.querySelectorAll('.top-nav, .header-bar, .day-toolbar-wrapper').forEach(el => {
+        el.style.zoom = (DAY_ZOOM / 100) * 0.99;
+    });
+    requestAnimationFrame(fillDayFillers);
+}
+
+function exportDayToExcel() {
+    if (!CLASS_OBJ || !DAY_LESSONS.length || !STUDENTS.length) {
+        showToast('Нет данных для экспорта');
+        return;
+    }
+
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8">' +
+        '<style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #94A3B8;padding:5px 8px;text-align:center;}th{background:#F1F2F4;font-weight:bold;}td.fio{text-align:left;}</style>' +
+        '</head><body><table><thead><tr><th rowspan="2">№</th><th rowspan="2">ФИО</th>';
+
+    DAY_LESSONS.forEach(les => {
+        html += '<th colspan="' + (1 + les.workKeys.length) + '">' + les.lessonNum + '. ' + escapeHtml(les.subjectName) + '</th>';
+    });
+    html += '</tr><tr>';
+
+    DAY_LESSONS.forEach(les => {
+        const jObj = JOURNALS_CACHE[les.subjectId] || {};
+        html += '<th>ПР</th>';
+        les.workKeys.forEach(gk => {
+            html += '<th>' + escapeHtml((jObj.lessonTypes && jObj.lessonTypes[gk]) || 'ОТВ') + '</th>';
+        });
+    });
+    html += '</tr></thead><tbody>';
+
+    STUDENTS.forEach((st, idx) => {
+        html += '<tr><td>' + (idx + 1) + '</td><td class="fio">' + escapeHtml(st.full_name) + '</td>';
+        DAY_LESSONS.forEach(les => {
+            const jObj = JOURNALS_CACHE[les.subjectId] || { grades: {} };
+            const sg = jObj.grades[st.id] || {};
+            let pr = '';
+            for (const gk of les.workKeys) { const f = extractAttendanceOnly(sg[gk]); if (f) { pr = f; break; } }
+            html += '<td>' + escapeHtml(pr) + '</td>';
+            les.workKeys.forEach(gk => {
+                const gOnly = String(sg[gk] || '').toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+                html += '<td>' + escapeHtml(gOnly) + '</td>';
+            });
+        });
+        html += '</tr>';
+    });
+    html += '</tbody></table></body></html>';
+
+    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Журнал_за_день_' + CLASS_OBJ.name + '_' + CURRENT_DATE + '.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+init().catch(err => {
+    console.error(err);
+    showEmptyDay('Ошибка загрузки', 'Не удалось загрузить данные. Проверьте консоль (F12).');
+});
+</script>
+</body>
+</html>
