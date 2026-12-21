@@ -5672,44 +5672,12 @@ function applyInstantPanelResize(container, journalScroll, panelRight, savedScro
     }
 }
 
-function toggleLeftPanel() {
+function handlePanelTabClick(target) {
     if (SUMMARY_MODE) return;
-    if (isMobileView()) { switchMobileView('plan'); return; }
-    const container = document.getElementById('panelsContainer');
-    const tabLeft = document.getElementById('tabLeft');
-    const tabRight = document.getElementById('tabRight');
-    if (!container || !tabLeft || !tabRight) return;
-
-    const journalScroll = document.getElementById('journalScroll');
-    const panelRight = document.getElementById('panelRight');
-    const savedScrollLeft = journalScroll ? journalScroll.scrollLeft : 0;
-    const savedScrollTop = journalScroll ? journalScroll.scrollTop : 0;
-    const savedPlanTop = panelRight ? panelRight.scrollTop : 0;
-
-    if (journalObserver) journalObserver.disconnect();
-    if (planObserver) planObserver.disconnect();
-
-    if (rightCollapsed || leftCollapsed) {
-        leftCollapsed = false;
-        rightCollapsed = false;
-    } else {
-        leftCollapsed = true;
-        rightCollapsed = false;
+    if (isMobileView()) {
+        switchMobileView(target === 'journal' ? 'journal' : 'plan');
+        return;
     }
-
-    container.classList.toggle('left-collapsed', leftCollapsed);
-    container.classList.toggle('right-collapsed', rightCollapsed);
-    tabLeft.classList.toggle('active', leftCollapsed);
-    tabRight.classList.toggle('active', rightCollapsed);
-
-    syncImportBtnPosition();
-    updateTabIcons();
-    applyInstantPanelResize(container, journalScroll, panelRight, savedScrollLeft, savedScrollTop, savedPlanTop);
-}
-
-function toggleRightPanel() {
-    if (SUMMARY_MODE) return;
-    if (isMobileView()) { switchMobileView('journal'); return; }
     const container = document.getElementById('panelsContainer');
     const tabLeft = document.getElementById('tabLeft');
     const tabRight = document.getElementById('tabRight');
@@ -5727,51 +5695,27 @@ function toggleRightPanel() {
     if (leftCollapsed || rightCollapsed) {
         leftCollapsed = false;
         rightCollapsed = false;
-    } else {
+    } else if (target === 'journal') {
         rightCollapsed = true;
         leftCollapsed = false;
+    } else {
+        leftCollapsed = true;
+        rightCollapsed = false;
     }
 
     container.classList.toggle('left-collapsed', leftCollapsed);
     container.classList.toggle('right-collapsed', rightCollapsed);
-    tabLeft.classList.toggle('active', leftCollapsed);
-    tabRight.classList.toggle('active', rightCollapsed);
+    tabLeft.classList.remove('active');
+    tabRight.classList.remove('active');
 
     syncImportBtnPosition();
     updateTabIcons();
     applyInstantPanelResize(container, journalScroll, panelRight, savedScrollLeft, savedScrollTop, savedPlanTop);
 }
 
+function toggleLeftPanel() { handlePanelTabClick('plan'); }
+function toggleRightPanel() { handlePanelTabClick('journal'); }
 
-function toggleRightPanel() {
-    if (SUMMARY_MODE) return;
-    if (isMobileView()) { switchMobileView('journal'); return; }
-    const container = document.getElementById('panelsContainer');
-    const tabRight = document.getElementById('tabRight');
-    if (!container || !tabRight) return;
-
-    const journalScroll = document.getElementById('journalScroll');
-    const panelRight = document.getElementById('panelRight');
-    const savedScrollLeft = journalScroll ? journalScroll.scrollLeft : 0;
-    const savedScrollTop = journalScroll ? journalScroll.scrollTop : 0;
-    const savedPlanTop = panelRight ? panelRight.scrollTop : 0;
-
-    if (journalObserver) journalObserver.disconnect();
-    if (planObserver) planObserver.disconnect();
-
-    rightCollapsed = !rightCollapsed;
-    container.classList.toggle('right-collapsed', rightCollapsed);
-    tabRight.classList.toggle('active', rightCollapsed);
-    if (rightCollapsed) {
-        leftCollapsed = false;
-        container.classList.remove('left-collapsed');
-        const tl = document.getElementById('tabLeft');
-        if (tl) tl.classList.remove('active');
-    }
-    syncImportBtnPosition();
-    updateTabIcons();
-    applyInstantPanelResize(container, journalScroll, panelRight, savedScrollLeft, savedScrollTop, savedPlanTop);
-}
 
 function updateTabIcons() {
 
