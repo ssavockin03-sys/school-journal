@@ -6345,7 +6345,7 @@ async function saveJournal() {
 
     const cleanLessons = {};
     Object.keys(JOURNAL.lessons || {}).forEach(k => {
-        if (k === '__history' || k === '__remarks') return;
+        if (k === '__history' || k === '__remarks' || k === '__workDesc') return;
         const item = JOURNAL.lessons[k];
         if (!item) return;
         cleanLessons[k] = item.deleted
@@ -6358,6 +6358,10 @@ async function saveJournal() {
     if (Array.isArray(JOURNAL.remarks) && JOURNAL.remarks.length > 0) {
         cleanLessons.__remarks = JOURNAL.remarks;
     }
+    if (JOURNAL.workDescriptions && Object.keys(JOURNAL.workDescriptions).length > 0) {
+        cleanLessons.__workDesc = JOURNAL.workDescriptions;
+    }
+
 
 
 
