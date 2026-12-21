@@ -2413,8 +2413,10 @@ function renderChooserDayCalendar(){
             if(day===null||day===undefined) td.innerHTML='<button type="button" class="calendar-day-btn empty" disabled></button>';
             else{
                 const isW=j===5||j===6;
-                td.innerHTML=`<button type="button" class="calendar-day-btn${isW?' weekend':''}">${day}</button>`;
+                const isoDate=`${chooserYear}-${String(chooserMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                td.innerHTML=`<button type="button" class="calendar-day-btn${isW?' weekend':''}" onclick="window.location.href='journal-day.html?class='+encodeURIComponent(chooserClass.id)+'&date=${isoDate}'">${day}</button>`;
             }
+
             tr.appendChild(td);
         }
         tb.appendChild(tr);
