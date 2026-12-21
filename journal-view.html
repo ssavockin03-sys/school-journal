@@ -2299,48 +2299,61 @@ body.history-mode .history-banner {
 </div>
 
 <div class="online-modal-backdrop" id="remarkModalBackdrop" onclick="if(event.target===this) closeRemarkModal()">
-    <div class="online-modal remark-modal" role="dialog" aria-modal="true">
-        <div class="online-modal-header">
-            <div class="online-modal-title">Замечания по ведению журнала</div>
-            <button type="button" class="online-modal-close" onclick="closeRemarkModal()" title="Закрыть">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    <div class="online-modal-backdrop" id="remarkModalBackdrop" onclick="if(event.target===this) closeRemarkModal()">
+    <div class="remark-create-modal" role="dialog" aria-modal="true">
+        <div class="remark-create-header">
+            <div class="remark-create-title">Создать новое замечание</div>
+            <button type="button" class="remark-create-close" onclick="closeRemarkModal()" title="Закрыть">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <div class="online-modal-body">
-            <div class="online-modal-info" id="remarkModalMeta"></div>
-            <div class="remark-list" id="remarkListBox"></div>
-            <div class="remark-divider"></div>
-            <div class="online-field">
-                <label for="remarkCategorySelect">Причина замечания (от администратора)</label>
-                <select id="remarkCategorySelect">
-                    <option value="Несвоевременное выставление оценок">Несвоевременное выставление оценок</option>
-                    <option value="Не заполнены темы уроков">Не заполнены темы уроков</option>
-                    <option value="Отсутствует домашнее задание">Отсутствует домашнее задание</option>
-                    <option value="Низкая накопляемость оценок">Низкая накопляемость оценок</option>
-                    <option value="Не выставлены итоговые оценки">Не выставлены итоговые оценки</option>
-                    <option value="Замечание по ведению журнала">Другое замечание</option>
-                </select>
+        <div class="remark-create-body">
+            <div class="remark-form-row">
+                <div class="remark-form-label">Предмет</div>
+                <div class="remark-form-static" id="remarkSubjectVal">—</div>
             </div>
-            <div class="online-field">
-                <label for="remarkTextInput">Текст замечания учителю</label>
-                <textarea id="remarkTextInput" placeholder="Укажите конкретные даты или суть замечания по ведению журнала..."></textarea>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Класс</div>
+                <div class="remark-form-static" id="remarkClassVal">—</div>
             </div>
-        </div>
-        <div class="online-modal-footer">
-            <button type="button" class="online-btn-cancel" onclick="closeRemarkModal()">Закрыть</button>
-            <button type="button" class="online-btn-submit" onclick="submitAdminRemark()">Выдать замечание</button>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Дата</div>
+                <div class="remark-form-static" id="remarkDateVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Учитель</div>
+                <select class="remark-form-select" id="remarkTeacherSelect"></select>
+            </div>
+            <div class="remark-form-row align-top">
+                <div class="remark-form-label">Описание</div>
+                <textarea class="remark-form-textarea" id="remarkTextInput"></textarea>
+            </div>
+            <div class="remark-create-footer">
+                <button type="button" class="remark-submit-btn" onclick="submitAdminRemark()">Создать</button>
+            </div>
         </div>
     </div>
 </div>
 
-<div id="toast"
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
 
-style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+<button type="button" class="remarks-dock-tab" id="remarksDockTab" onclick="openRemarksDockPanel()">
+    <span>Замечания</span>
+    <span class="remarks-dock-badge" id="remarksDockBadge">1</span>
+</button>
 
-
-
+<div class="remarks-dock-panel" id="remarksDockPanel">
+    <div class="remarks-dock-header">
+        <div class="remarks-dock-title">Замечания</div>
+        <button type="button" class="remarks-dock-close" onclick="closeRemarksDockPanel()" title="Закрыть">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="remarks-dock-body" id="remarksDockBody"></div>
+</div>
 
 <div id="chatPanel"></div>
+
 
 <script src="supabase-config.js"></script>
 
