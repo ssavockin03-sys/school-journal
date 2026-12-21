@@ -526,25 +526,26 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     text-align: center; 
     border: none; 
     background: transparent; 
-    font-size: 19px; 
-    font-size-adjust: 0.42; 
+    font-size: 19.2px; 
     cursor: pointer; 
     position: absolute; 
     top: 4px; 
     left: 0; 
     z-index: 5; 
     padding: 0; 
-    color: transparent; 
+    color: transparent !important; 
+    caret-color: #1E293B !important;
     font-family: inherit; 
     outline: none; 
 }
 
 
 .grade-cell input:focus { 
-    background: #FFFFFF; 
+    background: transparent; 
     cursor: text; 
-    color: #1E293B !important; 
+    color: transparent !important; 
 }
+
 .grade-cell input::selection { background: #BFDBFE; }
 
 .marks-table td:focus-within {
