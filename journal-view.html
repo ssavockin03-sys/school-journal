@@ -947,6 +947,18 @@ body.plain-grades .status-letter {
 .empty-state h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
+/* Три точки в ячейке типа работы (в спокойном состоянии — чуть темнее фона, при нажатии — белые) */
+.marks-table thead tr:nth-child(2) th.col-date::after {
+    content: '⋮';
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 11px;
+    line-height: 1;
+    color: #CBD5E1;
+    pointer-events: none;
+}
+
 /* Активная ячейка типа работы ПРИ НАЖАТИИ */
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open {
     background: #2B7DE9 !important;
@@ -954,14 +966,9 @@ body.plain-grades .status-letter {
     font-weight: 600 !important;
 }
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open::after {
-    content: '⋮';
-    position: absolute;
-    top: 3px;
-    right: 4px;
-    font-size: 11px;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.92);
 }
+
 
 /* Выпадающее меню: Изменить / Добавить / Удалить */
 .lesson-type-popup {
