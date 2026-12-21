@@ -191,6 +191,16 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 body.summary-active .plan-period-tabs-holder {
     display: none;
 }
+body.plan-full-mode #periodTabs,
+body.plan-full-mode #historyBanner {
+    display: none !important;
+}
+body.plan-full-mode .plan-period-tabs-holder {
+    flex: 0 1 auto !important;
+    padding-left: 0 !important;
+    order: -1;
+}
+
 
 .plan-empty-state {
     display: none;
