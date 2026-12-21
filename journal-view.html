@@ -1150,8 +1150,9 @@ body.history-mode .history-banner {
     align-items: center;
     justify-content: space-between;
     padding: 13px 16px;
-    background: linear-gradient(180deg, #0087c0 0%, #0075a7 100%);
-    color: #FFFFFF;
+    background: #FFFFFF;
+    color: #1E293B;
+    border-bottom: 1px solid #E2E8F0;
 }
 .history-modal-title {
     font-size: 14.5px;
@@ -1165,17 +1166,19 @@ body.history-mode .history-banner {
     height: 26px;
     border: none;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
+    background: #F1F5F9;
+    color: #64748B;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 .history-modal-close:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: #E2E8F0;
+    color: #1E293B;
 }
+
 .history-modal-meta {
     padding: 12px 16px;
     background: #F8FAFC;
