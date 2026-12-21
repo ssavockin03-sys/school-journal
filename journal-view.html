@@ -4644,6 +4644,104 @@ async function markRemarkFixed(remarkId, labelEl) {
     }, 280);
 }
 
+function renderClassRecordsList() {
+    const box = document.getElementById('classRecordListBox');
+    if (!box) return;
+    const list = (JOURNAL && Array.isArray(JOURNAL.classRecords)) ? JOURNAL.classRecords : [];
+    if (list.length === 0) {
+        box.innerHTML = '';
+        return;
+    }
+    box.innerHTML = list.slice().reverse().map(rec => {
+        return '<div class="class-record-item">' +
+            '<div class="class-record-item-top">' +
+                '<span class="class-record-target">' + escapeHtml(rec.targetName || 'Весь класс') + '</span>' +
+                '<span class="class-record-right">' +
+                    '<span class="class-record-date">' + escapeHtml(rec.dateStr || '') + '</span>' +
+                    '<button type="button" class="class-record-del" onclick="deleteClassRecord(\'' + escapeHtml(rec.id) + '\')" title="Удалить">✕</button>' +
+                '</span>' +
+            '</div>' +
+            '<div class="class-record-text">' + escapeHtml(rec.text) + '</div>' +
+        '</div>';
+    }).join('');
+}
+
+function openClassRecordModal() {
+    commitActiveEditor();
+    const backdrop = document.getElementById('classRecordModalBackdrop');
+    const subjEl = document.getElementById('classRecordSubjectVal');
+    const classEl = document.getElementById('classRecordClassVal');
+    const dateEl = document.getElementById('classRecordDateVal');
+    const selectEl = document.getElementById('classRecordTargetSelect');
+    const ta = document.getElementById('classRecordTextInput');
+    if (!backdrop || !subjEl || !classEl || !dateEl || !selectEl || !ta) return;
+
+    subjEl.textContent = SUBJECT_NAME || '—';
+    classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
+    dateEl.textContent = formatDateFull(new Date());
+
+    selectEl.innerHTML = '<option value="all">Весь класс</option>';
+    STUDENTS.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = String(st.id);
+        opt.textContent = st.full_name || formatShortName(st.full_name);
+        selectEl.appendChild(opt);
+    });
+
+    ta.value = '';
+    renderClassRecordsList();
+    backdrop.classList.add('show');
+    setTimeout(() => ta.focus(), 50);
+}
+
+function closeClassRecordModal() {
+    const backdrop = document.getElementById('classRecordModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
+async function submitClassRecord() {
+    const selectEl = document.getElementById('classRecordTargetSelect');
+    const ta = document.getElementById('classRecordTextInput');
+    if (!selectEl || !ta) return;
+
+    const text = ta.value.trim();
+    if (!text) {
+        showToast('Заполните описание записи');
+        ta.focus();
+        return;
+    }
+
+    const targetId = selectEl.value;
+    const targetName = targetId === 'all'
+        ? 'Весь класс'
+        : (selectEl.options[selectEl.selectedIndex]?.textContent || 'Ученик');
+
+    const now = Date.now();
+    if (!Array.isArray(JOURNAL.classRecords)) JOURNAL.classRecords = [];
+    JOURNAL.classRecords.push({
+        id: 'cr_' + now + '_' + Math.floor(Math.random() * 10000),
+        targetId,
+        targetName,
+        dateStr: formatDateFull(new Date(now)),
+        author: TEACHER_NAME || 'Учитель',
+        text,
+        ts: now
+    });
+
+    ta.value = '';
+    renderClassRecordsList();
+    await saveJournal();
+    closeClassRecordModal();
+}
+
+async function deleteClassRecord(recordId) {
+    if (!Array.isArray(JOURNAL.classRecords)) return;
+    JOURNAL.classRecords = JOURNAL.classRecords.filter(r => r.id !== recordId);
+    renderClassRecordsList();
+    await saveJournal();
+}
+
+
 
 
 function submitOnlineHomework() {
