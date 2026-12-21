@@ -1953,13 +1953,14 @@ function runLoadingSequence() {
         reveal(document.getElementById('loadPeriodTabsWrapper'));
         reveal(document.getElementById('periodTabs'));
         reveal(document.getElementById('loadBtnImport'));
+        reveal(document.getElementById('loadMobileTabs'));
+        reveal(document.getElementById('mainContent'));
     }), 150);
 
 
 
     setTimeout(() => safeCall(() => {
-        reveal(document.getElementById('loadMobileTabs'));
-        reveal(document.getElementById('mainContent'));
+
         requestAnimationFrame(() => safeCall(() => {
             if (typeof fillFillers === 'function') fillFillers();
             if (typeof fillPlanFillers === 'function') fillPlanFillers();
