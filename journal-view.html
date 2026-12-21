@@ -3410,15 +3410,28 @@ function renderMainTable() {
     safeCall(fillStudentFillers);
 }
 
-function renderLessonPlanRows() {
+async function renderLessonPlanRows() {
     const pBody = document.getElementById('pBody');
+    const planTable = document.getElementById('lessonPlanTable');
+    const emptyState = document.getElementById('planEmptyState');
     if (!pBody) return;
     pBody.innerHTML = '';
 
     const todayIsoStr = todayIso();
-    const baseDates = DATES.filter(d => !isAddedLessonKey(d.gradeKey));
+    const planAllDates = await buildDatesForPeriod(ACTIVE_PLAN_PERIOD_INDEX);
+    const baseDates = planAllDates.filter(d => !isAddedLessonKey(d.gradeKey));
+
+    if (baseDates.length === 0) {
+        if (planTable) planTable.style.display = 'none';
+        if (emptyState) emptyState.classList.add('show');
+        return;
+    }
+
+    if (planTable) planTable.style.display = 'table';
+    if (emptyState) emptyState.classList.remove('show');
 
     baseDates.forEach((d, dIdx) => {
+
         const l = JOURNAL.lessons[d.gradeKey] || { t: '', h: [] };
         const isToday = d.iso === todayIsoStr;
 
