@@ -3679,7 +3679,8 @@ function openOnlineModal(cell, gradeKey) {
     if (!backdrop || !infoEl || !taskEl || !urlEl) return;
 
     currentOnlineContext = { cell, gradeKey };
-    const dateObj = DATES.find(d => d.gradeKey === gradeKey);
+    const planAllDates = await buildDatesForPeriod(ACTIVE_PLAN_PERIOD_INDEX);
+    const dateObj = planAllDates.find(d => d.gradeKey === gradeKey) || DATES.find(d => d.gradeKey === gradeKey);
     const lessonData = (JOURNAL.lessons && JOURNAL.lessons[gradeKey]) || {};
     const dateStr = dateObj ? dateObj.dateFull : '';
     const themeStr = lessonData.t ? (' · ' + escapeHtml(lessonData.t)) : '';
