@@ -3451,6 +3451,18 @@ function renderMainTable() {
     safeCall(fillStudentFillers);
 }
 
+async function getActivePlanDates() {
+    if (ACTIVE_PLAN_PERIOD_INDEX === 'all') {
+        let all = [];
+        for (let i = 0; i < PERIODS.length; i++) {
+            const part = await buildDatesForPeriod(i);
+            all = all.concat(part);
+        }
+        return all;
+    }
+    return await buildDatesForPeriod(ACTIVE_PLAN_PERIOD_INDEX);
+}
+
 async function renderLessonPlanRows() {
     const pBody = document.getElementById('pBody');
     const planTable = document.getElementById('lessonPlanTable');
@@ -3460,8 +3472,9 @@ async function renderLessonPlanRows() {
     pBody.innerHTML = '';
 
     const todayIsoStr = todayIso();
-    const planAllDates = await buildDatesForPeriod(ACTIVE_PLAN_PERIOD_INDEX);
+    const planAllDates = await getActivePlanDates();
     const baseDates = planAllDates.filter(d => !isAddedLessonKey(d.gradeKey));
+
 
     if (baseDates.length === 0) {
         if (planTable) planTable.style.display = 'none';
