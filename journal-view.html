@@ -6428,8 +6428,8 @@ function openLessonTypePopup(anchorEl, gradeKey) {
     popup.classList.add('show');
     const rect = anchorEl.getBoundingClientRect();
     const popupWidth = 176, popupMaxHeight = 140;
-    let left = rect.left;
-    if (left < 8) left = 8;
+    let left = rect.right - popupWidth;
+    if (left < 8) left = rect.left;
     if (left + popupWidth > window.innerWidth - 8) left = window.innerWidth - popupWidth - 8;
     let top = rect.bottom + 2;
     if (top + popupMaxHeight > window.innerHeight - 8) {
