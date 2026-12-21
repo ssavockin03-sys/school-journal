@@ -947,61 +947,223 @@ body.plain-grades .status-letter {
 .empty-state h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
-.lesson-type-popup { position: fixed; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); z-index: 9999; display: none; flex-direction: column; width: 280px; max-height: 400px; overflow: hidden; }
-.lesson-type-popup.show { display: flex; }
-.lesson-type-popup-search { padding: 6px; border-bottom: 1px solid #E2E8F0; flex-shrink: 0; }
-.lesson-type-popup-search input { width: 100%; height: 30px; padding: 0 10px; font-size: 12.5px; border: 1px solid #CBD5E1; border-radius: 6px; outline: none; font-family: inherit; }
-.lesson-type-popup-search input:focus { border-color: #2563EB; }
-.lesson-type-popup-list { overflow-y: auto; flex: 1; padding: 4px; }
-.lesson-type-popup-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; background: transparent; border: none; border-radius: 5px; cursor: pointer; text-align: left; font-family: inherit; }
-.lesson-type-popup-item:hover { background: #EFF6FF; }
-.lesson-type-popup-item.active { background: #DBEAFE; }
-.lesson-type-popup-item .abbr { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 20px; padding: 0 6px; background: #F1F5F9; border-radius: 4px; font-size: 10.5px; font-weight: 700; color: #2563EB; font-family: monospace; flex-shrink: 0; }
-.lesson-type-popup-item.active .abbr { background: #2563EB; color: #FFFFFF; }
-.lesson-type-popup-item .full { font-size: 12px; color: #1E293B; font-weight: 500; line-height: 1.25; }
-.lesson-type-popup-item.active .full { font-weight: 600; color: #1D4ED8; }
-.lesson-type-popup-empty { padding: 20px 12px; text-align: center; color: #94A3B8; font-size: 12px; }
-
-.lesson-type-popup-actions {
-    display: flex;
-    gap: 4px;
-    padding: 8px;
-    border-top: 1px solid #E2E8F0;
-    background: #F8FAFC;
+/* Активная ячейка типа работы ПРИ НАЖАТИИ */
+.marks-table thead tr:nth-child(2) th.col-date.type-cell-open {
+    background: #2B7DE9 !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
 }
-.lesson-action-btn {
-    flex: 1;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: inherit;
-    border: 1px solid #CBD5E1;
+.marks-table thead tr:nth-child(2) th.col-date.type-cell-open::after {
+    content: '⋮';
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 11px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Выпадающее меню: Изменить / Добавить / Удалить */
+.lesson-type-popup {
+    position: fixed;
     background: #FFFFFF;
-    color: #334155;
-    transition: all 0.15s ease;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    width: 176px;
+    padding: 6px;
+    font-family: "Open Sans", 'Inter', sans-serif;
+}
+.lesson-type-popup.show {
+    display: flex;
+}
+.lesson-menu-item {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1E293B;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: background 0.12s ease;
 }
-.lesson-action-btn:hover {
+.lesson-menu-item:hover {
     background: #F1F5F9;
 }
-.lesson-action-btn.add-btn {
-    color: #2563EB;
-    border-color: #93C5FD;
+.lesson-menu-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }
-.lesson-action-btn.add-btn:hover {
-    background: #EFF6FF;
+
+/* Модальное окно «Редактирование работы на уроке» */
+.work-edit-modal {
+    width: 100%;
+    max-width: 600px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    font-family: "Open Sans", 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: historyPop 0.16s ease-out;
 }
-.lesson-action-btn.delete-btn {
-    color: #DC2626;
+.work-edit-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 22px 26px 14px 26px;
+}
+.work-edit-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0F2B46;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+}
+.work-edit-date {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #2B7DE9;
+    margin-top: 4px;
+}
+.work-edit-body {
+    padding: 12px 26px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.work-edit-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    gap: 14px;
+}
+.work-edit-row.align-top {
+    align-items: flex-start;
+}
+.work-edit-label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #1E293B;
+}
+.work-edit-row.align-top .work-edit-label {
+    padding-top: 10px;
+}
+.work-edit-select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1E293B;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+.work-edit-select:focus {
+    border-color: #2B7DE9;
+}
+.work-grade-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #1E293B;
+    user-select: none;
+}
+.work-grade-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #2B7DE9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.work-grade-radio-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+.work-edit-textarea {
+    width: 100%;
+    min-height: 124px;
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1E293B;
+    outline: none;
+    resize: vertical;
+    line-height: 1.45;
+    transition: border-color 0.15s ease;
+}
+.work-edit-textarea:focus {
+    border-color: #2B7DE9;
+}
+.work-edit-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
+}
+.work-btn-delete {
+    min-width: 126px;
+    height: 40px;
+    padding: 0 20px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.work-btn-delete:hover:not(:disabled) {
     border-color: #FCA5A5;
-}
-.lesson-action-btn.delete-btn:hover {
+    color: #DC2626;
     background: #FEF2F2;
+}
+.work-btn-delete:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.work-btn-save {
+    min-width: 126px;
+    height: 40px;
+    padding: 0 22px;
+    background: #2B7DE9;
+    border: none;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.work-btn-save:hover {
+    background: #1D6AD6;
 }
 
 @media (max-width: 1100px) {
