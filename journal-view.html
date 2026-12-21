@@ -3639,10 +3639,15 @@ function openImportModal() {
     if (fileInput) fileInput.value = '';
     if (preview) { preview.classList.remove('show'); preview.textContent = ''; }
     if (btn) btn.disabled = true;
+    const loadBox = document.getElementById('importLoadingBox');
+    const footerBtns = document.getElementById('importFooterBtns');
+    if (loadBox) loadBox.classList.remove('show');
+    if (footerBtns) footerBtns.style.display = 'flex';
 
     const backdrop = document.getElementById('importModalBackdrop');
     if (backdrop) backdrop.classList.add('show');
 }
+
 
 function closeImportModal() {
     const backdrop = document.getElementById('importModalBackdrop');
