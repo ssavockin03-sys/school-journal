@@ -2208,7 +2208,7 @@ body.history-mode .history-banner {
             замечание
         </button>
 
-        <button type="button" class="btn-outlined-blue loading-hidden" id="loadBtnClassRecord" onclick="showToast('Запись класса — в разработке')">
+        <button type="button" class="btn-outlined-blue loading-hidden" id="loadBtnClassRecord" onclick="openClassRecordModal()">
             <svg viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.88">
                 <circle cx="10" cy="10" r="7.5"></circle>
                 <line x1="10" y1="6.7" x2="10" y2="13.3" stroke-linecap="round"></line>
@@ -2216,6 +2216,7 @@ body.history-mode .history-banner {
             </svg>
             запись класса
         </button>
+
         <div class="icon-actions loading-hidden" id="loadIconActions">
             <!-- 1. Режим истории просмотра -->
             <button type="button" class="icon-action-btn" id="btnHistoryMode" onclick="toggleHistoryMode()" title="Режим истории просмотра">
