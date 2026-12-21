@@ -520,6 +520,14 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .marks-table thead .col-qtr { background: #EBF0F6 !important; color: #475569 !important; font-weight: 400 !important; font-size: 12px !important; vertical-align: middle !important; height: 76px; line-height: 74px; }
 
 .grade-cell { display: flex; justify-content: center; align-items: center; width: 100%; height: 36px; position: relative; }
+@font-face {
+    font-family: 'TallCaretFont';
+    src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+    ascent-override: 118%;
+    descent-override: 38%;
+    size-adjust: 95%;
+}
+
 .grade-cell input { 
     width: 100%; 
     height: 28px; 
@@ -534,7 +542,7 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     z-index: 5; 
     padding: 0; 
     color: transparent; 
-    font-family: Arial, Tahoma, sans-serif; 
+    font-family: 'TallCaretFont', Arial, sans-serif; 
     outline: none; 
 }
 
