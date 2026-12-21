@@ -365,14 +365,14 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .panels-container.summary-mode .panel-left { border-radius: 8px; border-right: 1px solid #CFD8E3; }
 .panels-container.summary-mode .side-toggle-tabs { display: none; }
 
-.side-toggle-tabs { width: 2px; background: #3B82F6; flex-shrink: 0; position: relative; margin: 0; align-self: stretch; z-index: 5; }
-.side-toggle-tabs::before {
+.side-toggle-tabs { width: 2px; background: transparent; flex-shrink: 0; position: relative; margin: 0; align-self: stretch; z-index: 5; }
+.side-toggle-tabs::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 100%;
+    top: -58px;
+    bottom: 0;
     width: 2px;
-    height: 60px;
     background: #3B82F6;
     pointer-events: none;
 }
