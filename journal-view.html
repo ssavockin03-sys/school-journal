@@ -3671,7 +3671,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let currentOnlineContext = { cell: null, gradeKey: null };
 
-function openOnlineModal(cell, gradeKey) {
+async function openOnlineModal(cell, gradeKey) {
+
     commitActiveEditor();
     const backdrop = document.getElementById('onlineModalBackdrop');
     const infoEl = document.getElementById('onlineModalInfo');
