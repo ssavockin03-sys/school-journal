@@ -2896,11 +2896,13 @@ function renderSummaryTable() {
         fioTd.innerHTML =
             '<span class="student-number-text">' + (sIdx + 1) + '</span>' +
             '<span class="student-name-text">' + escapeHtml(formatShortName(student.full_name)) + '</span>';
+        fioTd.appendChild(createStudentChatBtn(student));
         fioTd.addEventListener('click', () => {
             window.location.href = 'student-view.html?id=' + encodeURIComponent(student.id);
         });
         fioTr.appendChild(fioTd);
         fioBody.appendChild(fioTr);
+
 
         const tr = document.createElement('tr');
         const qtrs = JOURNAL.qtrGrades[student.id] || {};
