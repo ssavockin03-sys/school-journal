@@ -2627,7 +2627,46 @@ body.history-mode .history-banner {
     </div>
 </div>
 
-<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+<div class="online-modal-backdrop" id="classRecordModalBackdrop" onclick="if(event.target===this) closeClassRecordModal()">
+    <div class="remark-create-modal" role="dialog" aria-modal="true">
+        <div class="remark-create-header">
+            <div class="remark-create-title">Новая запись класса</div>
+            <button type="button" class="remark-create-close" onclick="closeClassRecordModal()" title="Закрыть">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="remark-create-body">
+            <div class="remark-form-row">
+                <div class="remark-form-label">Предмет</div>
+                <div class="remark-form-static" id="classRecordSubjectVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Класс</div>
+                <div class="remark-form-static" id="classRecordClassVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Дата</div>
+                <div class="remark-form-static" id="classRecordDateVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Кому</div>
+                <select class="remark-form-select" id="classRecordTargetSelect"></select>
+            </div>
+            <div class="remark-form-row align-top">
+                <div class="remark-form-label">Описание</div>
+                <textarea class="remark-form-textarea" id="classRecordTextInput"></textarea>
+            </div>
+            <div class="remark-create-footer">
+                <button type="button" class="remark-submit-btn" onclick="submitClassRecord()">Создать</button>
+            </div>
+            <div class="class-record-list" id="classRecordListBox"></div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"
+
+style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
 
 <button type="button" class="remarks-dock-tab" id="remarksDockTab" onclick="openRemarksDockPanel()">
     <span>Замечания</span>
