@@ -6654,7 +6654,9 @@ async function deleteLessonColumn() {
 function closeLessonTypePopup() {
     const popup = document.getElementById('lessonTypePopup');
     if (popup) popup.classList.remove('show');
+    document.querySelectorAll('th.type-cell-open').forEach(el => el.classList.remove('type-cell-open'));
 }
+
 
 document.addEventListener('click', (e) => {
     const popup = document.getElementById('lessonTypePopup');
