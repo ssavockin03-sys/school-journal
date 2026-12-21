@@ -3510,10 +3510,16 @@ function openOnlineModal(cell, gradeKey) {
 
     infoEl.innerHTML = 'Урок: <strong>' + escapeHtml(dateStr) + '</strong>' + themeStr;
     taskEl.value = '';
+    taskEl.style.height = '68px';
+    taskEl.oninput = () => {
+        taskEl.style.height = '68px';
+        taskEl.style.height = Math.min(240, Math.max(68, taskEl.scrollHeight)) + 'px';
+    };
     urlEl.value = '';
     backdrop.classList.add('show');
     setTimeout(() => taskEl.focus(), 50);
 }
+
 
 function closeOnlineModal() {
     const backdrop = document.getElementById('onlineModalBackdrop');
