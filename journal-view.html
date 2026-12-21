@@ -4120,67 +4120,124 @@ function closeOnlineModal() {
     currentOnlineContext = { cell: null, gradeKey: null };
 }
 
+function formatShortTeacherName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 3) {
+        // Формат как в Дневник.ру: Имя Отчество Фамилия
+        return parts[1] + ' ' + parts[2] + ' ' + parts[0];
+    }
+    return fullName || '';
+}
+
+function getActiveRemarksSorted() {
+    if (!JOURNAL || !Array.isArray(JOURNAL.remarks)) return [];
+    return JOURNAL.remarks
+        .filter(r => !r.resolved)
+        .slice()
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+}
+
 function updateRemarkBadge() {
-    const badge = document.getElementById('remarkBadgeCount');
-    if (!badge || !JOURNAL) return;
-    const activeCount = (JOURNAL.remarks || []).filter(r => !r.resolved).length;
-    if (activeCount > 0) {
-        badge.textContent = String(activeCount);
-        badge.style.display = 'inline-flex';
+    const dockTab = document.getElementById('remarksDockTab');
+    const dockBadge = document.getElementById('remarksDockBadge');
+    const dockPanel = document.getElementById('remarksDockPanel');
+    if (!dockTab || !dockBadge) return;
+
+    const active = getActiveRemarksSorted();
+    if (active.length > 0) {
+        dockBadge.textContent = String(active.length);
+        if (!dockPanel || !dockPanel.classList.contains('show')) {
+            dockTab.classList.add('show');
+        }
+        renderRemarksDockList();
     } else {
-        badge.style.display = 'none';
+        dockTab.classList.remove('show');
+        if (dockPanel) dockPanel.classList.remove('show');
     }
 }
 
-function renderRemarksList() {
-    const box = document.getElementById('remarkListBox');
-    if (!box) return;
-    const list = (JOURNAL && Array.isArray(JOURNAL.remarks)) ? JOURNAL.remarks : [];
-    if (list.length === 0) {
-        box.innerHTML = '<div class="remark-empty">Активных замечаний по этому журналу пока нет</div>';
+function renderRemarksDockList() {
+    const body = document.getElementById('remarksDockBody');
+    if (!body) return;
+    const active = getActiveRemarksSorted();
+    if (active.length === 0) {
+        body.innerHTML = '';
         return;
     }
-    box.innerHTML = list.slice().reverse().map(r => {
-        const dt = formatHistoryDateTime(r.ts);
-        return '<div class="remark-card' + (r.resolved ? ' resolved' : '') + '">' +
-            '<div class="remark-card-top">' +
-                '<span class="remark-cat-pill">' + escapeHtml(r.category || 'Замечание') + '</span>' +
-                '<span class="remark-date">' + escapeHtml(dt.date + ' · ' + dt.time) + '</span>' +
+
+    body.innerHTML = active.map(r => {
+        const dtStr = r.dateStr || formatDateFull(new Date(r.ts || Date.now()));
+        const teacherDisplay = r.teacher ? formatShortTeacherName(r.teacher) : '';
+        return '<div class="remark-dock-item" id="remarkCard_' + escapeHtml(r.id) + '">' +
+            '<div class="remark-dock-item-top">' +
+                '<div class="remark-dock-teacher">' + escapeHtml(teacherDisplay) + '</div>' +
+                '<div class="remark-dock-date">' + escapeHtml(dtStr) + '</div>' +
             '</div>' +
-            '<div class="remark-text">' + escapeHtml(r.text) + '</div>' +
-            '<div class="remark-card-actions">' +
-                '<span>' + (r.resolved ? 'Статус: устранено' : 'Выдал: Администратор') + '</span>' +
-                '<div class="remark-mini-btns">' +
-                    (!r.resolved
-                        ? '<button type="button" class="remark-mini-btn resolve" onclick="toggleRemarkResolved(\'' + escapeHtml(r.id) + '\')">Устранено</button>'
-                        : '<button type="button" class="remark-mini-btn" onclick="toggleRemarkResolved(\'' + escapeHtml(r.id) + '\')">Вернуть</button>') +
-                    '<button type="button" class="remark-mini-btn del" onclick="deleteAdminRemark(\'' + escapeHtml(r.id) + '\')">Удалить</button>' +
-                '</div>' +
-            '</div>' +
+            '<div class="remark-dock-text">' + escapeHtml(r.text) + '</div>' +
+            '<label class="remark-fix-label" onclick="markRemarkFixed(\'' + escapeHtml(r.id) + '\', this)">' +
+                '<span class="remark-fix-circle"></span>' +
+                '<span>Исправить замечание</span>' +
+            '</label>' +
         '</div>';
     }).join('');
 }
 
-function openRemarkModal() {
+function openRemarksDockPanel() {
+    const dockTab = document.getElementById('remarksDockTab');
+    const dockPanel = document.getElementById('remarksDockPanel');
+    if (!dockPanel) return;
+    renderRemarksDockList();
+    if (dockTab) dockTab.classList.remove('show');
+    dockPanel.classList.add('show');
+}
+
+function closeRemarksDockPanel() {
+    const dockTab = document.getElementById('remarksDockTab');
+    const dockPanel = document.getElementById('remarksDockPanel');
+    if (dockPanel) dockPanel.classList.remove('show');
+    if (getActiveRemarksSorted().length > 0 && dockTab) {
+        dockTab.classList.add('show');
+    }
+}
+
+async function openRemarkModal() {
     commitActiveEditor();
     const backdrop = document.getElementById('remarkModalBackdrop');
-    const metaEl = document.getElementById('remarkModalMeta');
+    const subjEl = document.getElementById('remarkSubjectVal');
+    const classEl = document.getElementById('remarkClassVal');
+    const dateEl = document.getElementById('remarkDateVal');
+    const selectEl = document.getElementById('remarkTeacherSelect');
     const ta = document.getElementById('remarkTextInput');
-    if (!backdrop || !metaEl || !ta) return;
+    if (!backdrop || !subjEl || !classEl || !dateEl || !selectEl || !ta) return;
 
-    metaEl.innerHTML =
-        'Класс: <strong>' + escapeHtml(CLASS_OBJ ? CLASS_OBJ.name : '—') + '</strong> · ' +
-        'Предмет: <strong>' + escapeHtml(SUBJECT_NAME || '—') + '</strong><br>' +
-        'Учитель: <strong>' + escapeHtml(TEACHER_NAME || '—') + '</strong>';
+    subjEl.textContent = SUBJECT_NAME || '—';
+    classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
+    dateEl.textContent = formatDateFull(new Date());
+
+    // Собираем всех учителей по этому предмету и классу (с пустым пунктом по умолчанию)
+    const teacherNames = new Set();
+    if (TEACHER_NAME) teacherNames.add(TEACHER_NAME);
+    ALL_SCHEDULES
+        .filter(s => s.class_id === CLASS_ID && s.grid)
+        .forEach(s => {
+            Object.values(s.grid).forEach(dayGrid => {
+                Object.values(dayGrid || {}).forEach(lesson => {
+                    if (lesson && lesson.subject === SUBJECT_NAME && lesson.teacherName) {
+                        teacherNames.add(lesson.teacherName);
+                    }
+                });
+            });
+        });
+
+    selectEl.innerHTML = '<option value=""></option>';
+    teacherNames.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        selectEl.appendChild(opt);
+    });
 
     ta.value = '';
-    ta.style.height = '68px';
-    ta.oninput = () => {
-        ta.style.height = '68px';
-        ta.style.height = Math.min(200, Math.max(68, ta.scrollHeight)) + 'px';
-    };
-
-    renderRemarksList();
     backdrop.classList.add('show');
     setTimeout(() => ta.focus(), 50);
 }
@@ -4191,52 +4248,56 @@ function closeRemarkModal() {
 }
 
 async function submitAdminRemark() {
-    const catEl = document.getElementById('remarkCategorySelect');
+    const selectEl = document.getElementById('remarkTeacherSelect');
     const ta = document.getElementById('remarkTextInput');
-    if (!catEl || !ta) return;
+    if (!selectEl || !ta) return;
 
     const text = ta.value.trim();
     if (!text) {
-        showToast('Введите текст замечания');
+        showToast('Заполните описание замечания');
         ta.focus();
         return;
     }
 
+    const now = Date.now();
     if (!Array.isArray(JOURNAL.remarks)) JOURNAL.remarks = [];
     JOURNAL.remarks.push({
-        id: 'rem_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
-        category: catEl.value,
+        id: 'rem_' + now + '_' + Math.floor(Math.random() * 10000),
+        teacher: selectEl.value || '',
+        dateStr: formatDateFull(new Date(now)),
         text,
-        ts: Date.now(),
+        ts: now,
         resolved: false
     });
 
-    ta.value = '';
-    ta.style.height = '68px';
-    renderRemarksList();
+    closeRemarkModal();
     updateRemarkBadge();
     await saveJournal();
-    showToast('Замечание выдано учителю');
+    showToast('Замечание создано');
 }
 
-async function toggleRemarkResolved(remarkId) {
+async function markRemarkFixed(remarkId, labelEl) {
     if (!Array.isArray(JOURNAL.remarks)) return;
     const item = JOURNAL.remarks.find(r => r.id === remarkId);
-    if (!item) return;
-    item.resolved = !item.resolved;
-    renderRemarksList();
-    updateRemarkBadge();
+    if (!item || item.resolved) return;
+
+    if (labelEl) {
+        labelEl.classList.add('checked');
+        const circle = labelEl.querySelector('.remark-fix-circle');
+        if (circle) {
+            circle.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
+    }
+
+    item.resolved = true;
     await saveJournal();
+
+    setTimeout(() => {
+        updateRemarkBadge();
+        showToast('Замечание отмечено как исправленное');
+    }, 280);
 }
 
-async function deleteAdminRemark(remarkId) {
-    if (!Array.isArray(JOURNAL.remarks)) return;
-    JOURNAL.remarks = JOURNAL.remarks.filter(r => r.id !== remarkId);
-    renderRemarksList();
-    updateRemarkBadge();
-    await saveJournal();
-    showToast('Замечание удалено');
-}
 
 
 function submitOnlineHomework() {
