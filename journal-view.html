@@ -2995,6 +2995,7 @@ function renderPeriodTabs() {
         if (mc) mc.style.display = '';
         const es = document.getElementById('emptyState');
         if (es) es.style.display = 'none';
+        document.body.classList.add('summary-active');
         const pc = document.getElementById('panelsContainer');
         if (pc) pc.classList.add('summary-mode');
         if (isMobileView()) {
@@ -3007,6 +3008,40 @@ function renderPeriodTabs() {
     });
     container.appendChild(summaryTab);
 }
+
+function renderPlanPeriodTabs() {
+    const container = document.getElementById('planPeriodTabs');
+    if (!container) return;
+    container.innerHTML = '';
+    if (PERIODS.length === 0) return;
+
+    PERIODS.forEach((p, idx) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        const isActive = (idx === ACTIVE_PLAN_PERIOD_INDEX);
+        tab.className = 'tab-pill' + (isActive ? ' active' : '');
+        if (isActive) {
+            const periodName = PERIOD_NAMES[PERIOD_SYSTEM] || 'период';
+            tab.textContent = (idx + 1) + ' ' + periodName;
+        } else {
+            tab.textContent = String(idx + 1);
+        }
+        tab.title = p.start + ' – ' + p.end;
+        tab.addEventListener('click', async () => {
+            if (ACTIVE_PLAN_PERIOD_INDEX === idx) return;
+            commitActiveEditor();
+            ACTIVE_PLAN_PERIOD_INDEX = idx;
+            renderPlanPeriodTabs();
+            await renderLessonPlanRows();
+            requestAnimationFrame(() => {
+                safeCall(fillPlanFillers);
+                safeCall(centerOnToday);
+            });
+        });
+        container.appendChild(tab);
+    });
+}
+
 
 /* ============================================================
    ИТОГОВАЯ ТАБЛИЦА — ИСПРАВЛЕНА
