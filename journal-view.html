@@ -4352,8 +4352,19 @@ async function applyImportedGrades() {
         }
     });
 
+    const loadBox = document.getElementById('importLoadingBox');
+    const footerBtns = document.getElementById('importFooterBtns');
+    if (footerBtns) footerBtns.style.display = 'none';
+    if (loadBox) loadBox.classList.add('show');
+
     const gCount = gradesList.length;
     const lCount = lessonsList.length;
+
+    await Promise.all([
+        saveJournal(),
+        new Promise(resolve => setTimeout(resolve, 1400))
+    ]);
+
     closeImportModal();
     renderMainTable();
     safeCall(fillFillers);
@@ -4361,9 +4372,9 @@ async function applyImportedGrades() {
         safeCall(fillFillers);
         safeCall(fillPlanFillers);
     });
-    await saveJournal();
     showToast(`Импортировано: оценок — ${gCount}, уроков — ${lCount}`);
 }
+
 
 
 function renderThemeContent(cell, gradeKey, value) {
