@@ -947,15 +947,21 @@ body.plain-grades .status-letter {
 .empty-state h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
-/* Три точки в ячейке типа работы (в спокойном состоянии — чуть темнее фона, при нажатии — белые) */
+/* Три точки в ячейке типа работы (в спокойном состоянии — на 2% темнее, при нажатии — белые, с увеличенным шагом) */
 .marks-table thead tr:nth-child(2) th.col-date::after {
-    content: '⋮';
+    content: '';
     position: absolute;
-    top: 3px;
+    top: 4px;
     right: 4px;
-    font-size: 11px;
-    line-height: 1;
-    color: #CBD5E1;
+    width: 2.5px;
+    height: 12.5px;
+    background-image:
+        radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
+        radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
+        radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px);
+    background-size: 2.5px 2.5px;
+    background-position: 0 0, 0 5px, 0 10px;
+    background-repeat: no-repeat;
     pointer-events: none;
 }
 
@@ -966,8 +972,12 @@ body.plain-grades .status-letter {
     font-weight: 600 !important;
 }
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open::after {
-    color: rgba(255, 255, 255, 0.92);
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px);
 }
+
 
 
 /* Выпадающее меню: Изменить / Добавить / Удалить */
