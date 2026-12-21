@@ -1827,6 +1827,38 @@ body.history-mode .history-banner {
 const DAYS_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DAYS_JS_INDEX = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
+document.addEventListener('DOMContentLoaded', () => {
+    const jBody = document.getElementById('jBody');
+    if (!jBody) return;
+
+    const renderLiveInput = (inp) => {
+        const displayLayer = inp.previousElementSibling;
+        if (!displayLayer || !displayLayer.classList.contains('display-layer')) return;
+        displayLayer.style.background = '#FFFFFF';
+        displayLayer.innerHTML = '<div class="grade-display" style="font-size:16px;font-weight:400;color:#1E293B;letter-spacing:0;">' + escapeHtml(inp.value) + '</div>';
+    };
+
+    jBody.addEventListener('focusin', (e) => {
+        const inp = e.target.closest('.grade-cell input');
+        if (inp) renderLiveInput(inp);
+    });
+
+    jBody.addEventListener('input', (e) => {
+        const inp = e.target.closest('.grade-cell input');
+        if (inp) renderLiveInput(inp);
+    });
+
+    jBody.addEventListener('focusout', (e) => {
+        const inp = e.target.closest('.grade-cell input');
+        if (!inp) return;
+        const displayLayer = inp.previousElementSibling;
+        if (displayLayer && displayLayer.classList.contains('display-layer')) {
+            displayLayer.style.background = '';
+        }
+    });
+});
+
+
 const EDIT_DELAY_MS = 190;
 
 const PERIOD_NAMES = { 
