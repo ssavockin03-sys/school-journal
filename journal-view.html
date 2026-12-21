@@ -4661,7 +4661,7 @@ function fillFillers() {
     if (isMobileView() && MOBILE_VIEW !== 'journal') return;
     const scrollWidth = journalScroll.clientWidth;
     const fioWrapper = document.querySelector('.fio-table-wrapper');
-    const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 210;
+    const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 235;
     const marksWrapper = document.querySelector('.marks-table-wrapper');
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
@@ -4771,7 +4771,7 @@ function fillFillersSummary() {
 
     const scrollWidth = journalScroll.clientWidth;
     const fioWrapper = document.querySelector('.fio-table-wrapper');
-    const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 210;
+    const fioWidth = fioWrapper ? Math.ceil(fioWrapper.getBoundingClientRect().width) : 235;
     const marksWrapper = document.querySelector('.marks-table-wrapper');
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
