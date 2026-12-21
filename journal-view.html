@@ -1898,9 +1898,24 @@ body.history-mode .history-banner {
         </div>
 
 
-        <div class="online-modal-footer">
-            <button type="button" class="online-btn-cancel" onclick="closeImportModal()">Отмена</button>
-            <button type="button" class="online-btn-submit" id="importSubmitBtn" onclick="applyImportedGrades()" disabled>Загрузить в журнал</button>
+        <div class="online-modal-footer" id="importModalFooter">
+            <div class="import-loading-box" id="importLoadingBox">
+                <svg class="import-step-spinner" viewBox="0 0 24 24">
+                    <circle cx="12" cy="3.2" r="2.2" fill="#2B9BC0"/>
+                    <circle cx="18.2" cy="5.8" r="2.0" fill="#46AECB"/>
+                    <circle cx="20.8" cy="12" r="1.85" fill="#67BFD6"/>
+                    <circle cx="18.2" cy="18.2" r="1.7" fill="#89CFE1"/>
+                    <circle cx="12" cy="20.8" r="1.55" fill="#ACDFEC"/>
+                    <circle cx="5.8" cy="18.2" r="1.4" fill="#CBEAF2"/>
+                    <circle cx="3.2" cy="12" r="1.3" fill="#E1F3F8"/>
+                    <circle cx="5.8" cy="5.8" r="1.2" fill="#F0F9FC"/>
+                </svg>
+                <span>Загрузка файлов. Не закрывайте браузер!</span>
+            </div>
+            <div id="importFooterBtns" style="display:flex;justify-content:flex-end;gap:8px;width:100%;">
+                <button type="button" class="online-btn-cancel" onclick="closeImportModal()">Отмена</button>
+                <button type="button" class="online-btn-submit" id="importSubmitBtn" onclick="applyImportedGrades()" disabled>Загрузить в журнал</button>
+            </div>
         </div>
 
     </div>
