@@ -4883,20 +4883,22 @@ function fillFillers() {
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
 
-    // Выравниваем правый край кнопки «импорт» строго по правой границе ячеек (до скроллбара)
+    // Выравниваем правый край кнопки «импорт» строго слева от синей линии, а вкладки поурочки — справа от неё
     const headerActions = document.getElementById('loadHeaderActions');
-    const panelRightWrapper = document.getElementById('panelRightWrapper');
-    if (headerActions && (leftCollapsed || rightCollapsed) && !isMobileView()) {
-        headerActions.style.marginLeft = 'auto';
-        headerActions.style.marginRight = '0px';
-    } else if (headerActions && panelRightWrapper && !isMobileView()) {
-        headerActions.style.marginLeft = 'auto';
-        const scrollbarW = journalScroll.offsetWidth - journalScroll.clientWidth;
-        headerActions.style.marginRight = Math.round(panelRightWrapper.getBoundingClientRect().width + scrollbarW) + 'px';
-    } else if (headerActions) {
+    const planHolder = document.getElementById('planPeriodTabsHolder');
+    if (headerActions) {
         headerActions.style.marginLeft = 'auto';
         headerActions.style.marginRight = '0px';
     }
+    if (planHolder && !isMobileView()) {
+        if (rightCollapsed || SUMMARY_MODE) {
+            planHolder.style.display = 'none';
+        } else {
+            planHolder.style.display = 'flex';
+            planHolder.style.flex = leftCollapsed ? '1 1 100%' : '0 0 calc(50% - 10px)';
+        }
+    }
+
 
 
 
