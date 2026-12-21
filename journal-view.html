@@ -1714,11 +1714,11 @@ body.history-mode .history-banner {
         </div>
 
         <div class="side-toggle-tabs" id="sideToggleTabs">
-            <button type="button" class="side-toggle-tab tab-left" id="tabLeft" onclick="toggleRightPanel()">
+            <button type="button" class="side-toggle-tab tab-left" id="tabLeft" onclick="handlePanelTabClick('journal')">
                 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                 Раскрыть журнал
             </button>
-            <button type="button" class="side-toggle-tab tab-right" id="tabRight" onclick="toggleLeftPanel()">
+            <button type="button" class="side-toggle-tab tab-right" id="tabRight" onclick="handlePanelTabClick('plan')">
                 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                 Раскрыть поуроч. план
             </button>
