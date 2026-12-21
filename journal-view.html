@@ -3079,7 +3079,7 @@ async function loadJournalNormalized() {
     let rec = null;
     try { rec = await DB.getJournal(CLASS_ID, SUBJECT_ID); }
     catch (e) { console.warn('DB.getJournal failed', e); }
-    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {}, remarks: [] };
+    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {}, remarks: [], workDescriptions: {} };
     const ts = normalizeTimestampsMap(rec.grade_timestamps);
     syncMaxGradeTs(ts);
     return {
@@ -3089,8 +3089,10 @@ async function loadJournalNormalized() {
         lessonTypes: normalizeTypesMap(rec.lesson_types),
         gradeTimestamps: ts,
         gradeHistory: normalizeHistoryMap(rec.lessons),
-        remarks: normalizeRemarksList(rec.lessons)
+        remarks: normalizeRemarksList(rec.lessons),
+        workDescriptions: normalizeWorkDescMap(rec.lessons)
     };
+
 
 }
 
