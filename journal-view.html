@@ -3069,10 +3069,12 @@ function renderMainTable() {
         const td = document.createElement('td');
         td.style.cursor = 'pointer';
         td.innerHTML = '<span class="student-number-text">' + (sIdx + 1) + '</span><span class="student-name-text">' + escapeHtml(shortName) + '</span>';
+        td.appendChild(createStudentChatBtn(student));
         td.addEventListener('click', () => { window.location.href = 'student-view.html?id=' + encodeURIComponent(student.id); });
         tr.appendChild(td);
         fioBody.appendChild(tr);
     });
+
 
     DATES.forEach((d) => {
         const th = document.createElement('th');
