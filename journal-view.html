@@ -1951,12 +1951,17 @@ function runLoadingSequence() {
 
     setTimeout(() => safeCall(() => {
         if (typeof fillFillers === 'function') fillFillers();
-        reveal(document.getElementById('loadPeriodTabsWrapper'));
+        const pWrap = document.getElementById('loadPeriodTabsWrapper');
+        const mCont = document.getElementById('mainContent');
+        if (pWrap) pWrap.style.transition = 'none';
+        if (mCont) mCont.style.transition = 'none';
+        reveal(pWrap);
         reveal(document.getElementById('periodTabs'));
         reveal(document.getElementById('loadBtnImport'));
         reveal(document.getElementById('loadMobileTabs'));
-        reveal(document.getElementById('mainContent'));
+        reveal(mCont);
     }), 150);
+
 
 
 
