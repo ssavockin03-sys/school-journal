@@ -3420,6 +3420,7 @@ async function renderLessonPlanRows() {
     const pBody = document.getElementById('pBody');
     const planTable = document.getElementById('lessonPlanTable');
     const emptyState = document.getElementById('planEmptyState');
+    const panelRight = document.getElementById('panelRight');
     if (!pBody) return;
     pBody.innerHTML = '';
 
@@ -3430,11 +3431,14 @@ async function renderLessonPlanRows() {
     if (baseDates.length === 0) {
         if (planTable) planTable.style.display = 'none';
         if (emptyState) emptyState.classList.add('show');
+        if (panelRight) panelRight.classList.add('is-empty');
         return;
     }
 
     if (planTable) planTable.style.display = 'table';
     if (emptyState) emptyState.classList.remove('show');
+    if (panelRight) panelRight.classList.remove('is-empty');
+
 
     baseDates.forEach((d, dIdx) => {
 
