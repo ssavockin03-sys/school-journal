@@ -3060,7 +3060,9 @@ function renderHeader() {
     if (elYear) elYear.textContent = '2026/2027 учебный год';
     renderClassDropdownMenu();
     renderSubjectDropdownMenu();
+    updateRemarkBadge();
 }
+
 
 function renderClassDropdownMenu() {
     const menu = document.getElementById('classDropdownMenu');
