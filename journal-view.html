@@ -2712,6 +2712,7 @@ async function init() {
     JOURNAL = await loadJournalNormalized();
 
     ACTIVE_PERIOD_INDEX = findActivePeriodIndex();
+    ACTIVE_PLAN_PERIOD_INDEX = ACTIVE_PERIOD_INDEX;
     SUMMARY_MODE = false;
 
     MOBILE_VIEW = 'journal';
@@ -2722,6 +2723,7 @@ async function init() {
 
     renderHeader();
     renderPeriodTabs();
+    renderPlanPeriodTabs();
 
     if (STUDENTS.length === 0) { showEmpty('В классе нет учеников', 'Добавьте учеников в этот класс через панель администратора.'); return; }
 
