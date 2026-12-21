@@ -1441,6 +1441,35 @@ body.history-mode .history-banner {
     cursor: not-allowed;
 }
 
+/* ===================== КЛАССИЧЕСКИЙ СПИННЕР ЗАГРУЗКИ ===================== */
+@keyframes dnevnkStepSpin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.import-loading-box {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 8px 12px;
+    width: 100%;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #9CA3AF;
+    user-select: none;
+}
+.import-loading-box.show {
+    display: flex;
+}
+.import-step-spinner {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    animation: dnevnkStepSpin 0.85s steps(8, end) infinite;
+}
+
+
 
 /* ===================== МОДАЛЬНОЕ ОКНО ИМПОРТА ===================== */
 .import-dropzone {
