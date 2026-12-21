@@ -3007,7 +3007,7 @@ function normalizeLessonsMap(lessons) {
     const src = toPlainObject(lessons);
     const out = {};
     Object.keys(src).forEach(k => {
-        if (k === '__history' || k === '__remarks') return;
+        if (k === '__history' || k === '__remarks' || k === '__workDesc') return;
         const p = toPlainObject(src[k]);
         if (p && p.deleted) {
             out[k] = { deleted: true };
@@ -3017,6 +3017,12 @@ function normalizeLessonsMap(lessons) {
     });
     return out;
 }
+
+function normalizeWorkDescMap(lessons) {
+    const src = toPlainObject(lessons);
+    return toPlainObject(src.__workDesc);
+}
+
 
 function normalizeRemarksList(lessons) {
     const src = toPlainObject(lessons);
