@@ -947,23 +947,24 @@ body.plain-grades .status-letter {
 .empty-state h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
-/* Три точки в ячейке типа работы (в спокойном состоянии — на 2% темнее, при нажатии — белые, с увеличенным шагом) */
+/* Три точки в ячейке типа работы (в спокойном состоянии — на 2% темнее, при нажатии — белые, с шагом 4px) */
 .marks-table thead tr:nth-child(2) th.col-date::after {
     content: '';
     position: absolute;
     top: 4px;
     right: 4px;
     width: 2.5px;
-    height: 12.5px;
+    height: 10.5px;
     background-image:
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px);
     background-size: 2.5px 2.5px;
-    background-position: 0 0, 0 5px, 0 10px;
+    background-position: 0 0, 0 4px, 0 8px;
     background-repeat: no-repeat;
     pointer-events: none;
 }
+
 
 /* Активная ячейка типа работы ПРИ НАЖАТИИ */
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open {
