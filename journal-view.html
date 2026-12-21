@@ -2949,8 +2949,10 @@ function renderPeriodTabs() {
             ACTIVE_PERIOD_INDEX = idx;
             renderPeriodTabs();
             DATES = await buildDatesForPeriod(ACTIVE_PERIOD_INDEX);
+            document.body.classList.remove('summary-active');
             const pc = document.getElementById('panelsContainer');
             if (pc) pc.classList.remove('summary-mode');
+
             const mc = document.getElementById('mainContent');
             if (mc) mc.style.display = '';
             const es = document.getElementById('emptyState');
