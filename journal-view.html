@@ -6397,60 +6397,115 @@ async function saveJournal() {
 
 
 
-let currentLessonTypeContext = { gradeKey: null, baseGradeKey: null, date: null };
+let currentLessonTypeContext = { gradeKey: null, baseGradeKey: null, date: null, anchorEl: null };
 let popupJustOpened = false;
+
+function formatDateGenitive(isoStr) {
+    if (!isoStr) return '';
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const parts = String(isoStr).split('-');
+    if (parts.length !== 3) return isoStr;
+    const day = parseInt(parts[2], 10);
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const year = parts[0];
+    return day + ' ' + (months[mIdx] || '') + ' ' + year;
+}
 
 function openLessonTypePopup(anchorEl, gradeKey) {
     commitActiveEditor();
+    closeLessonTypePopup();
+
     const popup = document.getElementById('lessonTypePopup');
-    const search = document.getElementById('lessonTypePopupSearch');
-    if (!popup || !search) return;
+    if (!popup) return;
+
     const dateObj = DATES.find(d => d.gradeKey === gradeKey);
     const baseGradeKey = dateObj ? dateObj.baseGradeKey : gradeKey.replace(/_\d+$/, '');
-    currentLessonTypeContext = { gradeKey, baseGradeKey, date: dateObj ? dateObj.iso : null };
+    currentLessonTypeContext = { gradeKey, baseGradeKey, date: dateObj ? dateObj.iso : null, anchorEl };
     popupJustOpened = true;
-    search.value = '';
-    renderLessonTypePopupList();
+
+    if (anchorEl) anchorEl.classList.add('type-cell-open');
+
     popup.classList.add('show');
     const rect = anchorEl.getBoundingClientRect();
-    const popupWidth = 280, popupMaxHeight = 400;
-    let left = rect.left + rect.width / 2 - popupWidth / 2;
+    const popupWidth = 176, popupMaxHeight = 140;
+    let left = rect.left;
     if (left < 8) left = 8;
     if (left + popupWidth > window.innerWidth - 8) left = window.innerWidth - popupWidth - 8;
-    let top = rect.bottom + 4;
-    if (top + popupMaxHeight > window.innerHeight - 8) { top = rect.top - popupMaxHeight - 4; if (top < 8) top = 8; }
+    let top = rect.bottom + 2;
+    if (top + popupMaxHeight > window.innerHeight - 8) {
+        top = rect.top - popupMaxHeight - 2;
+        if (top < 8) top = 8;
+    }
     popup.style.left = left + 'px';
     popup.style.top = top + 'px';
-    setTimeout(() => search.focus(), 50);
     setTimeout(() => { popupJustOpened = false; }, 100);
 }
 
-function renderLessonTypePopupList() {
-    const list = document.getElementById('lessonTypePopupList');
-    const searchEl = document.getElementById('lessonTypePopupSearch');
-    if (!list || !searchEl) return;
-    const search = (searchEl.value || '').toLowerCase().trim();
-    const currentAbbr = (JOURNAL.lessonTypes || {})[currentLessonTypeContext.gradeKey] || 'ОТВ';
-    list.innerHTML = '';
-    const filtered = LESSON_TYPES.filter(t => !search || t.abbr.toLowerCase().includes(search) || t.full.toLowerCase().includes(search));
-    if (filtered.length === 0) { list.innerHTML = '<div class="lesson-type-popup-empty">Ничего не найдено</div>'; return; }
-    filtered.forEach(t => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'lesson-type-popup-item' + (t.abbr === currentAbbr ? ' active' : '');
-        btn.innerHTML = '<span class="abbr">' + escapeHtml(t.abbr) + '</span><span class="full">' + escapeHtml(t.full) + '</span>';
-        btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); selectLessonType(t.abbr); });
-        list.appendChild(btn);
+function openWorkEditModal() {
+    const { gradeKey, date } = currentLessonTypeContext;
+    closeLessonTypePopup();
+    if (!gradeKey) return;
+
+    const backdrop = document.getElementById('workEditModalBackdrop');
+    const dateLabel = document.getElementById('workEditDateLabel');
+    const selectEl = document.getElementById('workEditTypeSelect');
+    const descEl = document.getElementById('workEditDescInput');
+    const delBtn = document.getElementById('workEditDeleteBtn');
+    if (!backdrop || !dateLabel || !selectEl || !descEl) return;
+
+    dateLabel.textContent = formatDateGenitive(date);
+
+    const currentAbbr = (JOURNAL.lessonTypes || {})[gradeKey] || 'ОТВ';
+    selectEl.innerHTML = '';
+    LESSON_TYPES.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.abbr;
+        opt.textContent = t.abbr + ' - ' + t.full;
+        if (t.abbr.toUpperCase() === currentAbbr.toUpperCase()) opt.selected = true;
+        selectEl.appendChild(opt);
     });
+
+    const savedDesc = (JOURNAL.workDescriptions && JOURNAL.workDescriptions[gradeKey]) || '';
+    descEl.value = savedDesc;
+
+    if (delBtn) {
+        delBtn.disabled = gradeKey.endsWith('_0');
+    }
+
+    backdrop.classList.add('show');
 }
 
-async function selectLessonType(abbr) {
+function closeWorkEditModal() {
+    const backdrop = document.getElementById('workEditModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
+async function saveWorkFromModal() {
     const { gradeKey } = currentLessonTypeContext;
-    if (!gradeKey) return;
+    const selectEl = document.getElementById('workEditTypeSelect');
+    const descEl = document.getElementById('workEditDescInput');
+    if (!gradeKey || !selectEl || !descEl) return;
+
+    const abbr = selectEl.value;
+    const desc = descEl.value.trim();
+
+    if (!JOURNAL.lessonTypes) JOURNAL.lessonTypes = {};
     JOURNAL.lessonTypes[gradeKey] = abbr;
+
+    if (!JOURNAL.workDescriptions) JOURNAL.workDescriptions = {};
+    if (desc) {
+        JOURNAL.workDescriptions[gradeKey] = desc;
+    } else {
+        delete JOURNAL.workDescriptions[gradeKey];
+    }
+
     await saveJournal();
+
     const th = document.querySelector('th.type-lesson-col[data-grade-key="' + gradeKey + '"]');
-    if (th) th.textContent = abbr;
+    if (th) {
+        th.textContent = abbr;
+        th.title = desc ? (abbr + ' — ' + desc) : 'Нажмите, чтобы изменить вид работы';
+    }
 
     const IMPORTANT_LESSON_TYPES = new Set([
         'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
@@ -6462,9 +6517,15 @@ async function selectLessonType(abbr) {
         td.classList.toggle('col-important-type', isImportant);
     });
 
-
-    closeLessonTypePopup();
+    closeWorkEditModal();
+    showToast('Параметры работы на уроке сохранены');
 }
+
+async function deleteWorkFromModal() {
+    closeWorkEditModal();
+    await deleteLessonColumn();
+}
+
 
 
 async function addLessonColumn() {
