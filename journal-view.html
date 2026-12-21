@@ -3062,7 +3062,26 @@ function renderPlanPeriodTabs() {
         });
         container.appendChild(tab);
     });
+
+    const yearTab = document.createElement('button');
+    yearTab.type = 'button';
+    yearTab.className = 'tab-pill' + (ACTIVE_PLAN_PERIOD_INDEX === 'all' ? ' active' : '');
+    yearTab.textContent = 'год';
+    yearTab.title = 'Показать все уроки за учебный год';
+    yearTab.addEventListener('click', async () => {
+        if (ACTIVE_PLAN_PERIOD_INDEX === 'all') return;
+        commitActiveEditor();
+        ACTIVE_PLAN_PERIOD_INDEX = 'all';
+        renderPlanPeriodTabs();
+        await renderLessonPlanRows();
+        requestAnimationFrame(() => {
+            safeCall(fillPlanFillers);
+            safeCall(centerOnToday);
+        });
+    });
+    container.appendChild(yearTab);
 }
+
 
 
 /* ============================================================
