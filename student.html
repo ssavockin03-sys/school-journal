@@ -1071,9 +1071,7 @@
         CURRENT_CLASS = classes.find(c => c.id === CURRENT_STUDENT.class_id) || null;
         ALL_SUBJECTS = subjects;
         ALL_TEACHERS = teachers;
-        ALL_JOURNALS = journals.filter(j => j.class_id === CURRENT_STUDENT.class_id);
-        const withData = journals.filter(j => j.grades && j.grades[CURRENT_STUDENT.id] && Object.keys(j.grades[CURRENT_STUDENT.id]).length > 0);
-        if (withData.length > 0) ALL_JOURNALS = withData;
+        ALL_JOURNALS = journals.filter(j => String(j.class_id) === String(CURRENT_STUDENT.class_id));
         
         CURRENT_SCHEDULES = schedules.filter(s => s.class_id === CURRENT_STUDENT.class_id);
     }
