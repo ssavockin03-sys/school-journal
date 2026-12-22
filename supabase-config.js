@@ -39,7 +39,12 @@ async function sbFetch(url, options = {}, timeoutMs = 10000, retries = 3) {
                 signal: controller.signal
             });
             clearTimeout(timer);
+            if ((res.status === 502 || res.status === 504 || res.status === 429) && attempt < retries) {
+                await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
+                continue;
+            }
             return res;
+
         } catch (err) {
             clearTimeout(timer);
             lastErr = err;
