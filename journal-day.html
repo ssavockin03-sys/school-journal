@@ -1768,8 +1768,10 @@ async function toggleLessonConducted(lesson, cbEl) {
         cbEl.classList.toggle('checked', nextState);
         cbEl.title = nextState ? 'Урок проведён' : 'Отметить, что урок проведён';
     }
-    enqueueSaveSubjectJournal(lesson.subjectId);
+    DB.saveLessonMetaV2(CLASS_ID, lesson.subjectId, lesson.baseGradeKey, { is_conducted: nextState })
+        .catch(e => console.warn('saveLessonMetaV2 error:', e));
 }
+
 
 function autoMarkLessonConducted(subjectId, baseGradeKey) {
     const jData = JOURNALS_BY_SUBJECT[subjectId];
