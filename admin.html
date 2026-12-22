@@ -2441,6 +2441,7 @@ function renderChooserWeekCalendar(){
     let nextDay=1;
     while(cells.length%7!==0) cells.push({day:nextDay++,other:true});
 
+    const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
     const rows=cells.length/7;
     for(let row=0;row<rows;row++){
         const tr=document.createElement('tr');
@@ -2449,20 +2450,24 @@ function renderChooserWeekCalendar(){
             ? new Date(chooserYearWeek,chooserMonthWeek-1,firstCell.day)
             : (firstCell.other ? new Date(chooserYearWeek,chooserMonthWeek+1,firstCell.day) : new Date(chooserYearWeek,chooserMonthWeek,firstCell.day));
         const wk=getWeekNumber(refDate);
+        const mondayIso=toIso(refDate);
         const tdw=document.createElement('td');
-        tdw.innerHTML=`<button type="button" class="week-num-btn">${wk}</button>`;
+        tdw.innerHTML=`<button type="button" class="week-num-btn" onclick="window.location.href='journal-week.html?class='+encodeURIComponent(chooserClass.id)+'&date=${mondayIso}'">${wk}</button>`;
         tr.appendChild(tdw);
 
         for(let j=0;j<7;j++){
             const td=document.createElement('td');
             const cell=cells[row*7+j];
             const isW=j===5||j===6;
+            const cellDate=new Date(refDate.getFullYear(),refDate.getMonth(),refDate.getDate()+j);
+            const cellIso=toIso(cellDate);
             const cls='calendar-day-btn'+(cell.other?' other-month':(isW?' weekend':''));
-            td.innerHTML=`<button type="button" class="${cls}">${cell.day}</button>`;
+            td.innerHTML=`<button type="button" class="${cls}" onclick="window.location.href='journal-week.html?class='+encodeURIComponent(chooserClass.id)+'&date=${cellIso}'">${cell.day}</button>`;
             tr.appendChild(td);
         }
         tb.appendChild(tr);
     }
+
 }
 
 async function renderChooserSubjects(){
