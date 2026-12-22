@@ -1876,10 +1876,6 @@ function fillFillers() {
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
 
-    const marksWrapper = document.querySelector('.marks-table-wrapper');
-    if (!marksWrapper) return;
-    const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
-
     const freeSpace = scrollWidth - fioWidth - marksWidth - 2;
     if (freeSpace <= 0) {
         journalScroll.style.overflowX = 'auto';
@@ -1890,11 +1886,11 @@ function fillFillers() {
     journalScroll.style.overflowX = 'hidden';
 
     const fullCols = Math.floor(freeSpace / colW);
+    const remainder = Math.floor(freeSpace - fullCols * colW);
     if (marksTableEl) {
         marksTableEl.style.width = (realColsCount * colW + fullCols * colW + (remainder >= 2 ? remainder : 0)) + 'px';
     }
-    
-    const remainder = Math.floor(freeSpace - fullCols * colW);
+
     const mRow = document.getElementById('mRow');
     const sRow = document.getElementById('sRow');
     const jBody = document.getElementById('jBody');
