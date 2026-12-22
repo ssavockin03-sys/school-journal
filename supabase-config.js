@@ -202,6 +202,8 @@ const DB = {
     // ============================================================
     _ensuredLessons: new Set(),
     _ensuredWorks: new Set(),
+    _knownMarks: new Set(),
+    _knownAttendance: new Set(),
     _pendingMarkTasks: new Map(),
     _flushTimer: null,
     _flushInFlight: false,
