@@ -244,11 +244,13 @@ const DB = {
         const attStatus = attMatch ? attMatch[0] : '';
         const cleanGrade = up.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
 
+        ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
+
         const attId = lessonId + '__' + studentId;
         if (attStatus) {
-            await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance`, {
+            const rAtt = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance`, {
                 method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
                 body: JSON.stringify({
                     id: attId,
                     lesson_id: lessonId,
@@ -260,6 +262,7 @@ const DB = {
                     updated_at: new Date().toISOString()
                 })
             });
+            if (!rAtt.ok) console.error('setMarkV2 att failed:', rAtt.status);
         } else {
             await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=eq.${encodeURIComponent(attId)}`, {
                 method: 'DELETE',
@@ -269,9 +272,9 @@ const DB = {
 
         const markId = workId + '__' + studentId;
         if (cleanGrade) {
-            await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks`, {
+            const rMark = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks`, {
                 method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
                 body: JSON.stringify({
                     id: markId,
                     work_id: workId,
@@ -284,6 +287,7 @@ const DB = {
                     updated_at: new Date().toISOString()
                 })
             });
+            if (!rMark.ok) console.error('setMarkV2 mark failed:', rMark.status);
         } else {
             await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?id=eq.${encodeURIComponent(markId)}`, {
                 method: 'DELETE',
