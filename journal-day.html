@@ -1595,7 +1595,16 @@ function renderMainTable() {
     DAY_LESSONS.forEach((lesson) => {
         const jData = JOURNALS_BY_SUBJECT[lesson.subjectId];
         const baseSlotKey = lesson.baseGradeKey + '_0';
-        const isConducted = Boolean(jData && jData.lessons[baseSlotKey] && jData.lessons[baseSlotKey].conducted);
+        const hasAnyMarkOrAttendance = STUDENTS.some(st => {
+            const sg = (jData && jData.grades && jData.grades[st.id]) || {};
+            return lesson.workKeys.some(wk => String(sg[wk] || '').trim() !== '');
+        });
+        if (hasAnyMarkOrAttendance && jData && (!jData.lessons[baseSlotKey] || !jData.lessons[baseSlotKey].conducted)) {
+            if (!jData.lessons[baseSlotKey]) jData.lessons[baseSlotKey] = { t: '', h: [], conducted: true };
+            else jData.lessons[baseSlotKey].conducted = true;
+            enqueueSaveSubjectJournal(lesson.subjectId);
+        }
+        const isConducted = Boolean((jData && jData.lessons[baseSlotKey] && jData.lessons[baseSlotKey].conducted) || hasAnyMarkOrAttendance);
 
         const thGroup = document.createElement('th');
         thGroup.className = 'col-lesson-header';
