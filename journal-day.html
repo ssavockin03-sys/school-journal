@@ -1882,7 +1882,14 @@ function fillFillers() {
     const jBody = document.getElementById('jBody');
     if (!mRow || !sRow || !jBody) return;
 
+    const colGroup = document.getElementById('marksColGroup');
     for (let i = 0; i < fullCols; i++) {
+        if (colGroup) {
+            const c = document.createElement('col');
+            c.className = 'col-filler-col';
+            c.style.width = colW + 'px';
+            colGroup.appendChild(c);
+        }
         [mRow, sRow].forEach(row => {
             const th = document.createElement('th');
             th.className = 'col-filler-head';
@@ -1892,6 +1899,8 @@ function fillFillers() {
             row.appendChild(th);
         });
     }
+
+
     jBody.querySelectorAll('tr').forEach(tr => {
         for (let i = 0; i < fullCols; i++) {
             const td = document.createElement('td');
