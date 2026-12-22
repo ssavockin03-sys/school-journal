@@ -319,6 +319,7 @@ const DB = {
 
                     const attId = lessonId + '__' + item.studentId;
                     if (attStatus) {
+                        this._knownAttendance.add(attId);
                         attDeletesSet.delete(attId);
                         attUpsertsMap.set(attId, {
                             id: attId,
@@ -330,12 +331,14 @@ const DB = {
                             updated_by: item.authorName,
                             updated_at: nowIso
                         });
-                    } else if (!attUpsertsMap.has(attId)) {
+                    } else if (!attUpsertsMap.has(attId) && this._knownAttendance.has(attId)) {
+                        this._knownAttendance.delete(attId);
                         attDeletesSet.add(attId);
                     }
 
                     const markId = workId + '__' + item.studentId;
                     if (cleanGrade) {
+                        this._knownMarks.add(markId);
                         markDeletesSet.delete(markId);
                         markUpsertsMap.set(markId, {
                             id: markId,
@@ -350,8 +353,12 @@ const DB = {
                         });
                     } else {
                         markUpsertsMap.delete(markId);
-                        markDeletesSet.add(markId);
+                        if (this._knownMarks.has(markId)) {
+                            this._knownMarks.delete(markId);
+                            markDeletesSet.add(markId);
+                        }
                     }
+
                 });
 
                 const sendBatch = async (url, method, bodyObj, prefer = '') => {
