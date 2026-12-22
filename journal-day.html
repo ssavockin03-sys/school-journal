@@ -1889,8 +1889,11 @@ function fillFillers() {
 
     journalScroll.style.overflowX = 'hidden';
 
-    const colW = getFillerColWidth();
     const fullCols = Math.floor(freeSpace / colW);
+    if (marksTableEl) {
+        marksTableEl.style.width = (realColsCount * colW + fullCols * colW + (remainder >= 2 ? remainder : 0)) + 'px';
+    }
+    
     const remainder = Math.floor(freeSpace - fullCols * colW);
     const mRow = document.getElementById('mRow');
     const sRow = document.getElementById('sRow');
