@@ -1210,14 +1210,14 @@ async function getSubjectJournal(subjectId) {
 }
 
 function findPeriodIndexForDate(isoStr) {
-    if (!PERIODS || PERIODS.length === 0) return 0;
+    if (!PERIODS || PERIODS.length === 0) return -1;
     const d = new Date(isoStr + 'T12:00:00');
     for (let i = 0; i < PERIODS.length; i++) {
         const start = new Date(PERIODS[i].start + 'T00:00:00');
         const end = new Date(PERIODS[i].end + 'T23:59:59');
         if (d >= start && d <= end) return i;
     }
-    return 0;
+    return -1;
 }
 
 async function buildLessonsForDay(isoStr) {
