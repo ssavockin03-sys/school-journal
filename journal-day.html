@@ -59,10 +59,15 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     gap: 16px;
     flex-wrap: wrap;
 }
-.header-left-block { display: flex; flex-direction: column; gap: 6px; }
-.header-title-row { display: flex; align-items: center; gap: 18px; }
+.header-left-grid {
+    display: inline-grid;
+    grid-template-columns: max-content max-content;
+    column-gap: 44px;
+    row-gap: 6px;
+    align-items: center;
+}
 .day-page-title { font-size: 24px; font-weight: 700; color: #0F2B46; letter-spacing: -0.4px; line-height: 1.2; }
-.header-sub-row { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+
 .day-date-picker-btn { display: inline-flex; align-items: center; gap: 7px; background: transparent; border: none; padding: 0; color: #2B7DE9; font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: inherit; position: relative; }
 .day-date-picker-btn:hover { color: #1D4ED8; text-decoration: underline; }
 .day-date-picker-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
