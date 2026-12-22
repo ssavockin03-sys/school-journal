@@ -6883,9 +6883,15 @@ async function upg(studentId, gradeKey, inputElement) {
     if (cellTd) cellTd.classList.add('saving-outline');
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
 
-    enqueueSaveJournal();
+    DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, up, TEACHER_NAME || 'Учитель')
+        .catch(e => console.warn('setMarkV2 error:', e));
+    if (String(prevGradeVal || '').trim().toUpperCase() !== up) {
+        DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, prevGradeVal, up, TEACHER_NAME || 'Учитель')
+            .catch(() => {});
+    }
 
     setTimeout(() => {
+
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
 
