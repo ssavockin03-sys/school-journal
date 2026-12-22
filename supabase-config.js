@@ -347,7 +347,7 @@ const DB = {
                     }
                 });
 
-                const sendBatch = (url, method, bodyObj, prefer = '') => {
+                const sendBatch = async (url, method, bodyObj, prefer = '') => {
                     const headers = prefer ? { ...SB_HEADERS, 'Prefer': prefer } : SB_HEADERS;
                     if (useKeepalive) {
                         return fetch(SUPABASE_URL, {
@@ -361,14 +361,20 @@ const DB = {
                                 prefer,
                                 body: bodyObj ? JSON.stringify(bodyObj) : undefined
                             })
-                        }).catch(() => {});
+                        }).catch(e => console.error('[KEEPALIVE ERR]', e));
                     }
-                    return sbFetch(url, {
+                    const res = await sbFetch(url, {
                         method,
                         headers,
                         body: bodyObj ? JSON.stringify(bodyObj) : undefined
                     });
+                    if (!res.ok) {
+                        const errTxt = await res.text().catch(() => '');
+                        console.error('[DB FAIL]', method, url, 'STATUS:', res.status, 'BODY:', errTxt, 'SENT:', bodyObj);
+                    }
+                    return res;
                 };
+
 
                 const setupPromises = [];
                 if (lessonsMap.size > 0) {
