@@ -6266,7 +6266,9 @@ function openNewHwItem(cell, gradeKey) {
                 current.push(txt);
                 JOURNAL.lessons[gradeKey].h = current;
                 renderHwContent(cell, gradeKey, current);
-                saveJournal();
+                const baseKey = gradeKey.replace(/_\d+$/, '');
+                DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { homework: current })
+                    .catch(e => console.warn('saveLessonMetaV2 new hw error:', e));
             }
         } else {
             renderHwContent(cell, gradeKey, current);
