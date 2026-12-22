@@ -4364,7 +4364,8 @@ async function upFinal(studentId, inputElement) {
 
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
-        enqueueSaveJournal();
+        DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, 'final', up, TEACHER_NAME || 'Учитель')
+            .catch(e => console.warn('setFinalMarkV2 final error:', e));
     }, EDIT_DELAY_MS);
 }
 
