@@ -1285,12 +1285,10 @@ async function buildLessonsForSingleDay(isoStr) {
     if (!dayKey) return [];
 
     const periodIndex = findPeriodIndexForDate(isoStr);
+    if (periodIndex === -1) return [];
     let classSchedule = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === periodIndex);
     if (!classSchedule && periodIndex === 0) {
         classSchedule = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === undefined);
-    }
-    if (!classSchedule) {
-        classSchedule = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID);
     }
     if (!classSchedule || !classSchedule.grid || !classSchedule.grid[dayKey]) return [];
 
