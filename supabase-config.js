@@ -199,22 +199,24 @@ const DB = {
         const { dateStr, lessonNum, workIdx, lessonId, workId } = buildV2Ids(classId, subjectId, cellKey);
         if (!dateStr) return null;
 
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+        const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
             method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=ignore-duplicates' },
+            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
             body: JSON.stringify({
                 id: lessonId,
                 class_id: classId,
                 subject_id: subjectId,
                 lesson_date: dateStr,
                 lesson_num: lessonNum,
-                is_conducted: Boolean(opts.conducted)
+                is_conducted: Boolean(opts.conducted),
+                updated_at: new Date().toISOString()
             })
         });
+        if (!r1.ok) console.error('ensureLesson failed:', r1.status);
 
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
+        const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
             method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=ignore-duplicates' },
+            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
             body: JSON.stringify({
                 id: workId,
                 lesson_id: lessonId,
@@ -222,12 +224,15 @@ const DB = {
                 subject_id: subjectId,
                 work_index: workIdx,
                 work_type: opts.workType || 'ОТВ',
-                description: opts.description || ''
+                description: opts.description || '',
+                updated_at: new Date().toISOString()
             })
         });
+        if (!r2.ok) console.error('ensureWork failed:', r2.status);
 
         return { lessonId, workId, dateStr, lessonNum, workIdx };
     },
+
 
     async setMarkV2(classId, subjectId, studentId, cellKey, rawValue, authorName = 'Учитель') {
         const info = await this.ensureLessonAndWork(classId, subjectId, cellKey, { conducted: true });
