@@ -193,109 +193,213 @@ const DB = {
         }
     },
     // ============================================================
-    // ТОЧЕЧНЫЕ МЕТОДЫ V2 (как в Дневник.ру / Элжур)
+    // ТОЧЕЧНЫЕ МЕТОДЫ V2 С ПАКЕТНОЙ ОЧЕРЕДЬЮ И KEEPALIVE (0 потерь при F5)
     // ============================================================
+    _ensuredLessons: new Set(),
+    _ensuredWorks: new Set(),
+    _pendingMarkTasks: new Map(),
+    _flushTimer: null,
+    _flushInFlight: false,
+
     async ensureLessonAndWork(classId, subjectId, cellKey, opts = {}) {
         const { dateStr, lessonNum, workIdx, lessonId, workId } = buildV2Ids(classId, subjectId, cellKey);
         if (!dateStr) return null;
 
-        const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
-            method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify({
-                id: lessonId,
-                class_id: classId,
-                subject_id: subjectId,
-                lesson_date: dateStr,
-                lesson_num: lessonNum,
-                is_conducted: Boolean(opts.conducted),
-                updated_at: new Date().toISOString()
-            })
-        });
-        if (!r1.ok) console.error('ensureLesson failed:', r1.status);
+        if (!this._ensuredLessons.has(lessonId)) {
+            const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+                method: 'POST',
+                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+                body: JSON.stringify({
+                    id: lessonId,
+                    class_id: classId,
+                    subject_id: subjectId,
+                    lesson_date: dateStr,
+                    lesson_num: lessonNum,
+                    is_conducted: Boolean(opts.conducted),
+                    updated_at: new Date().toISOString()
+                })
+            });
+            if (r1.ok) this._ensuredLessons.add(lessonId);
+        }
 
-        const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
-            method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify({
-                id: workId,
-                lesson_id: lessonId,
-                class_id: classId,
-                subject_id: subjectId,
-                work_index: workIdx,
-                work_type: opts.workType || 'ОТВ',
-                description: opts.description || '',
-                updated_at: new Date().toISOString()
-            })
-        });
-        if (!r2.ok) console.error('ensureWork failed:', r2.status);
+        if (!this._ensuredWorks.has(workId)) {
+            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
+                method: 'POST',
+                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+                body: JSON.stringify({
+                    id: workId,
+                    lesson_id: lessonId,
+                    class_id: classId,
+                    subject_id: subjectId,
+                    work_index: workIdx,
+                    work_type: opts.workType || 'ОТВ',
+                    description: opts.description || '',
+                    updated_at: new Date().toISOString()
+                })
+            });
+            if (r2.ok) this._ensuredWorks.add(workId);
+        }
 
         return { lessonId, workId, dateStr, lessonNum, workIdx };
     },
 
+    setMarkV2(classId, subjectId, studentId, cellKey, rawValue, authorName = 'Учитель') {
+        const taskKey = `${classId}__${subjectId}__${studentId}__${cellKey}`;
+        this._pendingMarkTasks.set(taskKey, { classId, subjectId, studentId, cellKey, rawValue, authorName });
 
-    async setMarkV2(classId, subjectId, studentId, cellKey, rawValue, authorName = 'Учитель') {
-        const info = await this.ensureLessonAndWork(classId, subjectId, cellKey, { conducted: true });
-        if (!info) return false;
-        const { lessonId, workId } = info;
-
-        const up = String(rawValue || '').toUpperCase().trim();
-        const attMatch = up.match(/^(СП|Н(?!З)|О|Б|П)/);
-        const attStatus = attMatch ? attMatch[0] : '';
-        const cleanGrade = up.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
-
-        ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
-
-        const attId = lessonId + '__' + studentId;
-        if (attStatus) {
-            const rAtt = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance`, {
-                method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
-                body: JSON.stringify({
-                    id: attId,
-                    lesson_id: lessonId,
-                    class_id: classId,
-                    subject_id: subjectId,
-                    student_id: studentId,
-                    status: attStatus,
-                    updated_by: authorName,
-                    updated_at: new Date().toISOString()
-                })
-            });
-            if (!rAtt.ok) console.error('setMarkV2 att failed:', rAtt.status);
-        } else {
-            await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=eq.${encodeURIComponent(attId)}`, {
-                method: 'DELETE',
-                headers: SB_HEADERS
-            });
+        if (!this._flushTimer) {
+            this._flushTimer = setTimeout(() => {
+                this._flushTimer = null;
+                this.flushPendingMarksV2();
+            }, 80);
         }
-
-        const markId = workId + '__' + studentId;
-        if (cleanGrade) {
-            const rMark = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks`, {
-                method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
-                body: JSON.stringify({
-                    id: markId,
-                    work_id: workId,
-                    lesson_id: lessonId,
-                    class_id: classId,
-                    subject_id: subjectId,
-                    student_id: studentId,
-                    value: cleanGrade,
-                    updated_by: authorName,
-                    updated_at: new Date().toISOString()
-                })
-            });
-            if (!rMark.ok) console.error('setMarkV2 mark failed:', rMark.status);
-        } else {
-            await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?id=eq.${encodeURIComponent(markId)}`, {
-                method: 'DELETE',
-                headers: SB_HEADERS
-            });
-        }
-        return true;
+        return Promise.resolve(true);
     },
+
+    async flushPendingMarksV2(useKeepalive = false) {
+        if (this._pendingMarkTasks.size === 0) return;
+        if (this._flushInFlight && !useKeepalive) return;
+
+        const batch = Array.from(this._pendingMarkTasks.values());
+        this._pendingMarkTasks.clear();
+        this._flushInFlight = true;
+
+        try {
+            ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
+            const nowIso = new Date().toISOString();
+
+            const lessonsMap = new Map();
+            const worksMap = new Map();
+            const markUpserts = [];
+            const markDeletes = [];
+            const attUpserts = [];
+            const attDeletes = [];
+
+            batch.forEach(item => {
+                const ids = buildV2Ids(item.classId, item.subjectId, item.cellKey);
+                if (!ids.dateStr) return;
+                const { dateStr, lessonNum, workIdx, lessonId, workId } = ids;
+
+                if (!this._ensuredLessons.has(lessonId)) {
+                    lessonsMap.set(lessonId, {
+                        id: lessonId,
+                        class_id: item.classId,
+                        subject_id: item.subjectId,
+                        lesson_date: dateStr,
+                        lesson_num: lessonNum,
+                        is_conducted: true,
+                        updated_at: nowIso
+                    });
+                }
+                if (!this._ensuredWorks.has(workId)) {
+                    worksMap.set(workId, {
+                        id: workId,
+                        lesson_id: lessonId,
+                        class_id: item.classId,
+                        subject_id: item.subjectId,
+                        work_index: workIdx,
+                        work_type: 'ОТВ',
+                        description: '',
+                        updated_at: nowIso
+                    });
+                }
+
+                const up = String(item.rawValue || '').toUpperCase().trim();
+                const attMatch = up.match(/^(СП|Н(?!З)|О|Б|П)/);
+                const attStatus = attMatch ? attMatch[0] : '';
+                const cleanGrade = up.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+
+                const attId = lessonId + '__' + item.studentId;
+                if (attStatus) {
+                    attUpserts.push({
+                        id: attId,
+                        lesson_id: lessonId,
+                        class_id: item.classId,
+                        subject_id: item.subjectId,
+                        student_id: item.studentId,
+                        status: attStatus,
+                        updated_by: item.authorName,
+                        updated_at: nowIso
+                    });
+                } else {
+                    attDeletes.push(attId);
+                }
+
+                const markId = workId + '__' + item.studentId;
+                if (cleanGrade) {
+                    markUpserts.push({
+                        id: markId,
+                        work_id: workId,
+                        lesson_id: lessonId,
+                        class_id: item.classId,
+                        subject_id: item.subjectId,
+                        student_id: item.studentId,
+                        value: cleanGrade,
+                        updated_by: item.authorName,
+                        updated_at: nowIso
+                    });
+                } else {
+                    markDeletes.push(markId);
+                }
+            });
+
+            const sendBatch = (url, method, bodyObj, prefer = '') => {
+                const headers = prefer ? { ...SB_HEADERS, 'Prefer': prefer } : SB_HEADERS;
+                if (useKeepalive) {
+                    return fetch(SUPABASE_URL, {
+                        method: 'POST',
+                        keepalive: true,
+                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                        body: JSON.stringify({
+                            path: url.slice(SUPABASE_URL.length),
+                            method,
+                            key: SUPABASE_KEY,
+                            prefer,
+                            body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                        })
+                    }).catch(() => {});
+                }
+                return sbFetch(url, {
+                    method,
+                    headers,
+                    body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                });
+            };
+
+            if (lessonsMap.size > 0) {
+                const arr = Array.from(lessonsMap.values());
+                const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
+                if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
+            }
+            if (worksMap.size > 0) {
+                const arr = Array.from(worksMap.values());
+                const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
+                if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
+            }
+            if (markUpserts.length > 0) {
+                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', markUpserts, 'resolution=merge-duplicates');
+            }
+            if (markDeletes.length > 0) {
+                const inList = markDeletes.map(id => `"${id}"`).join(',');
+                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null);
+            }
+            if (attUpserts.length > 0) {
+                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', attUpserts, 'resolution=merge-duplicates');
+            }
+            if (attDeletes.length > 0) {
+                const inList = attDeletes.map(id => `"${id}"`).join(',');
+                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null);
+            }
+        } catch (e) {
+            console.error('flushPendingMarksV2 error:', e);
+        } finally {
+            this._flushInFlight = false;
+            if (this._pendingMarkTasks.size > 0) {
+                this.flushPendingMarksV2(useKeepalive);
+            }
+        }
+    },
+
 
     async setFinalMarkV2(classId, subjectId, studentId, periodKey, value, authorName = 'Учитель') {
         _shortCache.delete('v2_final_marks');
