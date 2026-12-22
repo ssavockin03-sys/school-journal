@@ -668,17 +668,19 @@ const DB = {
             this._fetchTableRaw('v2_mark_history'),
             this._fetchTableRaw('v2_class_posts')
         ]);
-        const pairs = new Set();
+        const pairs = new Map();
         [...lessons, ...works, ...marks, ...finals].forEach(x => {
-            if (x.class_id && x.subject_id) pairs.add(x.class_id + '__' + x.subject_id);
+            if (x.class_id && x.subject_id) {
+                pairs.set(String(x.class_id) + '::' + String(x.subject_id), [String(x.class_id), String(x.subject_id)]);
+            }
         });
         const out = [];
-        pairs.forEach(pair => {
-            const [cId, sId] = pair.split('__');
+        pairs.forEach(([cId, sId]) => {
             out.push(this._assembleJournalFromV2(cId, sId, lessons, works, marks, attendance, finals, history, posts));
         });
         return out;
     },
+
 
     async upsertJournal(classId, subjectId, payload) {
         try {
