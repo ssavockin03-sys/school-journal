@@ -522,9 +522,17 @@ const DB = {
         const attByLessonStudent = {};
         (attendance || []).forEach(a => {
             if (a.class_id === classId && a.subject_id === subjectId && a.status) {
-                attByLessonStudent[a.lesson_id + '__' + a.student_id] = a.status;
+                const key = a.lesson_id + '__' + a.student_id;
+                attByLessonStudent[key] = a.status;
+                this._knownAttendance.add(key);
             }
         });
+        (marks || []).forEach(m => {
+            if (m.class_id === classId && m.subject_id === subjectId && m.value) {
+                this._knownMarks.add(m.work_id + '__' + m.student_id);
+            }
+        });
+
 
         (lessons || []).forEach(l => {
             if (l.class_id !== classId || l.subject_id !== subjectId) return;
