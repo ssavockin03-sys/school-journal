@@ -1330,6 +1330,26 @@ async function buildLessonsForSingleDay(isoStr) {
 
 async function buildLessonsForWeek(isoStr) {
     WEEK_MONDAY = getMondayOfWeek(isoStr);
+    const subjIdsToPreload = new Set();
+    for (let i = 0; i < 6; i++) {
+        const dayDate = new Date(WEEK_MONDAY.getFullYear(), WEEK_MONDAY.getMonth(), WEEK_MONDAY.getDate() + i);
+        const dIso = toIsoDate(dayDate);
+        const dayKey = DAYS_KEYS[i];
+        const periodIndex = findPeriodIndexForDate(dIso);
+        let sched = ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === periodIndex)
+            || (periodIndex === 0 ? ALL_SCHEDULES.find(s => s.class_id === CLASS_ID && s.period_index === undefined) : null)
+            || ALL_SCHEDULES.find(s => s.class_id === CLASS_ID);
+        if (sched && sched.grid && sched.grid[dayKey]) {
+            Object.values(sched.grid[dayKey]).forEach(slot => {
+                if (slot && slot.subject) {
+                    const subjObj = ALL_SUBJECTS.find(s => s.name === slot.subject);
+                    if (subjObj) subjIdsToPreload.add(subjObj.id);
+                }
+            });
+        }
+    }
+    await Promise.all(Array.from(subjIdsToPreload).map(id => getSubjectJournal(id)));
+
     WEEK_DAYS = [];
     const flatAll = [];
     for (let i = 0; i < 6; i++) {
@@ -1347,6 +1367,7 @@ async function buildLessonsForWeek(isoStr) {
     }
     return flatAll;
 }
+
 async function init() {
     const { classId, date } = getUrlParams();
     if (!classId) {
