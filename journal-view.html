@@ -6190,7 +6190,10 @@ function openHwItemEdit(cell, gradeKey, idx, value) {
             if (txt === '') arr.splice(idx, 1); else arr[idx] = txt;
             JOURNAL.lessons[gradeKey].h = arr;
             renderHwContent(cell, gradeKey, arr);
-            saveJournal();
+            const baseKey = gradeKey.replace(/_\d+$/, '');
+            DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { homework: arr })
+                .catch(e => console.warn('saveLessonMetaV2 hw error:', e));
+
         } else {
             const arr = normalizeHwList(JOURNAL.lessons[gradeKey] ? JOURNAL.lessons[gradeKey].h : []);
             renderHwContent(cell, gradeKey, arr);
