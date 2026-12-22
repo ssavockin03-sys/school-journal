@@ -5168,17 +5168,8 @@ function openClassRecordModal() {
 
     classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
 
-    if (avatarEl) {
-        const initials = String(TEACHER_NAME || 'У')
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(p => p.charAt(0).toUpperCase())
-            .join('');
-        avatarEl.textContent = initials || 'У';
-    }
-
     clearCrAttachment();
+
     setCrCommentAccess('all');
     const pop = document.getElementById('crCommentPopover');
     const popBtn = document.getElementById('crCommentToggleBtn');
