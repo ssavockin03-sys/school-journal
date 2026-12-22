@@ -2306,6 +2306,11 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         jData.gradeTimestamps[studentId][gradeKey] = getSafeNow();
     }
 
+    if (up) {
+        const bKey = lessonObj ? lessonObj.baseGradeKey : gradeKey.replace(/_\d+$/, '');
+        autoMarkLessonConducted(subjectId, bKey);
+    }
+
     const displayLayer = inputElement.previousElementSibling;
     const cellTd = inputElement.closest('td');
     document.querySelectorAll('#jBody .avg-trend-arrow, #jBody .avg-neutral-plane').forEach(el => el.remove());
@@ -2315,6 +2320,7 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
     }
 
     enqueueSaveSubjectJournal(subjectId);
+
 
     setTimeout(() => {
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
