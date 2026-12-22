@@ -4926,42 +4926,140 @@ function closeRemarksDockPanel() {
     }
 }
 
+let REMARK_SELECTED_TARGET = 'class';
+let REMARK_COMMENT_ACCESS = 'all';
+let REMARK_ATTACHED_FILE = null;
+const REMARK_EMOJIS = ['😊', '😄', '👍', '👏', '🎉', '💡', '📚', '✏️', '✅', '❗', '🙏', '🤝'];
+
+function setRemarkCommentAccess(mode, e) {
+    if (e) e.stopPropagation();
+    REMARK_COMMENT_ACCESS = mode;
+    const allEl = document.getElementById('remarkCommentAll');
+    const noneEl = document.getElementById('remarkCommentNone');
+    if (allEl) allEl.classList.toggle('selected', mode === 'all');
+    if (noneEl) noneEl.classList.toggle('selected', mode === 'none');
+}
+
+function toggleRemarkCommentPopover(e) {
+    if (e) e.stopPropagation();
+    const pop = document.getElementById('remarkCommentPopover');
+    const btn = document.getElementById('remarkCommentToggleBtn');
+    if (!pop) return;
+    const willOpen = !pop.classList.contains('show');
+    pop.classList.toggle('show', willOpen);
+    if (btn) btn.classList.toggle('open', willOpen);
+}
+
+function toggleRemarkTargetDropdown(e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById('remarkTargetDropdown');
+    if (!dd) return;
+    dd.classList.toggle('show');
+}
+
+function selectRemarkTarget(targetId, labelText, e) {
+    if (e) e.stopPropagation();
+    REMARK_SELECTED_TARGET = targetId;
+    const labelEl = document.getElementById('remarkTargetLabel');
+    if (labelEl) labelEl.textContent = labelText;
+    const dd = document.getElementById('remarkTargetDropdown');
+    if (dd) {
+        dd.querySelectorAll('.remark-target-option').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.targetId === String(targetId));
+        });
+        dd.classList.remove('show');
+    }
+}
+
+function toggleRemarkEmojiPopover(e) {
+    if (e) e.stopPropagation();
+    const pop = document.getElementById('remarkEmojiPopover');
+    if (!pop) return;
+    if (!pop.innerHTML) {
+        pop.innerHTML = REMARK_EMOJIS.map(em =>
+            `<button type="button" class="remark-emoji-item" onclick="insertRemarkEmoji('${em}', event)">${em}</button>`
+        ).join('');
+    }
+    pop.classList.toggle('show');
+}
+
+function insertRemarkEmoji(em, e) {
+    if (e) e.stopPropagation();
+    const ta = document.getElementById('remarkTextInput');
+    if (!ta) return;
+    const start = ta.selectionStart || ta.value.length;
+    const end = ta.selectionEnd || ta.value.length;
+    ta.value = ta.value.slice(0, start) + em + ta.value.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + em.length, start + em.length);
+    const pop = document.getElementById('remarkEmojiPopover');
+    if (pop) pop.classList.remove('show');
+}
+
+function handleRemarkFileSelect(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+        showToast('Размер файла превышает 20 МБ');
+        e.target.value = '';
+        return;
+    }
+    REMARK_ATTACHED_FILE = { name: file.name, size: file.size };
+    const box = document.getElementById('remarkAttachedFileBox');
+    const nameEl = document.getElementById('remarkAttachedFileName');
+    if (nameEl) nameEl.textContent = file.name;
+    if (box) box.classList.add('show');
+}
+
+function clearRemarkAttachment() {
+    REMARK_ATTACHED_FILE = null;
+    const input = document.getElementById('remarkFileInput');
+    const box = document.getElementById('remarkAttachedFileBox');
+    if (input) input.value = '';
+    if (box) box.classList.remove('show');
+}
+
 async function openRemarkModal() {
     commitActiveEditor();
     const backdrop = document.getElementById('remarkModalBackdrop');
-    const subjEl = document.getElementById('remarkSubjectVal');
-    const classEl = document.getElementById('remarkClassVal');
-    const dateEl = document.getElementById('remarkDateVal');
-    const selectEl = document.getElementById('remarkTeacherSelect');
+    const targetLabelEl = document.getElementById('remarkTargetLabel');
+    const targetDd = document.getElementById('remarkTargetDropdown');
+    const avatarEl = document.getElementById('remarkAuthorAvatar');
     const ta = document.getElementById('remarkTextInput');
-    if (!backdrop || !subjEl || !classEl || !dateEl || !selectEl || !ta) return;
+    if (!backdrop || !targetLabelEl || !ta) return;
 
-    subjEl.textContent = SUBJECT_NAME || '—';
-    classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
-    dateEl.textContent = formatDateFull(new Date());
+    const className = CLASS_OBJ ? CLASS_OBJ.name : 'Класс';
+    REMARK_SELECTED_TARGET = 'class';
+    targetLabelEl.textContent = className;
 
-    // Собираем всех учителей по этому предмету и классу (с пустым пунктом по умолчанию)
-    const teacherNames = new Set();
-    if (TEACHER_NAME) teacherNames.add(TEACHER_NAME);
-    ALL_SCHEDULES
-        .filter(s => s.class_id === CLASS_ID && s.grid)
-        .forEach(s => {
-            Object.values(s.grid).forEach(dayGrid => {
-                Object.values(dayGrid || {}).forEach(lesson => {
-                    if (lesson && lesson.subject === SUBJECT_NAME && lesson.teacherName) {
-                        teacherNames.add(lesson.teacherName);
-                    }
-                });
-            });
+    if (avatarEl) {
+        const initials = String(TEACHER_NAME || 'У')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(p => p.charAt(0).toUpperCase())
+            .join('');
+        avatarEl.textContent = initials || 'У';
+    }
+
+    if (targetDd) {
+        let optsHtml = `<button type="button" class="remark-target-option active" data-target-id="class" onclick="selectRemarkTarget('class', '${escapeHtml(className)}', event)">${escapeHtml(className)} (весь класс)</button>`;
+        STUDENTS.forEach(st => {
+            const stName = formatShortName(st.full_name);
+            optsHtml += `<button type="button" class="remark-target-option" data-target-id="${escapeHtml(st.id)}" onclick="selectRemarkTarget('${escapeHtml(st.id)}', '${escapeHtml(stName)}', event)">${escapeHtml(stName)}</button>`;
         });
+        targetDd.innerHTML = optsHtml;
+        targetDd.classList.remove('show');
+    }
 
-    selectEl.innerHTML = '<option value=""></option>';
-    teacherNames.forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        selectEl.appendChild(opt);
-    });
+    clearRemarkAttachment();
+    setRemarkCommentAccess('all');
+    const pop = document.getElementById('remarkCommentPopover');
+    const popBtn = document.getElementById('remarkCommentToggleBtn');
+    if (pop) pop.classList.add('show');
+    if (popBtn) popBtn.classList.add('open');
+    const emojiPop = document.getElementById('remarkEmojiPopover');
+    if (emojiPop) emojiPop.classList.remove('show');
 
     ta.value = '';
     backdrop.classList.add('show');
@@ -4971,25 +5069,35 @@ async function openRemarkModal() {
 function closeRemarkModal() {
     const backdrop = document.getElementById('remarkModalBackdrop');
     if (backdrop) backdrop.classList.remove('show');
+    const dd = document.getElementById('remarkTargetDropdown');
+    if (dd) dd.classList.remove('show');
+    const emojiPop = document.getElementById('remarkEmojiPopover');
+    if (emojiPop) emojiPop.classList.remove('show');
 }
 
 async function submitAdminRemark() {
-    const selectEl = document.getElementById('remarkTeacherSelect');
     const ta = document.getElementById('remarkTextInput');
-    if (!selectEl || !ta) return;
+    if (!ta) return;
 
-    const text = ta.value.trim();
-    if (!text) {
-        showToast('Заполните описание замечания');
+    let text = ta.value.trim();
+    if (!text && !REMARK_ATTACHED_FILE) {
+        showToast('Введите текст записи или прикрепите файл');
         ta.focus();
         return;
+    }
+
+    if (REMARK_ATTACHED_FILE) {
+        text = (text ? text + '\n' : '') + '📎 ' + REMARK_ATTACHED_FILE.name;
     }
 
     const now = Date.now();
     if (!Array.isArray(JOURNAL.remarks)) JOURNAL.remarks = [];
     JOURNAL.remarks.push({
         id: 'rem_' + now + '_' + Math.floor(Math.random() * 10000),
-        teacher: selectEl.value || '',
+        teacher: TEACHER_NAME || '',
+        target: REMARK_SELECTED_TARGET,
+        allowComments: REMARK_COMMENT_ACCESS === 'all',
+        attachment: REMARK_ATTACHED_FILE ? REMARK_ATTACHED_FILE.name : null,
         dateStr: formatDateFull(new Date(now)),
         text,
         ts: now,
@@ -4999,8 +5107,9 @@ async function submitAdminRemark() {
     closeRemarkModal();
     updateRemarkBadge();
     await saveJournal();
-    showToast('Замечание создано');
+    showToast('Запись отправлена');
 }
+
 
 async function markRemarkFixed(remarkId, labelEl) {
     if (!Array.isArray(JOURNAL.remarks)) return;
