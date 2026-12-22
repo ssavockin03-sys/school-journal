@@ -1771,53 +1771,399 @@ body.history-mode .history-banner {
     display: block;
 }
 
-/* ===================== ЗАМЕЧАНИЯ (ДНЕВНИК.РУ 1 В 1) ===================== */
+/* ===================== ЗАМЕЧАНИЯ / НОВАЯ ЗАПИСЬ (ДНЕВНИК.РУ 1 В 1) ===================== */
 .remark-create-modal {
     width: 100%;
     max-width: 560px;
     background: #FFFFFF;
-    border-radius: 14px;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
-    overflow: hidden;
-    font-family: "Open Sans", 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    border-radius: 4px;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.24);
+    overflow: visible;
+    font-family: "Open Sans", 'Inter', Arial, sans-serif;
     animation: historyPop 0.16s ease-out;
 }
 .remark-create-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px 16px 24px;
-    border-bottom: 1px solid #E5E9F0;
+    padding: 15px 18px 13px 22px;
+    border-bottom: 1px solid #EAECEF;
+    position: relative;
+}
+.remark-create-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 .remark-create-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #0F2B46;
-    letter-spacing: -0.3px;
+    font-size: 18px;
+    font-weight: 400;
+    color: #333333;
+    letter-spacing: -0.2px;
 }
-.remark-create-close {
-    width: 24px;
-    height: 24px;
+.remark-add-target-btn {
+    width: 21px;
+    height: 21px;
     border-radius: 50%;
-    border: none;
-    background: #CBD5E1;
-    color: #FFFFFF;
+    border: 1px solid #59B2E6;
+    background: #FFFFFF;
+    color: #0099E5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    padding: 0;
     transition: background 0.15s ease;
+}
+.remark-add-target-btn:hover {
+    background: #EBF7FD;
+}
+.remark-target-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 22px;
+    min-width: 230px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid #D5DCE2;
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    padding: 4px;
+    z-index: 40;
+    display: none;
+}
+.remark-target-dropdown.show {
+    display: block;
+}
+.remark-target-option {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    color: #333333;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+}
+.remark-target-option:hover {
+    background: #F0F7FC;
+    color: #0099E5;
+}
+.remark-target-option.active {
+    background: #E3F3FC;
+    color: #0088CC;
+    font-weight: 600;
+}
+.remark-header-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    margin-top: -4px;
+}
+.remark-help-btn,
+.remark-create-close {
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    color: #CCCCCC;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease;
     flex-shrink: 0;
 }
+.remark-help-btn:hover,
 .remark-create-close:hover {
-    background: #94A3B8;
+    color: #888888;
 }
 .remark-create-body {
-    padding: 20px 24px 24px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    padding: 16px 20px 18px 20px;
 }
+.remark-post-box {
+    border: 1px solid #DCDFE4;
+    border-radius: 2px;
+    background: #FFFFFF;
+    position: relative;
+}
+.remark-post-top {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 14px 10px 12px;
+    min-height: 112px;
+    gap: 10px;
+}
+.remark-post-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #4A5568 0%, #1E293B 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    user-select: none;
+}
+.remark-post-textarea {
+    flex: 1 1 auto;
+    min-height: 88px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 14px;
+    font-family: inherit;
+    color: #222222;
+    line-height: 1.45;
+    padding: 2px 4px;
+    background: transparent;
+}
+.remark-emoji-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.remark-emoji-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: #9CA3AF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 2px;
+    transition: color 0.15s ease;
+}
+.remark-emoji-btn:hover {
+    color: #6B7280;
+}
+.remark-emoji-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #FFFFFF;
+    border: 1px solid #D5DCE2;
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    padding: 6px;
+    display: none;
+    grid-template-columns: repeat(6, 28px);
+    gap: 2px;
+    z-index: 45;
+}
+.remark-emoji-popover.show {
+    display: grid;
+}
+.remark-emoji-item {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 3px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.remark-emoji-item:hover {
+    background: #F1F5F9;
+}
+.remark-attached-file {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 12px 10px 60px;
+    padding: 5px 10px;
+    background: #F4F7FA;
+    border: 1px solid #E2E8F0;
+    border-radius: 3px;
+    font-size: 12.5px;
+    color: #334155;
+}
+.remark-attached-file.show {
+    display: flex;
+}
+.remark-attached-remove {
+    border: none;
+    background: transparent;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 2px;
+}
+.remark-attached-remove:hover {
+    color: #E11D48;
+}
+.remark-post-footer {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    border-top: 1px solid #EAECEF;
+    height: 44px;
+    background: #FFFFFF;
+}
+.remark-attach-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: #666666;
+}
+.remark-attach-btn:hover .remark-attach-link {
+    text-decoration: underline;
+}
+.remark-attach-link {
+    color: #5C88B8;
+    font-weight: 400;
+}
+.remark-attach-size {
+    color: #999999;
+    font-size: 13px;
+}
+.remark-footer-right {
+    display: inline-flex;
+    align-items: stretch;
+    position: relative;
+}
+.remark-comment-btn {
+    width: 44px;
+    height: 100%;
+    border: none;
+    border-left: 1px solid #EAECEF;
+    background: transparent;
+    color: #59B2E6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s ease;
+}
+.remark-comment-btn:hover,
+.remark-comment-btn.open {
+    background: #F5FAFE;
+}
+.remark-comment-popover {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: -18px;
+    width: 158px;
+    background: #FFFFFF;
+    border: 1px solid #C8D1D9;
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    padding: 11px 14px 12px 14px;
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+}
+.remark-comment-popover.show {
+    display: flex;
+}
+.remark-comment-popover::before {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: 33px;
+    width: 11px;
+    height: 11px;
+    background: #FFFFFF;
+    border-right: 1px solid #C8D1D9;
+    border-bottom: 1px solid #C8D1D9;
+    transform: rotate(45deg);
+}
+.remark-comment-pop-title {
+    font-size: 12.5px;
+    line-height: 1.25;
+    color: #8C959E;
+    margin-bottom: 1px;
+}
+.remark-radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    color: #333333;
+    cursor: pointer;
+    user-select: none;
+}
+.remark-radio-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid #C4CCD4;
+    background: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+.remark-radio-option.selected .remark-radio-circle {
+    border-color: #0099E5;
+    background: #0099E5;
+}
+.remark-radio-option.selected .remark-radio-circle::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+.remark-cancel-btn {
+    height: 100%;
+    padding: 0 18px;
+    border: none;
+    border-left: 1px solid #EAECEF;
+    background: #FFFFFF;
+    color: #333333;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.remark-cancel-btn:hover {
+    background: #F5F7F9;
+}
+.remark-submit-btn {
+    height: 100%;
+    padding: 0 22px;
+    background: #00AEEF;
+    border: none;
+    border-radius: 0;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.remark-submit-btn:hover {
+    background: #009AD6;
+}
+
+/* Вспомогательные классы для старого модального окна «Запись класса», которое делит общие классы */
 .remark-form-row {
     display: grid;
     grid-template-columns: 155px 1fr;
@@ -1850,43 +2196,22 @@ body.history-mode .history-banner {
     font-family: inherit;
     color: #1E293B;
     outline: none;
-    transition: border-color 0.15s ease;
 }
 .remark-form-select {
     height: 38px;
     padding: 0 12px;
-    cursor: pointer;
 }
 .remark-form-textarea {
     min-height: 92px;
     padding: 10px 12px;
     resize: vertical;
-    line-height: 1.4;
-}
-.remark-form-select:focus,
-.remark-form-textarea:focus {
-    border-color: #2B7DE9;
 }
 .remark-create-footer {
     display: flex;
     justify-content: flex-end;
     margin-top: 4px;
 }
-.remark-submit-btn {
-    padding: 9px 26px;
-    background: #2B7DE9;
-    border: none;
-    border-radius: 8px;
-    color: #FFFFFF;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-.remark-submit-btn:hover {
-    background: #1D6AD6;
-}
+
 
 /* ===================== НИЖНИЙ ВИДЖЕТ «ЗАМЕЧАНИЯ» У ЧАТА ===================== */
 .remarks-dock-tab {
