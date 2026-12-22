@@ -260,143 +260,156 @@ const DB = {
         if (this._pendingMarkTasks.size === 0) return;
         if (this._flushInFlight && !useKeepalive) return;
 
-        const batch = Array.from(this._pendingMarkTasks.values());
-        this._pendingMarkTasks.clear();
         this._flushInFlight = true;
-
         try {
-            ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
-            const nowIso = new Date().toISOString();
+            while (this._pendingMarkTasks.size > 0) {
+                const batch = Array.from(this._pendingMarkTasks.values());
+                this._pendingMarkTasks.clear();
 
-            const lessonsMap = new Map();
-            const worksMap = new Map();
-            const markUpserts = [];
-            const markDeletes = [];
-            const attUpserts = [];
-            const attDeletes = [];
+                ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
+                const nowIso = new Date().toISOString();
 
-            batch.forEach(item => {
-                const ids = buildV2Ids(item.classId, item.subjectId, item.cellKey);
-                if (!ids.dateStr) return;
-                const { dateStr, lessonNum, workIdx, lessonId, workId } = ids;
+                const lessonsMap = new Map();
+                const worksMap = new Map();
+                const markUpsertsMap = new Map();
+                const markDeletesSet = new Set();
+                const attUpsertsMap = new Map();
+                const attDeletesSet = new Set();
 
-                if (!this._ensuredLessons.has(lessonId)) {
-                    lessonsMap.set(lessonId, {
-                        id: lessonId,
-                        class_id: item.classId,
-                        subject_id: item.subjectId,
-                        lesson_date: dateStr,
-                        lesson_num: lessonNum,
-                        is_conducted: true,
-                        updated_at: nowIso
-                    });
-                }
-                if (!this._ensuredWorks.has(workId)) {
-                    worksMap.set(workId, {
-                        id: workId,
-                        lesson_id: lessonId,
-                        class_id: item.classId,
-                        subject_id: item.subjectId,
-                        work_index: workIdx,
-                        work_type: 'ОТВ',
-                        description: '',
-                        updated_at: nowIso
-                    });
-                }
+                batch.forEach(item => {
+                    const ids = buildV2Ids(item.classId, item.subjectId, item.cellKey);
+                    if (!ids.dateStr) return;
+                    const { dateStr, lessonNum, workIdx, lessonId, workId } = ids;
 
-                const up = String(item.rawValue || '').toUpperCase().trim();
-                const attMatch = up.match(/^(СП|Н(?!З)|О|Б|П)/);
-                const attStatus = attMatch ? attMatch[0] : '';
-                const cleanGrade = up.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+                    if (!this._ensuredLessons.has(lessonId)) {
+                        lessonsMap.set(lessonId, {
+                            id: lessonId,
+                            class_id: item.classId,
+                            subject_id: item.subjectId,
+                            lesson_date: dateStr,
+                            lesson_num: lessonNum,
+                            is_conducted: true,
+                            updated_at: nowIso
+                        });
+                    }
+                    if (!this._ensuredWorks.has(workId)) {
+                        worksMap.set(workId, {
+                            id: workId,
+                            lesson_id: lessonId,
+                            class_id: item.classId,
+                            subject_id: item.subjectId,
+                            work_index: workIdx,
+                            work_type: 'ОТВ',
+                            description: '',
+                            updated_at: nowIso
+                        });
+                    }
 
-                const attId = lessonId + '__' + item.studentId;
-                if (attStatus) {
-                    attUpserts.push({
-                        id: attId,
-                        lesson_id: lessonId,
-                        class_id: item.classId,
-                        subject_id: item.subjectId,
-                        student_id: item.studentId,
-                        status: attStatus,
-                        updated_by: item.authorName,
-                        updated_at: nowIso
-                    });
-                } else {
-                    attDeletes.push(attId);
-                }
+                    const up = String(item.rawValue || '').toUpperCase().trim();
+                    const attMatch = up.match(/^(СП|Н(?!З)|О|Б|П)/);
+                    const attStatus = attMatch ? attMatch[0] : '';
+                    const cleanGrade = up.replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
 
-                const markId = workId + '__' + item.studentId;
-                if (cleanGrade) {
-                    markUpserts.push({
-                        id: markId,
-                        work_id: workId,
-                        lesson_id: lessonId,
-                        class_id: item.classId,
-                        subject_id: item.subjectId,
-                        student_id: item.studentId,
-                        value: cleanGrade,
-                        updated_by: item.authorName,
-                        updated_at: nowIso
-                    });
-                } else {
-                    markDeletes.push(markId);
-                }
-            });
+                    const attId = lessonId + '__' + item.studentId;
+                    if (attStatus) {
+                        attDeletesSet.delete(attId);
+                        attUpsertsMap.set(attId, {
+                            id: attId,
+                            lesson_id: lessonId,
+                            class_id: item.classId,
+                            subject_id: item.subjectId,
+                            student_id: item.studentId,
+                            status: attStatus,
+                            updated_by: item.authorName,
+                            updated_at: nowIso
+                        });
+                    } else if (!attUpsertsMap.has(attId)) {
+                        attDeletesSet.add(attId);
+                    }
 
-            const sendBatch = (url, method, bodyObj, prefer = '') => {
-                const headers = prefer ? { ...SB_HEADERS, 'Prefer': prefer } : SB_HEADERS;
-                if (useKeepalive) {
-                    return fetch(SUPABASE_URL, {
-                        method: 'POST',
-                        keepalive: true,
-                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                        body: JSON.stringify({
-                            path: url.slice(SUPABASE_URL.length),
-                            method,
-                            key: SUPABASE_KEY,
-                            prefer,
-                            body: bodyObj ? JSON.stringify(bodyObj) : undefined
-                        })
-                    }).catch(() => {});
-                }
-                return sbFetch(url, {
-                    method,
-                    headers,
-                    body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                    const markId = workId + '__' + item.studentId;
+                    if (cleanGrade) {
+                        markDeletesSet.delete(markId);
+                        markUpsertsMap.set(markId, {
+                            id: markId,
+                            work_id: workId,
+                            lesson_id: lessonId,
+                            class_id: item.classId,
+                            subject_id: item.subjectId,
+                            student_id: item.studentId,
+                            value: cleanGrade,
+                            updated_by: item.authorName,
+                            updated_at: nowIso
+                        });
+                    } else {
+                        markUpsertsMap.delete(markId);
+                        markDeletesSet.add(markId);
+                    }
                 });
-            };
 
-            if (lessonsMap.size > 0) {
-                const arr = Array.from(lessonsMap.values());
-                const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
-                if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
-            }
-            if (worksMap.size > 0) {
-                const arr = Array.from(worksMap.values());
-                const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
-                if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
-            }
-            if (markUpserts.length > 0) {
-                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', markUpserts, 'resolution=merge-duplicates');
-            }
-            if (markDeletes.length > 0) {
-                const inList = markDeletes.map(id => `"${id}"`).join(',');
-                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null);
-            }
-            if (attUpserts.length > 0) {
-                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', attUpserts, 'resolution=merge-duplicates');
-            }
-            if (attDeletes.length > 0) {
-                const inList = attDeletes.map(id => `"${id}"`).join(',');
-                await sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null);
+                const sendBatch = (url, method, bodyObj, prefer = '') => {
+                    const headers = prefer ? { ...SB_HEADERS, 'Prefer': prefer } : SB_HEADERS;
+                    if (useKeepalive) {
+                        return fetch(SUPABASE_URL, {
+                            method: 'POST',
+                            keepalive: true,
+                            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                            body: JSON.stringify({
+                                path: url.slice(SUPABASE_URL.length),
+                                method,
+                                key: SUPABASE_KEY,
+                                prefer,
+                                body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                            })
+                        }).catch(() => {});
+                    }
+                    return sbFetch(url, {
+                        method,
+                        headers,
+                        body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                    });
+                };
+
+                const setupPromises = [];
+                if (lessonsMap.size > 0) {
+                    const arr = Array.from(lessonsMap.values());
+                    setupPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates')
+                            .then(res => { if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id)); })
+                    );
+                }
+                if (worksMap.size > 0) {
+                    const arr = Array.from(worksMap.values());
+                    setupPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates')
+                            .then(res => { if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id)); })
+                    );
+                }
+                if (!useKeepalive && setupPromises.length > 0) {
+                    await Promise.all(setupPromises);
+                }
+
+                const dataPromises = [];
+                if (markUpsertsMap.size > 0) {
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
+                }
+                if (markDeletesSet.size > 0) {
+                    const inList = Array.from(markDeletesSet).map(id => `"${id}"`).join(',');
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
+                }
+                if (attUpsertsMap.size > 0) {
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
+                }
+                if (attDeletesSet.size > 0) {
+                    const inList = Array.from(attDeletesSet).map(id => `"${id}"`).join(',');
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
+                }
+                await Promise.all([...(useKeepalive ? setupPromises : []), ...dataPromises]);
             }
         } catch (e) {
             console.error('flushPendingMarksV2 error:', e);
         } finally {
             this._flushInFlight = false;
-            if (this._pendingMarkTasks.size > 0) {
-                this.flushPendingMarksV2(useKeepalive);
-            }
         }
     },
 
