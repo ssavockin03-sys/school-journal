@@ -948,36 +948,28 @@ body.plain-grades .status-letter {
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
 /* Три точки в ячейке типа работы (в спокойном состоянии — на 2% темнее, при нажатии — белые, с шагом 4px) */
-.marks-table thead tr:nth-child(2) th.col-date::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 2.5px;
-    height: 10.5px;
+.marks-table thead tr:nth-child(2) th.col-date {
     background-image:
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
-        radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px);
-    background-size: 2.5px 2.5px;
-    background-position: 0 0, 0 4px, 0 8px;
-    background-repeat: no-repeat;
-    pointer-events: none;
+        radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px) !important;
+    background-size: 2.5px 2.5px !important;
+    background-position: right 4px top 4px, right 4px top 8px, right 4px top 12px !important;
+    background-repeat: no-repeat !important;
 }
 
 
 /* Активная ячейка типа работы ПРИ НАЖАТИИ */
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open {
-    background: #2B7DE9 !important;
+    background-color: #2B7DE9 !important;
     color: #FFFFFF !important;
     font-weight: 600 !important;
-}
-.marks-table thead tr:nth-child(2) th.col-date.type-cell-open::after {
     background-image:
         radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px),
         radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px);
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px) !important;
 }
+
 
 
 
