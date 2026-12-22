@@ -1378,14 +1378,33 @@ async function init() {
     CURRENT_DATE = date;
     WEEK_MONDAY = getMondayOfWeek(CURRENT_DATE);
 
-    const [classes, subjects, teachers, allStudents, schedules, periodDocs] = await Promise.all([
+    const [classes, subjects, teachers, allStudents, schedules, periodDocs, allJournals] = await Promise.all([
         DB.getAll('classes'),
         DB.getAll('subjects'),
         DB.getAll('teachers').catch(() => []),
         DB.getAll('students'),
         DB.getAll('class_schedules'),
-        DB.getAll('educational_periods').catch(() => [])
+        DB.getAll('educational_periods').catch(() => []),
+        DB.getAll('journals').catch(() => [])
     ]);
+
+    (allJournals || []).forEach(rec => {
+        if (!rec || String(rec.class_id) !== String(CLASS_ID) || !rec.subject_id) return;
+        const ts = normalizeTimestampsMap(rec.grade_timestamps);
+        syncMaxGradeTs(ts);
+        JOURNALS_BY_SUBJECT[rec.subject_id] = {
+            grades: normalizeGradesMap(rec.grades),
+            lessons: normalizeLessonsMap(rec.lessons),
+            qtrGrades: normalizeQtrMap(rec.qtr_grades),
+            lessonTypes: normalizeTypesMap(rec.lesson_types),
+            gradeTimestamps: ts,
+            gradeHistory: normalizeHistoryMap(rec.lessons),
+            remarks: normalizeRemarksList(rec.lessons),
+            workDescriptions: normalizeWorkDescMap(rec.lessons),
+            classRecords: normalizeClassRecordsList(rec.lessons)
+        };
+    });
+
 
     ALL_CLASSES = classes;
     ALL_SUBJECTS = subjects;
