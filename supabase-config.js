@@ -223,7 +223,7 @@ const DB = {
 
             const res = await sbFetch(`${SUPABASE_URL}/rest/v1/journals`, {
                 method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+                headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
                 body: JSON.stringify({
                     id: compositeId,
                     class_id: classId,
@@ -231,18 +231,18 @@ const DB = {
                     data: fullData,
                     updated_at: nowIso
                 })
-            });
-            if (!res.ok) return null;
-
-            const delUrl = `${SUPABASE_URL}/rest/v1/journals?class_id=eq.${encodeURIComponent(classId)}&subject_id=eq.${encodeURIComponent(subjectId)}&id=neq.${encodeURIComponent(compositeId)}`;
-            sbFetch(delUrl, { method: 'DELETE', headers: SB_HEADERS }).catch(() => {});
-
+            }, 12000, 3);
+            if (!res.ok) {
+                console.error('DB.upsertJournal HTTP', res.status);
+                return null;
+            }
             return fullData;
         } catch (e) {
             console.error('DB.upsertJournal:', e);
             return null;
         }
     }
+
 };
 window.DB = DB;
 
