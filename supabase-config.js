@@ -98,21 +98,35 @@ const DB = {
 
         const isV2 = table.startsWith('v2_');
         const selectCols = isV2 ? '*' : 'id,data,updated_at';
-        const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?select=${selectCols}`, {
-            method: 'GET',
-            headers: SB_HEADERS
-        });
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status} при чтении ${table}`);
+        const pageSize = 1000;
+        let offset = 0;
+        let allRows = [];
+
+        while (true) {
+            const sep = '?';
+            const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}${sep}select=${selectCols}&limit=${pageSize}&offset=${offset}`;
+            const res = await sbFetch(url, {
+                method: 'GET',
+                headers: SB_HEADERS
+            });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} при чтении ${table}`);
+            }
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) break;
+            allRows = allRows.concat(rows);
+            if (rows.length < pageSize) break;
+            offset += pageSize;
         }
-        const rows = await res.json();
+
         const list = isV2
-            ? (rows || [])
-            : (rows || []).map(r => ({ ...(r.data || {}), id: r.id }));
+            ? allRows
+            : allRows.map(r => ({ ...(r.data || {}), id: r.id }));
 
         _shortCache.set(table, { ts: Date.now(), data: list });
         return list;
     },
+
 
     async getAll(table) {
         try {
