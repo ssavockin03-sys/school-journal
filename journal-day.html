@@ -1583,3 +1583,613 @@ async function buildLessonsForDay(isoStr) {
     }
     return result;
 }
+async function init() {
+    const { classId, date } = getUrlParams();
+    if (!classId) {
+        showEmpty('Не задан класс', 'В URL отсутствует параметр class.');
+        return;
+    }
+    CLASS_ID = classId;
+    CURRENT_DATE = date;
+
+    const [classes, subjects, teachers, allStudents, schedules, periodDocs] = await Promise.all([
+        DB.getAll('classes'),
+        DB.getAll('subjects'),
+        DB.getAll('teachers').catch(() => []),
+        DB.getAll('students'),
+        DB.getAll('class_schedules'),
+        DB.getAll('educational_periods').catch(() => [])
+    ]);
+
+    ALL_CLASSES = classes;
+    ALL_SUBJECTS = subjects;
+    ALL_TEACHERS = teachers;
+    ALL_SCHEDULES = schedules;
+
+    CLASS_OBJ = classes.find(c => c.id === CLASS_ID);
+    if (!CLASS_OBJ) {
+        showEmpty('Класс не найден', 'В базе данных нет класса с указанным ID.');
+        return;
+    }
+
+    const classTeacherObj = teachers.find(t => String(t.id) === String(CLASS_OBJ.teacher_id));
+    CLASS_TEACHER_NAME = classTeacherObj ? formatShortTeacherFio(classTeacherObj.full_name) : '—';
+    TEACHER_NAME = classTeacherObj ? (classTeacherObj.full_name || '') : 'Учитель';
+
+    STUDENTS = allStudents
+        .filter(s => s.class_id === CLASS_ID)
+        .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || '', 'ru'));
+
+    const periodDoc = periodDocs[0] || null;
+    PERIODS = periodDoc ? (periodDoc.periods || []) : [];
+
+    renderHeader();
+
+    if (STUDENTS.length === 0) {
+        showEmpty('В классе нет учеников', 'Добавьте учеников в этот класс через панель администратора.');
+        return;
+    }
+
+    DAY_LESSONS = await buildLessonsForDay(CURRENT_DATE);
+    if (DAY_LESSONS.length === 0) {
+        showEmpty('На этот день уроков нет', 'В расписании класса на ' + formatDateWithYearRu(CURRENT_DATE) + ' занятия не назначены.');
+        return;
+    }
+
+    const mc = document.getElementById('mainContent');
+    if (mc) mc.style.display = '';
+    const es = document.getElementById('emptyState');
+    if (es) es.style.display = 'none';
+
+    renderMainTable();
+    safeCall(fillFillers);
+    requestAnimationFrame(() => {
+        safeCall(fillFillers);
+    });
+
+    setupObservers();
+    document.title = 'Журнал за день · ' + CLASS_OBJ.name + ' (' + formatDateWithYearRu(CURRENT_DATE) + ')';
+
+    setTimeout(() => {
+        try { runLoadingSequence(); } catch (e) { console.warn('[loading]', e); }
+    }, 0);
+}
+
+let journalObserver = null;
+function setupObservers() {
+    if (typeof ResizeObserver === 'undefined') return;
+    const journalScroll = document.getElementById('journalScroll');
+    if (journalScroll) {
+        if (journalObserver) journalObserver.disconnect();
+        journalObserver = new ResizeObserver(() => {
+            safeCall(fillFillers);
+        });
+        journalObserver.observe(journalScroll);
+    }
+}
+
+function renderHeader() {
+    const elClass = document.getElementById('classDropdownName');
+    const elNav = document.getElementById('navChain');
+    const elDate = document.getElementById('dayDateLabel');
+    const elDateInput = document.getElementById('dayDateInput');
+    const elTeacher = document.getElementById('classTeacherLabel');
+
+    if (elClass) elClass.textContent = CLASS_OBJ.name;
+    if (elNav) elNav.textContent = CLASS_OBJ.name;
+    if (elDate) elDate.textContent = formatDateWithYearRu(CURRENT_DATE);
+    if (elDateInput) elDateInput.value = CURRENT_DATE;
+    if (elTeacher) elTeacher.textContent = CLASS_TEACHER_NAME || '—';
+
+    renderClassDropdownMenu();
+}
+
+function renderClassDropdownMenu() {
+    const menu = document.getElementById('classDropdownMenu');
+    if (!menu) return;
+    menu.innerHTML = '';
+    ALL_CLASSES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dropdown-menu-item' + (c.id === CLASS_ID ? ' active' : '');
+        btn.textContent = c.name;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (c.id === CLASS_ID) return;
+            window.location.href = 'journal-day.html?class=' + encodeURIComponent(c.id) + '&date=' + encodeURIComponent(CURRENT_DATE);
+        });
+        menu.appendChild(btn);
+    });
+}
+
+function toggleClassDropdown(e) {
+    e.stopPropagation();
+    const dd = document.getElementById('classDropdown');
+    if (!dd) return;
+    const isOpen = dd.classList.contains('open');
+    closeAllDropdowns();
+    if (!isOpen) dd.classList.add('open');
+}
+
+function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+}
+document.addEventListener('click', closeAllDropdowns);
+
+function onDayDateChange(newIso) {
+    if (!newIso || newIso === CURRENT_DATE) return;
+    window.location.href = 'journal-day.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(newIso);
+}
+/* ===================== РЕЖИМ ИСТОРИИ ИЗМЕНЕНИЙ ===================== */
+let HISTORY_MODE = false;
+
+function toggleHistoryMode() {
+    HISTORY_MODE = !HISTORY_MODE;
+    document.body.classList.toggle('history-mode', HISTORY_MODE);
+    const btn = document.getElementById('btnHistoryMode');
+    if (btn) btn.classList.toggle('history-active', HISTORY_MODE);
+    if (HISTORY_MODE && document.activeElement && document.activeElement.tagName === 'INPUT') {
+        document.activeElement.blur();
+    }
+    showToast(HISTORY_MODE ? 'Режим истории просмотра включён' : 'Режим истории просмотра выключен');
+}
+
+function recordGradeHistory(jData, studentId, cellKey, prevVal, newVal, authorName) {
+    const oldStr = String(prevVal || '').trim().toUpperCase();
+    const newStr = String(newVal || '').trim().toUpperCase();
+    if (oldStr === newStr) return;
+    if (!jData.gradeHistory) jData.gradeHistory = {};
+    if (!jData.gradeHistory[studentId]) jData.gradeHistory[studentId] = {};
+    if (!Array.isArray(jData.gradeHistory[studentId][cellKey])) {
+        jData.gradeHistory[studentId][cellKey] = [];
+    }
+    const list = jData.gradeHistory[studentId][cellKey];
+    if (list.length === 0 && oldStr !== '') {
+        const oldTs = (jData.gradeTimestamps && jData.gradeTimestamps[studentId])
+            ? jData.gradeTimestamps[studentId][cellKey]
+            : null;
+        list.push({
+            val: oldStr,
+            prev: '',
+            ts: oldTs || null,
+            author: authorName || TEACHER_NAME || 'Учитель'
+        });
+    }
+    list.push({
+        val: newStr,
+        prev: oldStr,
+        ts: Date.now(),
+        author: authorName || TEACHER_NAME || 'Учитель'
+    });
+}
+
+function formatHistoryDateTime(ts) {
+    if (!ts) return { date: 'Дата не зафиксирована', time: 'ранее' };
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return { date: 'Дата не зафиксирована', time: '' };
+    const date = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return { date, time };
+}
+
+function openCellHistoryModal(subjectId, studentId, cellKey, contextTitle) {
+    const backdrop = document.getElementById('historyModalBackdrop');
+    const metaEl = document.getElementById('historyModalMeta');
+    const bodyEl = document.getElementById('historyModalBody');
+    if (!backdrop || !metaEl || !bodyEl) return;
+
+    const jData = JOURNALS_BY_SUBJECT[subjectId];
+    const student = STUDENTS.find(s => String(s.id) === String(studentId));
+    const studentName = student ? (student.full_name || formatShortName(student.full_name)) : 'Ученик';
+    const currentVal = (jData && jData.grades[studentId] && jData.grades[studentId][cellKey]) || '';
+
+    metaEl.innerHTML =
+        '<div>Ученик: <strong>' + escapeHtml(studentName) + '</strong></div>' +
+        '<div>Ячейка: <strong>' + escapeHtml(contextTitle) + '</strong></div>';
+
+    let entries = [];
+    if (jData && jData.gradeHistory && jData.gradeHistory[studentId] && Array.isArray(jData.gradeHistory[studentId][cellKey])) {
+        entries = [...jData.gradeHistory[studentId][cellKey]];
+    }
+
+    if (entries.length === 0 && currentVal) {
+        const fallbackTs = (jData && jData.gradeTimestamps && jData.gradeTimestamps[studentId])
+            ? jData.gradeTimestamps[studentId][cellKey]
+            : null;
+        entries.push({
+            val: currentVal,
+            prev: '',
+            ts: fallbackTs || null,
+            author: TEACHER_NAME || 'Учитель'
+        });
+    }
+
+    if (entries.length === 0) {
+        bodyEl.innerHTML = '<div class="history-no-data">В эту ячейку ещё не выставлялись значения</div>';
+    } else {
+        entries.reverse();
+        const html = entries.map((item, idx) => {
+            const dt = formatHistoryDateTime(item.ts);
+            let actionLabel = '';
+            if (!item.val) {
+                actionLabel = 'Значение удалено' + (item.prev ? ' (было «' + escapeHtml(item.prev) + '»)' : '');
+            } else if (item.prev) {
+                actionLabel = 'Изменено с «' + escapeHtml(item.prev) + '»';
+            } else {
+                actionLabel = idx === entries.length - 1 ? 'Выставлено значение' : 'Установлено значение';
+            }
+            const badgeHtml = item.val
+                ? makeGradeDisplay(item.val)
+                : '<span class="history-empty-val">пусто</span>';
+
+            return '<div class="history-item">' +
+                '<div class="history-item-left">' +
+                    '<div class="history-badge-slot">' + badgeHtml + '</div>' +
+                    '<div>' +
+                        '<div class="history-item-action">' + actionLabel + '</div>' +
+                        '<div class="history-item-author">' + escapeHtml(item.author || 'Учитель') + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="history-item-time">' +
+                    escapeHtml(dt.date) +
+                    '<span>' + escapeHtml(dt.time) + '</span>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+        bodyEl.innerHTML = '<div class="history-timeline">' + html + '</div>';
+    }
+
+    backdrop.classList.add('show');
+}
+
+function closeHistoryModal() {
+    const backdrop = document.getElementById('historyModalBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
+/* ===================== РЕНДЕР ТАБЛИЦЫ УРОКОВ ДНЯ ===================== */
+const IMPORTANT_LESSON_TYPES = new Set([
+    'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
+    'ККР', 'К/Р', 'КД', 'Л/Р', 'О', 'ПР', 'С/Р', 'СОЧ', 'ТЕСТ'
+]);
+
+function extractAttendancePrefix(val) {
+    if (!val) return '';
+    const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
+    return m ? m[0] : '';
+}
+
+function getLessonAttendanceForStudent(jData, studentId, workKeys) {
+    const sg = (jData && jData.grades && jData.grades[studentId]) || {};
+    for (const wk of workKeys) {
+        const p = extractAttendancePrefix(sg[wk] || '');
+        if (p) return p;
+    }
+    return '';
+}
+
+function stripAttendancePrefix(val) {
+    if (!val) return '';
+    return String(val).toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+}
+
+function renderMainTable() {
+    const mRow = document.getElementById('mRow');
+    const sRow = document.getElementById('sRow');
+    const jBody = document.getElementById('jBody');
+    const fioBody = document.getElementById('fioBody');
+    if (!mRow || !sRow || !jBody || !fioBody) return;
+
+    mRow.innerHTML = '';
+    sRow.innerHTML = '';
+    jBody.innerHTML = '';
+    fioBody.innerHTML = '';
+
+    // 1. Левая колонка ФИО учеников
+    STUDENTS.forEach((student, sIdx) => {
+        const shortName = formatShortName(student.full_name);
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.style.cursor = 'pointer';
+        td.innerHTML =
+            '<span class="student-number-text">' + (sIdx + 1) + '</span>' +
+            '<span class="student-name-text">' + escapeHtml(shortName) + '</span>';
+        td.appendChild(createStudentChatBtn(student));
+        td.addEventListener('click', () => {
+            window.location.href = 'student-view.html?id=' + encodeURIComponent(student.id);
+        });
+        tr.appendChild(td);
+        fioBody.appendChild(tr);
+    });
+
+    // 2. Верхняя и нижняя строки шапки по урокам дня
+    let globalColIdx = 0;
+    const flatColumns = [];
+
+    DAY_LESSONS.forEach((lesson) => {
+        const jData = JOURNALS_BY_SUBJECT[lesson.subjectId];
+        const baseSlotKey = lesson.baseGradeKey + '_0';
+        const isConducted = Boolean(jData && jData.lessons[baseSlotKey] && jData.lessons[baseSlotKey].conducted);
+
+        const thGroup = document.createElement('th');
+        thGroup.className = 'col-lesson-header';
+        thGroup.colSpan = 1 + lesson.workKeys.length;
+        thGroup.dataset.baseGradeKey = lesson.baseGradeKey;
+        thGroup.dataset.subjectId = lesson.subjectId;
+
+        const topWrap = document.createElement('div');
+        topWrap.className = 'lesson-header-top';
+
+        const link = document.createElement('a');
+        link.className = 'lesson-num-link';
+        link.textContent = lesson.lessonNum + ' урок';
+        link.title = 'Открыть страницу урока: ' + lesson.subjectName;
+        link.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLessonPage(lesson);
+        });
+
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'lesson-conducted-cb' + (isConducted ? ' checked' : '');
+        cb.title = isConducted ? 'Урок проведён' : 'Отметить, что урок проведён';
+        cb.innerHTML = '<svg viewBox="0 0 12 12"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"/></svg>';
+        cb.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            await toggleLessonConducted(lesson, cb);
+        });
+
+        topWrap.appendChild(link);
+        topWrap.appendChild(cb);
+
+        const subjSpan = document.createElement('span');
+        subjSpan.className = 'lesson-subject-name';
+        subjSpan.textContent = lesson.subjectName;
+        subjSpan.title = lesson.subjectName;
+
+        thGroup.appendChild(topWrap);
+        thGroup.appendChild(subjSpan);
+        mRow.appendChild(thGroup);
+
+        // Вторая строка шапки: колонка «ПР»
+        const thPr = document.createElement('th');
+        thPr.className = 'col-pr col-pr-header';
+        thPr.textContent = 'ПР';
+        thPr.title = 'Присутствие на уроке (Н, Б, П, О, СП)';
+        thPr.dataset.colIdx = String(globalColIdx);
+        sRow.appendChild(thPr);
+
+        flatColumns.push({ kind: 'pr', colIdx: globalColIdx, lesson });
+        globalColIdx++;
+
+        // Вторая строка шапки: колонки работ на уроке (_0, _1, ...)
+        lesson.workKeys.forEach((wk) => {
+            const abbr = (jData && jData.lessonTypes[wk]) || 'ОТВ';
+            const desc = (jData && jData.workDescriptions && jData.workDescriptions[wk]) || '';
+            const thWork = document.createElement('th');
+            thWork.className = 'col-date type-lesson-col';
+            thWork.dataset.gradeKey = wk;
+            thWork.dataset.subjectId = lesson.subjectId;
+            thWork.dataset.baseGradeKey = lesson.baseGradeKey;
+            thWork.dataset.colIdx = String(globalColIdx);
+            if (IMPORTANT_LESSON_TYPES.has(abbr.toUpperCase())) {
+                thWork.classList.add('col-important-header');
+            }
+            thWork.textContent = abbr;
+            thWork.title = desc ? (abbr + ' — ' + desc) : 'Нажмите, чтобы выбрать тип работы';
+            thWork.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLessonTypePopup(e.currentTarget, lesson.subjectId, wk, lesson.baseGradeKey);
+            });
+            sRow.appendChild(thWork);
+
+            flatColumns.push({ kind: 'work', colIdx: globalColIdx, lesson, gradeKey: wk });
+            globalColIdx++;
+        });
+    });
+
+    // 3. Тело таблицы (строки учеников)
+    STUDENTS.forEach((student) => {
+        const tr = document.createElement('tr');
+
+        flatColumns.forEach((col) => {
+            const jData = JOURNALS_BY_SUBJECT[col.lesson.subjectId];
+            if (col.kind === 'pr') {
+                const prVal = getLessonAttendanceForStudent(jData, student.id, col.lesson.workKeys);
+                const td = document.createElement('td');
+                td.className = 'col-pr';
+                td.dataset.col = String(col.colIdx);
+                td.dataset.subjectId = col.lesson.subjectId;
+                td.dataset.baseGradeKey = col.lesson.baseGradeKey;
+                td.innerHTML =
+                    '<div class="focus-outline"></div>' +
+                    '<div class="grade-cell">' +
+                        '<div class="display-layer" style="width:100%;height:100%;pointer-events:none;">' +
+                            makePrDisplay(prVal) +
+                        '</div>' +
+                        '<input type="text" value="' + escapeHtml(prVal) + '"' +
+                            ' onfocus="hl(this, ' + col.colIdx + ', true); this.style.color=\'#1E293B\';"' +
+                            ' onblur="hl(this, ' + col.colIdx + ', false); this.style.color=\'transparent\';"' +
+                            ' onkeydown="handleGradeKeydown(event, this)"' +
+                            ' onchange="upPr(\'' + student.id + '\', \'' + col.lesson.subjectId + '\', \'' + col.lesson.baseGradeKey + '\', this)">' +
+                    '</div>';
+                tr.appendChild(td);
+            } else {
+                const rawVal = (jData && jData.grades[student.id] && jData.grades[student.id][col.gradeKey]) || '';
+                const workOnlyVal = stripAttendancePrefix(rawVal);
+                const abbr = ((jData && jData.lessonTypes[col.gradeKey]) || 'ОТВ').toUpperCase();
+                const td = document.createElement('td');
+                td.className = 'col-date';
+                td.dataset.col = String(col.colIdx);
+                td.dataset.subjectId = col.lesson.subjectId;
+                td.dataset.gradeKey = col.gradeKey;
+                td.dataset.baseGradeKey = col.lesson.baseGradeKey;
+                if (IMPORTANT_LESSON_TYPES.has(abbr)) {
+                    td.classList.add('col-important-type');
+                }
+                td.innerHTML =
+                    '<div class="focus-outline"></div>' +
+                    '<div class="grade-cell">' +
+                        '<div class="display-layer" style="width:100%;height:100%;pointer-events:none;">' +
+                            makeGradeDisplay(workOnlyVal) +
+                        '</div>' +
+                        '<input type="text" value="' + escapeHtml(workOnlyVal) + '"' +
+                            ' onfocus="hl(this, ' + col.colIdx + ', true); this.style.color=\'#1E293B\';"' +
+                            ' onblur="hl(this, ' + col.colIdx + ', false); this.style.color=\'transparent\';"' +
+                            ' onkeydown="handleGradeKeydown(event, this)"' +
+                            ' onchange="upg(\'' + student.id + '\', \'' + col.lesson.subjectId + '\', \'' + col.gradeKey + '\', this)">' +
+                    '</div>';
+                tr.appendChild(td);
+            }
+        });
+
+        jBody.appendChild(tr);
+    });
+
+    safeCall(fillStudentFillers);
+}
+/* ===================== ВВОД ПРИСУТСТВИЯ (ПР) И ОЦЕНОК ===================== */
+const _saveInProgressBySubj = {};
+const _savePendingBySubj = {};
+
+function enqueueSaveSubjectJournal(subjectId) {
+    if (_saveInProgressBySubj[subjectId]) {
+        _savePendingBySubj[subjectId] = true;
+        return;
+    }
+    _saveInProgressBySubj[subjectId] = true;
+    saveSubjectJournal(subjectId)
+        .catch(e => console.warn('enqueueSaveSubjectJournal error:', e))
+        .finally(() => {
+            _saveInProgressBySubj[subjectId] = false;
+            if (_savePendingBySubj[subjectId]) {
+                _savePendingBySubj[subjectId] = false;
+                enqueueSaveSubjectJournal(subjectId);
+            }
+        });
+}
+
+async function saveSubjectJournal(subjectId) {
+    const jData = JOURNALS_BY_SUBJECT[subjectId];
+    if (!jData) return;
+
+    const cleanGrades = {};
+    Object.keys(jData.grades || {}).forEach(sid => {
+        const src = jData.grades[sid] || {};
+        const out = {};
+        Object.keys(src).forEach(k => {
+            if (src[k] !== '' && src[k] !== null && src[k] !== undefined) out[k] = src[k];
+        });
+        if (Object.keys(out).length > 0) cleanGrades[sid] = out;
+    });
+
+    const cleanQtr = {};
+    Object.keys(jData.qtrGrades || {}).forEach(sid => {
+        const src = jData.qtrGrades[sid] || {};
+        const out = {};
+        Object.keys(src).forEach(k => {
+            if (src[k] !== '' && src[k] !== null && src[k] !== undefined) out[k] = src[k];
+        });
+        if (Object.keys(out).length > 0) cleanQtr[sid] = out;
+    });
+
+    const cleanLessons = {};
+    Object.keys(jData.lessons || {}).forEach(k => {
+        if (k === '__history' || k === '__remarks' || k === '__workDesc' || k === '__classRecords') return;
+        const item = jData.lessons[k];
+        if (!item) return;
+        cleanLessons[k] = item.deleted
+            ? { deleted: true }
+            : { t: item.t || '', h: normalizeHwList(item.h), conducted: Boolean(item.conducted) };
+    });
+    if (jData.gradeHistory && Object.keys(jData.gradeHistory).length > 0) {
+        cleanLessons.__history = jData.gradeHistory;
+    }
+    if (Array.isArray(jData.remarks) && jData.remarks.length > 0) {
+        cleanLessons.__remarks = jData.remarks;
+    }
+    if (jData.workDescriptions && Object.keys(jData.workDescriptions).length > 0) {
+        cleanLessons.__workDesc = jData.workDescriptions;
+    }
+    if (Array.isArray(jData.classRecords) && jData.classRecords.length > 0) {
+        cleanLessons.__classRecords = jData.classRecords;
+    }
+
+    const cleanTypes = {};
+    Object.keys(jData.lessonTypes || {}).forEach(k => {
+        if (jData.lessonTypes[k]) cleanTypes[k] = jData.lessonTypes[k];
+    });
+
+    const cleanTs = {};
+    Object.keys(jData.gradeTimestamps || {}).forEach(sid => {
+        const src = jData.gradeTimestamps[sid] || {};
+        const out = {};
+        Object.keys(src).forEach(k => {
+            const val = src[k];
+            if (val === null || val === undefined) return;
+            if (k.startsWith('qtr:')) {
+                if (cleanQtr[sid] && cleanQtr[sid][k.slice(4)]) out[k] = val;
+            } else {
+                if (cleanGrades[sid] && cleanGrades[sid][k]) out[k] = val;
+            }
+        });
+        if (Object.keys(out).length > 0) cleanTs[sid] = out;
+    });
+
+    await DB.upsertJournal(CLASS_ID, subjectId, {
+        grades: cleanGrades,
+        lessons: cleanLessons,
+        qtr_grades: cleanQtr,
+        lesson_types: cleanTypes,
+        grade_timestamps: cleanTs
+    });
+}
+
+async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
+    const v = inputElement.value.trim();
+    const up = v.toUpperCase();
+    if (!/^(СП|Н|Б|П|О)?$/.test(up)) {
+        alert('В колонке ПР допускаются только отметки присутствия: Н, Б, П, О, СП');
+        const jData = JOURNALS_BY_SUBJECT[subjectId];
+        const lessonObj = DAY_LESSONS.find(l => l.baseGradeKey === baseGradeKey && l.subjectId === subjectId);
+        inputElement.value = lessonObj ? getLessonAttendanceForStudent(jData, studentId, lessonObj.workKeys) : '';
+        return;
+    }
+
+    const jData = await getSubjectJournal(subjectId);
+    const lessonObj = DAY_LESSONS.find(l => l.baseGradeKey === baseGradeKey && l.subjectId === subjectId);
+    const workKeys = lessonObj ? lessonObj.workKeys : [baseGradeKey + '_0'];
+
+    if (!jData.grades[studentId]) jData.grades[studentId] = {};
+    if (!jData.gradeTimestamps) jData.gradeTimestamps = {};
+    if (!jData.gradeTimestamps[studentId]) jData.gradeTimestamps[studentId] = {};
+
+    workKeys.forEach((wk) => {
+        const oldFull = String(jData.grades[studentId][wk] || '').toUpperCase().trim();
+        const gradeOnly = stripAttendancePrefix(oldFull);
+        const newFull = up ? (gradeOnly ? up + gradeOnly : up) : gradeOnly;
+        if (oldFull === newFull) return;
+
+        recordGradeHistory(jData, studentId, wk, oldFull, newFull);
+        jData.grades[studentId][wk] = newFull;
+        if (!newFull) {
+            delete jData.gradeTimestamps[studentId][wk];
+        } else {
+            jData.gradeTimestamps[studentId][wk] = getSafeNow();
+        }
+    });
+
+    const displayLayer = inputElement.previousElementSibling;
+    const cellTd = inputElement.closest('td');
+    if (cellTd) cellTd.classList.add('saving-outline');
+    if (displayLayer) {
+        displayLayer.innerHTML = !up ? '' : '<div class="pr-cell-letter" style="color:#64748B;">' + escapeHtml(up) + '</div>';
+    }
+
+    enqueueSaveSubjectJournal(subjectId);
+
+    setTimeout(() => {
+        if (displayLayer) displayLayer.innerHTML = makePrDisplay(up);
+        if (cellTd) cellTd.classList.remove('saving-outline');
+    }, EDIT_DELAY_MS);
+}
