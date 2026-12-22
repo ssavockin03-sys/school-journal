@@ -6075,9 +6075,12 @@ function openThemeEditInline(cell, gradeKey, value) {
         if (!JOURNAL.lessons[gradeKey]) JOURNAL.lessons[gradeKey] = { t: '', h: [] };
         JOURNAL.lessons[gradeKey].t = txt;
         renderThemeContent(cell, gradeKey, txt);
-        saveJournal();
+        const baseKey = gradeKey.replace(/_\d+$/, '');
+        DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { topic: txt })
+            .catch(e => console.warn('saveLessonMetaV2 topic error:', e));
         refillPlan();
     };
+
     const cancel = () => {
         const current = (JOURNAL.lessons[gradeKey] && JOURNAL.lessons[gradeKey].t) || value || '';
         renderThemeContent(cell, gradeKey, current);
