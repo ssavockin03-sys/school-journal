@@ -376,23 +376,15 @@ const DB = {
                 };
 
 
-                const setupPromises = [];
                 if (lessonsMap.size > 0) {
                     const arr = Array.from(lessonsMap.values());
-                    setupPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates')
-                            .then(res => { if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id)); })
-                    );
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
+                    if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
                 }
                 if (worksMap.size > 0) {
                     const arr = Array.from(worksMap.values());
-                    setupPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates')
-                            .then(res => { if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id)); })
-                    );
-                }
-                if (!useKeepalive && setupPromises.length > 0) {
-                    await Promise.all(setupPromises);
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
+                    if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
                 }
 
                 const dataPromises = [];
@@ -410,7 +402,10 @@ const DB = {
                     const inList = Array.from(attDeletesSet).map(id => `"${id}"`).join(',');
                     dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
                 }
-                await Promise.all([...(useKeepalive ? setupPromises : []), ...dataPromises]);
+                if (dataPromises.length > 0) {
+                    await Promise.all(dataPromises);
+                }
+
             }
         } catch (e) {
             console.error('flushPendingMarksV2 error:', e);
