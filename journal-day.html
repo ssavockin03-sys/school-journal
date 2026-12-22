@@ -1809,8 +1809,12 @@ function fillStudentFillers() {
     const marksTable = document.getElementById('marksTable');
     if (!fioBody || !jBody || !journalScroll || !marksTable) return;
 
+    const prevScrollTop = journalScroll.scrollTop;
+    const prevScrollLeft = journalScroll.scrollLeft;
+
     fioBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
     jBody.querySelectorAll('tr.student-filler-row').forEach(el => el.remove());
+
 
     const rowH = 38;
     const scrollHeight = journalScroll.clientHeight;
