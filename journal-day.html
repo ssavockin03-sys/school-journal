@@ -1729,8 +1729,19 @@ function renderMainTable() {
         jBody.appendChild(tr);
     });
 
+    if (colGroup) {
+        const colW = getFillerColWidth();
+        flatColumns.forEach(() => {
+            const c = document.createElement('col');
+            c.style.width = colW + 'px';
+            colGroup.appendChild(c);
+        });
+    }
+
     safeCall(fillStudentFillers);
 }
+
+
 
 async function toggleLessonConducted(lesson, cbEl) {
     const jData = await getSubjectJournal(lesson.subjectId);
