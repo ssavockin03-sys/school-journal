@@ -2047,8 +2047,8 @@ function hl(input, colIdx, active) {
         if (fioRows[trIndex]) fioRows[trIndex].querySelectorAll('td').forEach(td => td.classList.toggle('highlight-cross', active));
     }
     document.querySelectorAll('#jBody td[data-col="' + colIdx + '"]').forEach(td => td.classList.toggle('highlight-cross', active));
-    setTimeout(fillFillers, 0);
 }
+
 
 function getEditableCellsInRow(tr) {
     return Array.from(tr.querySelectorAll('td')).filter(td => td.dataset.col !== undefined);
