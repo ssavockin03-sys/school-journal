@@ -545,8 +545,11 @@ const DB = {
 
         const worksById = {};
         (works || []).forEach(w => {
-            if (w.class_id !== classId || w.subject_id !== subjectId) return;
-            const prefix = w.lesson_id.split('__').slice(2).join('__');
+            if (String(w.class_id) !== String(classId) || String(w.subject_id) !== String(subjectId)) return;
+            const fullPrefix = String(classId) + '__' + String(subjectId) + '__';
+            const prefix = String(w.lesson_id).startsWith(fullPrefix)
+                ? String(w.lesson_id).slice(fullPrefix.length)
+                : String(w.lesson_id).split('__').slice(2).join('__');
             const cellKey = prefix + '_' + w.work_index;
             worksById[w.id] = { cellKey, lessonId: w.lesson_id };
             if (w.is_deleted) {
