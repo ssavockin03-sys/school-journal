@@ -2248,13 +2248,16 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
         displayLayer.innerHTML = !up ? '' : '<div class="pr-cell-letter" style="color:#64748B;">' + escapeHtml(up) + '</div>';
     }
 
-    enqueueSaveSubjectJournal(subjectId);
-
+    const firstWorkKey = workKeys[0] || (baseGradeKey + '_0');
+    const firstFullVal = jData.grades[studentId][firstWorkKey] || '';
+    DB.setMarkV2(CLASS_ID, subjectId, studentId, firstWorkKey, firstFullVal, TEACHER_NAME || 'Учитель')
+        .catch(e => console.warn('setMarkV2 pr error:', e));
 
     setTimeout(() => {
         if (displayLayer) displayLayer.innerHTML = makePrDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
     }, EDIT_DELAY_MS);
+
 }
 function calcStudentSubjectAvg(jData, studentId) {
     let sum = 0, count = 0;
