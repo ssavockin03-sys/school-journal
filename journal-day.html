@@ -2227,6 +2227,10 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
         }
     });
 
+    if (up) {
+        autoMarkLessonConducted(subjectId, baseGradeKey);
+    }
+
     const displayLayer = inputElement.previousElementSibling;
     const cellTd = inputElement.closest('td');
     if (cellTd) cellTd.classList.add('saving-outline');
@@ -2235,6 +2239,7 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
     }
 
     enqueueSaveSubjectJournal(subjectId);
+
 
     setTimeout(() => {
         if (displayLayer) displayLayer.innerHTML = makePrDisplay(up);
