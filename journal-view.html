@@ -4330,9 +4330,11 @@ async function upqtrSummary(studentId, periodIdx, inputElement) {
 
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
-        enqueueSaveJournal();
+        DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(periodIdx), up, TEACHER_NAME || 'Учитель')
+            .catch(e => console.warn('setFinalMarkV2 summary error:', e));
     }, EDIT_DELAY_MS);
 }
+
 
 async function upFinal(studentId, inputElement) {
     const v = inputElement.value.trim();
