@@ -298,6 +298,7 @@ const DB = {
     },
 
     async setFinalMarkV2(classId, subjectId, studentId, periodKey, value, authorName = 'Учитель') {
+        _shortCache.delete('v2_final_marks');
         const id = classId + '__' + subjectId + '__' + studentId + '__' + periodKey;
         const clean = String(value || '').trim().toUpperCase();
         if (!clean) {
@@ -307,9 +308,9 @@ const DB = {
             });
             return true;
         }
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
+        const rFin = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
             method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
             body: JSON.stringify({
                 id,
                 class_id: classId,
@@ -321,8 +322,10 @@ const DB = {
                 updated_at: new Date().toISOString()
             })
         });
+        if (!rFin.ok) console.error('setFinalMarkV2 failed:', rFin.status);
         return true;
     },
+
 
     async saveLessonMetaV2(classId, subjectId, baseKey, patch) {
         const { dateStr, lessonNum, lessonId } = buildV2Ids(classId, subjectId, baseKey + '_0');
