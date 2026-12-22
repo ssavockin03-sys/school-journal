@@ -1729,8 +1729,12 @@ function renderMainTable() {
         jBody.appendChild(tr);
     });
 
+    const colW = getFillerColWidth();
+    const marksTableEl = document.getElementById('marksTable');
+    if (marksTableEl) {
+        marksTableEl.style.width = (flatColumns.length * colW) + 'px';
+    }
     if (colGroup) {
-        const colW = getFillerColWidth();
         flatColumns.forEach(() => {
             const c = document.createElement('col');
             c.style.width = colW + 'px';
@@ -1739,6 +1743,7 @@ function renderMainTable() {
     }
 
     safeCall(fillStudentFillers);
+
 }
 
 
