@@ -1563,12 +1563,15 @@ function renderMainTable() {
     const sRow = document.getElementById('sRow');
     const jBody = document.getElementById('jBody');
     const fioBody = document.getElementById('fioBody');
+    const colGroup = document.getElementById('marksColGroup');
     if (!mRow || !sRow || !jBody || !fioBody) return;
 
     mRow.innerHTML = '';
     sRow.innerHTML = '';
     jBody.innerHTML = '';
     fioBody.innerHTML = '';
+    if (colGroup) colGroup.innerHTML = '';
+
 
     STUDENTS.forEach((student, sIdx) => {
         const shortName = formatShortName(student.full_name);
