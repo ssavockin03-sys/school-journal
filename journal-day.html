@@ -1853,6 +1853,8 @@ function fillFillers() {
     fillStudentFillers();
     document.querySelectorAll('.marks-table .col-filler-head').forEach(el => el.remove());
     document.querySelectorAll('.marks-table tbody td.col-filler-body').forEach(el => el.remove());
+    document.querySelectorAll('#marksColGroup col.col-filler-col').forEach(el => el.remove());
+
 
     const journalScroll = document.getElementById('journalScroll');
     if (!journalScroll) return;
