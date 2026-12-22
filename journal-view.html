@@ -2922,92 +2922,39 @@ body.history-mode .history-banner {
 <div class="online-modal-backdrop" id="remarkModalBackdrop" onclick="if(event.target===this) closeRemarkModal()">
     <div class="remark-create-modal" role="dialog" aria-modal="true">
         <div class="remark-create-header">
-            <div class="remark-create-title-wrap">
-                <div class="remark-create-title">Новая запись для: <span id="remarkTargetLabel">—</span></div>
-                <button type="button" class="remark-add-target-btn" onclick="toggleRemarkTargetDropdown(event)" title="Выбрать получателя">
-                    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                        <line x1="6" y1="2.5" x2="6" y2="9.5"/>
-                        <line x1="2.5" y1="6" x2="9.5" y2="6"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="remark-target-dropdown" id="remarkTargetDropdown"></div>
-            <div class="remark-header-icons">
-                <button type="button" class="remark-help-btn" onclick="showToast('Запись увидят выбранные участники класса')" title="Справка">
-                    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3">
-                        <circle cx="10" cy="10" r="8"/>
-                        <path d="M8 7.6a2.1 2.1 0 0 1 4 .8c0 1.3-2 1.8-2 2.9" stroke-linecap="round"/>
-                        <circle cx="10" cy="14.2" r="0.8" fill="currentColor" stroke="none"/>
-                    </svg>
-                </button>
-                <button type="button" class="remark-create-close" onclick="closeRemarkModal()" title="Закрыть">
-                    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                        <line x1="4.5" y1="4.5" x2="15.5" y2="15.5"/>
-                        <line x1="15.5" y1="4.5" x2="4.5" y2="15.5"/>
-                    </svg>
-                </button>
-            </div>
+            <div class="remark-create-title">Создать новое замечание</div>
+            <button type="button" class="remark-create-close" onclick="closeRemarkModal()" title="Закрыть">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
         </div>
-
         <div class="remark-create-body">
-            <div class="remark-post-box">
-                <div class="remark-post-top">
-                    <div class="remark-post-avatar" id="remarkAuthorAvatar">У</div>
-                    <textarea class="remark-post-textarea" id="remarkTextInput" placeholder=""></textarea>
-                    <div class="remark-emoji-wrap">
-                        <button type="button" class="remark-emoji-btn" onclick="toggleRemarkEmojiPopover(event)" title="Добавить смайл">
-                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9.5"/>
-                                <circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/>
-                                <circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/>
-                                <path d="M8.5 14.2c1 1.5 2.2 2.1 3.5 2.1s2.5-.6 3.5-2.1"/>
-                            </svg>
-                        </button>
-                        <div class="remark-emoji-popover" id="remarkEmojiPopover"></div>
-                    </div>
-                </div>
-
-                <div class="remark-attached-file" id="remarkAttachedFileBox">
-                    <span id="remarkAttachedFileName"></span>
-                    <button type="button" class="remark-attached-remove" onclick="clearRemarkAttachment()" title="Удалить файл">✕</button>
-                </div>
-
-                <div class="remark-post-footer">
-                    <button type="button" class="remark-attach-btn" onclick="document.getElementById('remarkFileInput').click()">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8C959E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                        </svg>
-                        <span><span class="remark-attach-link">Добавить файл</span> <span class="remark-attach-size">(до 20 МБ)</span></span>
-                    </button>
-                    <input type="file" id="remarkFileInput" style="display:none" onchange="handleRemarkFileSelect(event)">
-
-                    <div class="remark-footer-right">
-                        <div class="remark-comment-popover show" id="remarkCommentPopover">
-                            <div class="remark-comment-pop-title">Разрешить<br>комментирование:</div>
-                            <div class="remark-radio-option selected" id="remarkCommentAll" onclick="setRemarkCommentAccess('all', event)">
-                                <span class="remark-radio-circle"></span>
-                                <span>Всем</span>
-                            </div>
-                            <div class="remark-radio-option" id="remarkCommentNone" onclick="setRemarkCommentAccess('none', event)">
-                                <span class="remark-radio-circle"></span>
-                                <span>Никому</span>
-                            </div>
-                        </div>
-
-                        <button type="button" class="remark-comment-btn open" id="remarkCommentToggleBtn" onclick="toggleRemarkCommentPopover(event)" title="Настройки комментирования">
-                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#59B2E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                                <polyline points="9 12 11 14 15.5 9.5"/>
-                            </svg>
-                        </button>
-                        <button type="button" class="remark-cancel-btn" onclick="closeRemarkModal()">Отмена</button>
-                        <button type="button" class="remark-submit-btn" onclick="submitAdminRemark()">Отправить</button>
-                    </div>
-                </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Предмет</div>
+                <div class="remark-form-static" id="remarkSubjectVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Класс</div>
+                <div class="remark-form-static" id="remarkClassVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Дата</div>
+                <div class="remark-form-static" id="remarkDateVal">—</div>
+            </div>
+            <div class="remark-form-row">
+                <div class="remark-form-label">Учитель</div>
+                <select class="remark-form-select" id="remarkTeacherSelect"></select>
+            </div>
+            <div class="remark-form-row align-top">
+                <div class="remark-form-label">Описание</div>
+                <textarea class="remark-form-textarea" id="remarkTextInput"></textarea>
+            </div>
+            <div class="remark-create-footer">
+                <button type="button" class="remark-submit-btn" onclick="submitAdminRemark()">Создать</button>
             </div>
         </div>
     </div>
 </div>
+
 
 
 <div class="online-modal-backdrop" id="classRecordModalBackdrop" onclick="if(event.target===this) closeClassRecordModal()">
