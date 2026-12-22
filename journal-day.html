@@ -1773,6 +1773,26 @@ async function toggleLessonConducted(lesson, cbEl) {
     enqueueSaveSubjectJournal(lesson.subjectId);
 }
 
+function autoMarkLessonConducted(subjectId, baseGradeKey) {
+    const jData = JOURNALS_BY_SUBJECT[subjectId];
+    if (!jData) return;
+    const baseSlotKey = baseGradeKey + '_0';
+    if (!jData.lessons[baseSlotKey]) {
+        jData.lessons[baseSlotKey] = { t: '', h: [], conducted: true };
+    } else {
+        jData.lessons[baseSlotKey].conducted = true;
+    }
+    const th = document.querySelector('th.col-lesson-header[data-subject-id="' + subjectId + '"][data-base-grade-key="' + baseGradeKey + '"]');
+    if (th) {
+        const cb = th.querySelector('.lesson-conducted-cb');
+        if (cb) {
+            cb.classList.add('checked');
+            cb.title = 'Урок проведён';
+        }
+    }
+}
+
+
 function openLessonPage(lesson) {
     const params = new URLSearchParams();
     params.set('class', CLASS_ID);
