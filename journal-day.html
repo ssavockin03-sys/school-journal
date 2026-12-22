@@ -1886,7 +1886,13 @@ function fillStudentFillers() {
 
     fioBody.appendChild(fioFrag);
     jBody.appendChild(marksFrag);
+
+    if (freeSpace <= 0) {
+        journalScroll.scrollTop = prevScrollTop;
+        journalScroll.scrollLeft = prevScrollLeft;
+    }
 }
+
 function fillFillers() {
     fillStudentFillers();
     document.querySelectorAll('.marks-table .col-filler-head').forEach(el => el.remove());
