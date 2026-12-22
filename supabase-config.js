@@ -675,7 +675,33 @@ const DB = {
         }
     },
 
+    async getJournalsForStudent(classId, studentId) {
+        const cq = `class_id=eq.${encodeURIComponent(classId)}`;
+        const sq = `${cq}&student_id=eq.${encodeURIComponent(studentId)}`;
+        const [lessons, works, marks, attendance, finals, history, posts] = await Promise.all([
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_mark_history?${sq}&order=created_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+            sbFetch(`${SUPABASE_URL}/rest/v1/v2_class_posts?${cq}&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : [])
+        ]);
+        const pairs = new Map();
+        [...lessons, ...works, ...marks, ...finals].forEach(x => {
+            if (x.class_id && x.subject_id) {
+                pairs.set(String(x.class_id) + '::' + String(x.subject_id), [String(x.class_id), String(x.subject_id)]);
+            }
+        });
+        const out = [];
+        pairs.forEach(([cId, sId]) => {
+            out.push(this._assembleJournalFromV2(cId, sId, lessons, works, marks, attendance, finals, history, posts));
+        });
+        return out;
+    },
+
     async getAllJournalsV2() {
+
         const [lessons, works, marks, attendance, finals, history, posts] = await Promise.all([
             this._fetchTableRaw('v2_lessons'),
             this._fetchTableRaw('v2_lesson_works'),
