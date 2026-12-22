@@ -593,6 +593,10 @@ const DB = {
             if (f.class_id === classId && f.subject_id === subjectId && f.value) {
                 if (!qtrGrades[f.student_id]) qtrGrades[f.student_id] = {};
                 qtrGrades[f.student_id][f.period_key] = f.value;
+                if (f.updated_at) {
+                    if (!gradeTimestamps[f.student_id]) gradeTimestamps[f.student_id] = {};
+                    gradeTimestamps[f.student_id]['qtr:' + f.period_key] = new Date(f.updated_at).getTime();
+                }
             }
         });
 
