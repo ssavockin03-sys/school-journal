@@ -956,6 +956,16 @@ const _sbCompat = {
     }
 };
 
+window.addEventListener('pagehide', () => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        try { document.activeElement.blur(); } catch (_) {}
+    }
+    if (DB && typeof DB.flushPendingMarksV2 === 'function') {
+        DB.flushPendingMarksV2(true);
+    }
+});
+
 window._fb = _sbCompat;
 window._fbReady = Promise.resolve(_sbCompat);
 window.dispatchEvent(new Event('firebase-ready'));
+
