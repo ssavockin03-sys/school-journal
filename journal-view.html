@@ -4631,8 +4631,7 @@ async function submitClassRecord() {
     }
 
     const now = Date.now();
-    if (!Array.isArray(JOURNAL.classRecords)) JOURNAL.classRecords = [];
-    JOURNAL.classRecords.push({
+    const newRec = {
         id: 'cr_' + now + '_' + Math.floor(Math.random() * 10000),
         targetId: 'all',
         targetName: 'Весь класс',
@@ -4642,13 +4641,24 @@ async function submitClassRecord() {
         author: TEACHER_NAME || 'Учитель',
         text,
         ts: now
-    });
+    };
+    if (!Array.isArray(JOURNAL.classRecords)) JOURNAL.classRecords = [];
+    JOURNAL.classRecords.push(newRec);
 
     ta.value = '';
     clearCrAttachment();
     renderClassRecordsList();
-    await saveJournal();
     closeClassRecordModal();
+    await DB.insert('v2_class_posts', {
+        id: newRec.id,
+        class_id: CLASS_ID,
+        author_name: newRec.author,
+        target_name: newRec.targetName,
+        text: newRec.text,
+        allow_comments: newRec.allowComments,
+        attachment: newRec.attachment,
+        created_at: new Date(now).toISOString()
+    });
     showToast('Запись класса опубликована');
 }
 
@@ -4656,8 +4666,9 @@ async function deleteClassRecord(recordId) {
     if (!Array.isArray(JOURNAL.classRecords)) return;
     JOURNAL.classRecords = JOURNAL.classRecords.filter(r => r.id !== recordId);
     renderClassRecordsList();
-    await saveJournal();
+    await DB.remove('v2_class_posts', recordId);
 }
+
 
 function submitOnlineHomework() {
     const { cell, gradeKey } = currentOnlineContext;
