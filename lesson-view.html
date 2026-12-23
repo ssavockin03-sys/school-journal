@@ -899,7 +899,33 @@ function closeDnModal() {
     document.getElementById('dnModalBackdrop').classList.remove('show');
 }
 
+function openCommentModal(studentId) {
+    const st = STUDENTS.find(s => String(s.id) === String(studentId));
+    const stName = st ? st.full_name : 'Ученик';
+    if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
+    if (!JOURNAL.lessons.__comments[BASE_KEY]) JOURNAL.lessons.__comments[BASE_KEY] = {};
+    const curComment = JOURNAL.lessons.__comments[BASE_KEY][studentId] || '';
+
+    openDnModal('Комментарий к уроку · ' + stName, `
+        <div class="dn-field">
+            <label>Текст комментария (оставьте пустым, чтобы удалить)</label>
+            <textarea id="dnCommentInput">${escapeHtml(curComment)}</textarea>
+        </div>
+    `, async () => {
+        const txt = document.getElementById('dnCommentInput').value.trim();
+        if (txt) JOURNAL.lessons.__comments[BASE_KEY][studentId] = txt;
+        else delete JOURNAL.lessons.__comments[BASE_KEY][studentId];
+        closeDnModal();
+        renderPage();
+        await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, {
+            student_comments: JOURNAL.lessons.__comments[BASE_KEY]
+        }).catch(() => {});
+        showToast(txt ? 'Комментарий сохранён' : 'Комментарий удалён');
+    });
+}
+
 function openTopicModal() {
+
     const curTopic = (JOURNAL.lessons[PRIMARY_KEY] && JOURNAL.lessons[PRIMARY_KEY].t) || '';
     openDnModal('Редактирование темы урока', `
         <div class="dn-field">
