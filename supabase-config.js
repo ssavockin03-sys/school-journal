@@ -530,6 +530,7 @@ const DB = {
         const lessonBaseById = {};
         (lessons || []).forEach(l => {
             if (String(l.class_id) !== String(classId) || String(l.subject_id) !== String(subjectId)) return;
+            this._ensuredLessons.add(l.id);
             const baseKey = l.lesson_date + '_' + l.lesson_num;
             lessonBaseById[l.id] = baseKey;
             const k0 = baseKey + '_0';
@@ -541,6 +542,8 @@ const DB = {
         const worksById = {};
         (works || []).forEach(w => {
             if (String(w.class_id) !== String(classId) || String(w.subject_id) !== String(subjectId)) return;
+            this._ensuredWorks.add(w.id);
+
             const fullPrefix = String(classId) + '__' + String(subjectId) + '__';
             const prefix = lessonBaseById[w.lesson_id] || (
                 String(w.lesson_id).startsWith(fullPrefix)
