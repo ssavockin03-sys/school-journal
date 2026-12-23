@@ -902,30 +902,40 @@ function closeDnModal() {
     document.getElementById('dnModalBackdrop').classList.remove('show');
 }
 
-function openCommentModal(studentId) {
-    const st = STUDENTS.find(s => String(s.id) === String(studentId));
-    const stName = st ? st.full_name : 'Ученик';
+function startEditComment(td, studentId) {
+    if (td.querySelector('input')) return;
     if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
     if (!JOURNAL.lessons.__comments[BASE_KEY]) JOURNAL.lessons.__comments[BASE_KEY] = {};
     const curComment = JOURNAL.lessons.__comments[BASE_KEY][studentId] || '';
 
-    openDnModal('Комментарий к уроку · ' + stName, `
-        <div class="dn-field">
-            <label>Текст комментария (оставьте пустым, чтобы удалить)</label>
-            <textarea id="dnCommentInput">${escapeHtml(curComment)}</textarea>
-        </div>
-    `, async () => {
-        const txt = document.getElementById('dnCommentInput').value.trim();
+    td.innerHTML = `<input type="text" class="lj-inline-input" style="width:94%;text-transform:none;" value="${escapeHtml(curComment)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const txt = inp.value.trim();
+        if (txt === curComment) {
+            renderPage();
+            return;
+        }
         if (txt) JOURNAL.lessons.__comments[BASE_KEY][studentId] = txt;
         else delete JOURNAL.lessons.__comments[BASE_KEY][studentId];
-        closeDnModal();
         renderPage();
-        await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, {
+        DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, {
             student_comments: JOURNAL.lessons.__comments[BASE_KEY]
         }).catch(() => {});
-        showToast(txt ? 'Комментарий сохранён' : 'Комментарий удалён');
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; renderPage(); }
     });
+    inp.addEventListener('blur', commit);
 }
+
 
 function openTopicModal() {
 
