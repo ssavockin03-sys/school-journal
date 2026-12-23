@@ -394,10 +394,37 @@ const DB = {
 
                 const reliableUpsert = async (table, rows, label) => {
                     for (const row of rows) {
-                        const delUrl = `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(row.id)}`;
-                        await sendBatch(delUrl, 'DELETE', null);
-                        const postRes = await sendBatch(`${SUPABASE_URL}/rest/v1/${table}`, 'POST', row, 'return=minimal');
-                        await checkRes(postRes, label + '_insert');
+                        const patchBody = { ...row, updated_at: new Date().toISOString() };
+                        delete patchBody.id;
+
+                        const filter = row.work_id
+                            ? `work_id=eq.${encodeURIComponent(row.work_id)}&student_id=eq.${encodeURIComponent(row.student_id)}`
+                            : `lesson_id=eq.${encodeURIComponent(row.lesson_id)}&student_id=eq.${encodeURIComponent(row.student_id)}`;
+
+                        const patchRes = await sendBatch(
+                            `${SUPABASE_URL}/rest/v1/${table}?${filter}`,
+                            'PATCH',
+                            patchBody,
+                            'return=representation'
+                        );
+
+                        let updated = false;
+                        if (patchRes && patchRes.ok) {
+                            const updatedRows = await patchRes.json().catch(() => []);
+                            if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+                                updated = true;
+                            }
+                        }
+
+                        if (!updated) {
+                            const postRes = await sendBatch(
+                                `${SUPABASE_URL}/rest/v1/${table}`,
+                                'POST',
+                                { ...row, updated_at: new Date().toISOString() },
+                                'resolution=merge-duplicates,return=minimal'
+                            );
+                            await checkRes(postRes, label + '_upsert');
+                        }
                     }
                 };
 
