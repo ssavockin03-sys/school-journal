@@ -800,38 +800,7 @@ async function toggleLessonConducted(checked) {
 }
 
 let _nextCellToOpen = null;
-document.addEventListener('mousedown', (e) => {
-    const activeInput = document.querySelector('.lj-inline-input');
-    if (!activeInput) return;
-    const targetTd = e.target.closest('td[data-edit-kind]');
-    if (!targetTd || targetTd.contains(activeInput)) return;
-    _nextCellToOpen = {
-        kind: targetTd.dataset.editKind,
-        sid: targetTd.dataset.sid,
-        key: targetTd.dataset.key || '',
-        isWork: targetTd.dataset.work === '1'
-    };
-}, true);
 
-function openQueuedNextCell() {
-    if (!_nextCellToOpen) return;
-    const next = _nextCellToOpen;
-    _nextCellToOpen = null;
-    setTimeout(() => {
-        if (next.kind === 'pres') {
-            const td = document.querySelector(`td[data-edit-kind="pres"][data-sid="${next.sid}"]`);
-            if (td) startEditPresence(td, next.sid);
-        } else if (next.kind === 'grade') {
-            const td = document.querySelector(`td[data-edit-kind="grade"][data-sid="${next.sid}"][data-key="${next.key}"]`);
-            if (td) startEditGrade(td, next.sid, next.key, next.isWork);
-        } else if (next.kind === 'comment') {
-            const td = document.querySelector(`td[data-edit-kind="comment"][data-sid="${next.sid}"]`);
-            if (td) startEditComment(td, next.sid);
-        }
-    }, 0);
-}
-
-let _nextCellToOpen = null;
 document.addEventListener('mousedown', (e) => {
     const activeInput = document.querySelector('.lj-inline-input');
     if (!activeInput) return;
