@@ -6262,18 +6262,20 @@ async function upg(studentId, gradeKey, inputElement) {
     if (cellTd) cellTd.classList.add('saving-outline');
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
 
-    const savePromise = DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, up, TEACHER_NAME || 'Учитель');
+    DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, up, TEACHER_NAME || 'Учитель')
+        .catch(e => {
+            console.error('setMarkV2 error:', e);
+            showToast('Ошибка сохранения оценки');
+        });
     if (String(prevGradeVal || '').trim().toUpperCase() !== up) {
         DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, prevGradeVal, up, TEACHER_NAME || 'Учитель')
             .catch(() => {});
     }
 
-    Promise.all([
-        savePromise,
-        new Promise(r => setTimeout(r, EDIT_DELAY_MS))
-    ]).then(() => {
+    setTimeout(() => {
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
+
 
         if (currentSeq !== GRADE_UPDATE_SEQ || !up) return;
 
