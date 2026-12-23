@@ -879,6 +879,52 @@ function startEditPresence(td, studentId) {
     inp.addEventListener('blur', commit);
 }
 
+function startEditGrade(td, studentId, cellKey, isWorkCol) {
+    if (td.querySelector('input')) return;
+    const sg = JOURNAL.grades[studentId] || {};
+    const parsed = parseCell(sg[cellKey] || '');
+    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="5" value="${escapeHtml(parsed.grade)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const val = inp.value.trim().toUpperCase();
+        if (!/^(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/.test(val)) {
+            showToast('Допустимы оценки 1–5, НЗ, ЗЧ (двойные через /)');
+            renderPage();
+            openQueuedNextCell();
+            return;
+        }
+        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+        const oldFull = String(JOURNAL.grades[studentId][cellKey] || '').toUpperCase().trim();
+        let presPrefix = '';
+        if (isWorkCol) {
+            for (const wk of WORK_KEYS) {
+                const p = parseCell(JOURNAL.grades[studentId][wk] || '').presence;
+                if (p) { presPrefix = p; break; }
+            }
+        }
+        const nextFull = presPrefix ? (val ? presPrefix + val : presPrefix) : val;
+        if (oldFull !== nextFull) {
+            JOURNAL.grades[studentId][cellKey] = nextFull;
+            DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+            DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+        }
+        if (val) JOURNAL.lessons[PRIMARY_KEY].conducted = true;
+        renderPage();
+        openQueuedNextCell();
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; _nextCellToOpen = null; renderPage(); }
+    });
+    inp.addEventListener('blur', commit);
+}
+
 function openDnModal(title, bodyHtml, onSubmit) {
 
     const backdrop = document.getElementById('dnModalBackdrop');
