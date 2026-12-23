@@ -74,15 +74,20 @@ function setStoredUser(userObj) {
 const _shortCache = new Map();
 
 function buildV2Ids(classId, subjectId, cellKey) {
-    const parts = String(cellKey || '').split('_');
+    const raw = String(cellKey || '');
+    const parts = raw.split('_');
     const dateStr = parts[0] || '';
     const lessonNum = parseInt(parts[1] || '1', 10) || 1;
-    const workIdx = parseInt(parts[2] || '0', 10) || 0;
+    const isHw = raw.includes('_hw_');
+    const workIdx = isHw
+        ? (100 + (parseInt(parts[parts.length - 1] || '1', 10) || 1))
+        : (parseInt(parts[2] || '0', 10) || 0);
     const baseKey = dateStr + '_' + lessonNum;
     const lessonId = classId + '__' + subjectId + '__' + baseKey;
     const workId = classId + '__' + subjectId + '__' + baseKey + '_' + workIdx;
-    return { dateStr, lessonNum, workIdx, baseKey, lessonId, workId };
+    return { dateStr, lessonNum, workIdx, baseKey, lessonId, workId, isHw };
 }
+
 const DB = {
     _ensuredLessons: new Set(),
     _ensuredWorks: new Set(),
