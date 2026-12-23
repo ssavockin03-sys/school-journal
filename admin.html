@@ -1842,7 +1842,8 @@ async function renderClasses(){
         const count=students.filter(s=>s.class_id===c.id).length;
         const tr=document.createElement('tr');
         tr.innerHTML=`
-            <td><button type="button" class="dn-link" onclick="switchSubTab('journals'); openChooser('${escapeHtml(c.id)}','${escapeHtml(normalizeClassName(c.name||''))}')">${escapeHtml(c.name||'')}</button></td>
+            <td><button type="button" class="dn-link" onclick="openClassJournalFromTable('${escapeHtml(c.id)}','${escapeHtml(normalizeClassName(c.name||''))}')">${escapeHtml(c.name||'')}</button></td>
+
             <td>${escapeHtml(c.full_name||'—')}</td>
             <td>${escapeHtml(c.parallel||'—')}</td>
             <td>${escapeHtml(c.type||'—')}</td>
