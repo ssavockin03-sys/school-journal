@@ -2332,7 +2332,9 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
     }
 
-    DB.setMarkV2(CLASS_ID, subjectId, studentId, gradeKey, newFullVal, TEACHER_NAME || 'Учитель')
+    const realTeacher = (lessonObj && lessonObj.teacherName) || TEACHER_NAME || 'Учитель';
+    DB.setMarkV2(CLASS_ID, subjectId, studentId, gradeKey, newFullVal, realTeacher)
+
         .catch(e => console.warn('setMarkV2 mark error:', e));
     if (String(prevFullVal || '').trim().toUpperCase() !== String(newFullVal || '').trim().toUpperCase()) {
         DB.logHistoryV2(CLASS_ID, subjectId, studentId, gradeKey, prevFullVal, newFullVal, TEACHER_NAME || 'Учитель')
