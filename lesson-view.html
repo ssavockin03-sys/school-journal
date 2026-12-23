@@ -686,7 +686,8 @@ function renderPage() {
             <td class="lj-pres-cell" onclick="startEditPresence(this, '${escapeHtml(st.id)}')">${presBadge}</td>
             ${hwCells}
             ${workCells}
-            <td class="lj-comment-cell" onclick="openCommentModal('${escapeHtml(st.id)}')">${commentHtml}</td>
+            <td class="lj-comment-cell" onclick="startEditComment(this, '${escapeHtml(st.id)}')">${commentHtml}</td>
+
         </tr>`;
     }).join('');
 
