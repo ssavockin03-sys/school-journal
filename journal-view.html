@@ -3070,6 +3070,11 @@ async function loadJournalNormalized() {
         .filter(r => String(r.class_id) === String(CLASS_ID) && String(r.subject_id) === String(SUBJECT_ID))
         .sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
+    const allRemarks = await DB.getAll('remarks').catch(() => []);
+    const classSubjRemarks = (allRemarks || [])
+        .filter(r => String(r.class_id) === String(CLASS_ID) && String(r.subject_id) === String(SUBJECT_ID))
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
     return {
         grades: normalizeGradesMap(rec.grades),
         lessons: normalizeLessonsMap(rec.lessons),
@@ -3081,6 +3086,7 @@ async function loadJournalNormalized() {
         workDescriptions: normalizeWorkDescMap(rec.lessons),
         classRecords: normalizeClassRecordsList(rec.lessons)
     };
+
 }
 
 let HISTORY_MODE = false;
