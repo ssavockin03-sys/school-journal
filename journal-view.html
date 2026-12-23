@@ -6105,6 +6105,276 @@ function getSafeNow() {
     MAX_GRADE_TS = now > MAX_GRADE_TS ? now : MAX_GRADE_TS + 1;
     return MAX_GRADE_TS;
 }
+function extractAttendancePrefix(val) {
+    if (!val) return '';
+    const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
+    return m ? m[0] : '';
+}
+
+function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
+    const targetDateObj = DATES.find(d => d.gradeKey === changedGradeKey);
+    if (!targetDateObj) return;
+
+    const baseKey = targetDateObj.baseGradeKey;
+    const studentIdx = STUDENTS.findIndex(s => s.id === studentId);
+    const jBody = document.getElementById('jBody');
+    const rowTr = (studentIdx !== -1 && jBody) ? jBody.querySelectorAll('tr')[studentIdx] : null;
+
+    if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
+
+    DATES.forEach((sib, colIdx) => {
+        if (sib.baseGradeKey !== baseKey || sib.gradeKey === changedGradeKey) return;
+
+        const key = sib.gradeKey;
+        const oldVal = String(JOURNAL.grades[studentId][key] || '').toUpperCase().trim();
+        const gradeOnly = oldVal.replace(/^(СП|Н|Б|П|О)\s*/, '').trim();
+        const updatedVal = newPrefix ? (gradeOnly ? newPrefix + gradeOnly : newPrefix) : gradeOnly;
+
+        if (oldVal === updatedVal) return;
+
+        recordGradeHistory(studentId, key, oldVal, updatedVal);
+        JOURNAL.grades[studentId][key] = updatedVal;
+
+        if (!updatedVal) {
+            delete JOURNAL.gradeTimestamps[studentId][key];
+        } else {
+            JOURNAL.gradeTimestamps[studentId][key] = getSafeNow();
+        }
+
+        if (rowTr) {
+            const td = rowTr.querySelector('td[data-col="' + colIdx + '"]');
+            if (td) {
+                const inp = td.querySelector('input');
+                const disp = td.querySelector('.display-layer');
+                if (inp) inp.value = updatedVal;
+                if (disp) disp.innerHTML = makeGradeDisplay(updatedVal);
+            }
+        }
+    });
+}
+
+function updateNoGradesDot(th, d) {
+    if (!th || !d) return;
+    const existingDot = th.querySelector('.no-grades-dot');
+    if (existingDot) existingDot.remove();
+
+    if (d.iso >= todayIso()) return;
+
+    const hasAnyGrade = STUDENTS.some(st => {
+        const val = (JOURNAL.grades[st.id] || {})[d.gradeKey];
+        return val && String(val).trim() !== '';
+    });
+
+    if (!hasAnyGrade) {
+        const dot = document.createElement('span');
+        dot.className = 'no-grades-dot';
+        dot.title = 'Выставите оценки за урок';
+        dot.addEventListener('click', (e) => e.stopPropagation());
+        th.appendChild(dot);
+    }
+}
+
+function calcStudentAvg(studentId) {
+    let sum = 0, count = 0;
+    const sg = JOURNAL.grades[studentId] || {};
+    DATES.forEach(d => {
+        const v = (sg[d.gradeKey] || '').toUpperCase().trim();
+        if (!v) return;
+        const gp = v.replace(/[НОБП]|СП/g, '').trim();
+        if (!gp) return;
+        if (gp.includes('/')) {
+            gp.split('/').forEach(p => {
+                const n = parseInt(p, 10);
+                if (!isNaN(n)) { sum += n; count++; }
+            });
+        } else {
+            const n = parseInt(gp, 10);
+            if (!isNaN(n)) { sum += n; count++; }
+        }
+    });
+    return count === 0 ? null : (sum / count);
+}
+let GRADE_UPDATE_SEQ = 0;
+
+async function upg(studentId, gradeKey, inputElement) {
+    const v = inputElement.value.trim();
+    const up = v.toUpperCase();
+    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
+    if (!validRegex.test(up)) {
+        alert('Используйте оценки от 1 до 5 (можно с + или -), НЗ, ЗЧ (двойные через /), буквы отсутствия (Н, О, Б, П, СП)');
+        inputElement.value = (JOURNAL.grades[studentId] || {})[gradeKey] || '';
+        return;
+    }
+
+    const currentSeq = ++GRADE_UPDATE_SEQ;
+    const oldAvg = calcStudentAvg(studentId);
+
+    if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+    const prevGradeVal = JOURNAL.grades[studentId][gradeKey] || '';
+    recordGradeHistory(studentId, gradeKey, prevGradeVal, up);
+    JOURNAL.grades[studentId][gradeKey] = up;
+
+    const newAvg = calcStudentAvg(studentId);
+
+    const th = document.querySelector('#mRow th.col-date[data-grade-key="' + gradeKey + '"]');
+    const dateObj = DATES.find(d => d.gradeKey === gradeKey);
+    if (th && dateObj) updateNoGradesDot(th, dateObj);
+
+    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
+    if (!up) {
+        delete JOURNAL.gradeTimestamps[studentId][gradeKey];
+    } else {
+        JOURNAL.gradeTimestamps[studentId][gradeKey] = getSafeNow();
+    }
+
+    const attendancePrefix = extractAttendancePrefix(up);
+    syncAttendanceAcrossLesson(studentId, gradeKey, attendancePrefix);
+
+    const displayLayer = inputElement.previousElementSibling;
+    const cellTd = inputElement.closest('td');
+    document.querySelectorAll('#jBody .avg-trend-arrow, #jBody .avg-neutral-plane').forEach(el => el.remove());
+    if (cellTd) cellTd.classList.add('saving-outline');
+    if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
+
+    DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, up, TEACHER_NAME || 'Учитель')
+        .catch(e => {
+            console.error('setMarkV2 error:', e);
+            showToast('Ошибка сохранения оценки');
+        });
+    if (String(prevGradeVal || '').trim().toUpperCase() !== up) {
+        DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, prevGradeVal, up, TEACHER_NAME || 'Учитель')
+            .catch(() => {});
+    }
+
+    setTimeout(() => {
+        if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
+        if (cellTd) cellTd.classList.remove('saving-outline');
+
+        if (currentSeq !== GRADE_UPDATE_SEQ || !up) return;
+
+        const avgChanged = cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001;
+        const showTrendArrow = avgChanged && (Math.random() < 0.2);
+
+        const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
+        let isFemale = false;
+        if (stObj) {
+            const g = String(stObj.gender || stObj.sex || '').toLowerCase().trim();
+            if (g === 'f' || g === 'female' || g === 'ж' || g === 'жен' || g === 'женский') {
+                isFemale = true;
+            } else {
+                const parts = String(stObj.full_name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+                const patronymic = parts[2] || '';
+                const firstName = parts[1] || '';
+                if (patronymic.endsWith('вна') || patronymic.endsWith('чна') || patronymic.endsWith('шна')) {
+                    isFemale = true;
+                } else if (!patronymic && (firstName.endsWith('а') || firstName.endsWith('я')) &&
+                           !['никита', 'илья', 'данила', 'лука', 'кузьма', 'савва', 'фома'].includes(firstName)) {
+                    isFemale = true;
+                }
+            }
+        }
+
+        if (showTrendArrow) {
+            const isUp = newAvg > oldAvg;
+            const arrow = document.createElement('span');
+            arrow.className = 'avg-trend-arrow ' + (isUp ? 'up' : 'down');
+            arrow.title = isFemale
+                ? 'Прокомментируйте работу ученицы на уроке'
+                : 'Прокомментируйте работу ученика на уроке';
+
+            arrow.innerHTML = isUp
+                ? '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5V2.5"/><path d="M3 5.5L6 2.5L9 5.5"/></svg>'
+                : '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V9.5"/><path d="M3 6.5L6 9.5L9 6.5"/></svg>';
+            arrow.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); });
+            arrow.addEventListener('click', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                if (typeof window.openChatWithStudent === 'function') window.openChatWithStudent(studentId);
+            });
+            const gradeCell = cellTd.querySelector('.grade-cell');
+            if (gradeCell) gradeCell.appendChild(arrow);
+        } else if (cellTd && up && !/^(Б|П|СП|О)$/.test(up)) {
+            const plane = document.createElement('span');
+            plane.className = 'avg-neutral-plane';
+            if (/([1-5]|НЗ|ЗЧ)/.test(up)) {
+                plane.style.cursor = 'pointer';
+                plane.title = isFemale
+                    ? 'Прокомментируйте работу ученицы на уроке'
+                    : 'Прокомментируйте работу ученика на уроке';
+                plane.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); });
+                plane.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (typeof window.openChatWithStudent === 'function') window.openChatWithStudent(studentId);
+                });
+            } else if (up === 'Н') {
+                plane.style.cursor = 'pointer';
+                plane.title = 'Узнайте причину отсутствия';
+                plane.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); });
+                plane.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (typeof window.openChatWithStudent === 'function') window.openChatWithStudent(studentId);
+                });
+            }
+
+            plane.innerHTML = '<svg viewBox="0 0 24 24" fill="none">' +
+                '<defs>' +
+                    '<linearGradient id="paperPlaneGrad" x1="2" y1="12" x2="22" y2="3" gradientUnits="userSpaceOnUse">' +
+                        '<stop offset="0%" stop-color="#8FAEC9"/>' +
+                        '<stop offset="65%" stop-color="#4A90B8"/>' +
+                        '<stop offset="100%" stop-color="#1E6F9F"/>' +
+                    '</linearGradient>' +
+                '</defs>' +
+                '<path d="M21.5 3.5L2.5 11.2L9.2 13.8L18.2 6.2L11.4 14.8L17.2 18.8L21.5 3.5Z" fill="#EBF6FC" stroke="url(#paperPlaneGrad)" stroke-width="1.6" stroke-linejoin="round"/>' +
+                '<path d="M9.2 13.8L9.6 19.5L12.6 15.6" fill="#CBE7F6" stroke="#5D98BD" stroke-width="1.5" stroke-linejoin="round"/>' +
+            '</svg>';
+            const gradeCell = cellTd.querySelector('.grade-cell');
+            if (gradeCell) gradeCell.appendChild(plane);
+        }
+    }, EDIT_DELAY_MS);
+}
+
+async function upqtr(studentId, inputElement) {
+    const v = inputElement.value.trim();
+    const up = v.toUpperCase();
+    if (!/^([1-5][+-]?|НЗ|ЗЧ)?$/.test(up)) {
+        alert('Для итоговой оценки используйте баллы от 1 до 5');
+        inputElement.value = (JOURNAL.qtrGrades[studentId] || {})[ACTIVE_PERIOD_INDEX] || '';
+        return;
+    }
+
+    if (!JOURNAL.qtrGrades[studentId]) JOURNAL.qtrGrades[studentId] = {};
+    const qKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
+    const prevQtrVal = JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] || '';
+    recordGradeHistory(studentId, qKey, prevQtrVal, up);
+    JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] = up;
+
+    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
+    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
+    if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
+    else JOURNAL.gradeTimestamps[studentId][qKey] = getSafeNow();
+
+    const displayLayer = inputElement.previousElementSibling;
+    const cellTd = inputElement.closest('td');
+    if (cellTd) cellTd.classList.add('saving-outline');
+    if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569;font-weight:400;font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
+
+    DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(ACTIVE_PERIOD_INDEX), up, TEACHER_NAME || 'Учитель')
+        .catch(e => console.warn('setFinalMarkV2 error:', e));
+    if (String(prevQtrVal || '').trim().toUpperCase() !== up) {
+        DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, qKey, prevQtrVal, up, TEACHER_NAME || 'Учитель')
+            .catch(() => {});
+    }
+
+    setTimeout(() => {
+        if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
+        if (cellTd) cellTd.classList.remove('saving-outline');
+    }, EDIT_DELAY_MS);
+}
 
 async function saveJournal() {
     const cleanGrades = {};
