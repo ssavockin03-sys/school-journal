@@ -459,14 +459,23 @@
                 const subjObj = ALL_SUBJECTS.find(s => s.name === lesson.subject);
                 if (subjObj) {
                     const journal = ALL_JOURNALS.find(j => j.subject_id === subjObj.id);
-                    const lessonMeta = journal && journal.lessons && (journal.lessons[keyZero] || journal.lessons[keyBase]);
-                    if (lessonMeta) {
-                        topic = lessonMeta.t || '';
-                        hwList = Array.isArray(lessonMeta.h)
-                            ? lessonMeta.h.filter(Boolean)
-                            : (lessonMeta.h ? [String(lessonMeta.h)] : []);
+                    if (journal && journal.lessons) {
+                        const lessonMeta = journal.lessons[keyZero] || journal.lessons[keyBase];
+                        if (lessonMeta) topic = lessonMeta.t || '';
+
+                        const prevKeys = Object.keys(journal.lessons)
+                            .filter(k => /^\d{4}-\d{2}-\d{2}_\d+_0$/.test(k) && k < keyZero && !journal.lessons[k].deleted)
+                            .sort();
+                        const prevKey = prevKeys.length ? prevKeys[prevKeys.length - 1] : null;
+                        const prevMeta = prevKey ? journal.lessons[prevKey] : null;
+                        if (prevMeta && prevMeta.h) {
+                            hwList = Array.isArray(prevMeta.h)
+                                ? prevMeta.h.filter(Boolean)
+                                : [String(prevMeta.h)];
+                        }
                     }
                 }
+
                 const isLessonKey = (k) => k === keyBase || k.startsWith(keyBase + '_');
                 const gradeRecs = all.filter(g => g.subject === lesson.subject && isLessonKey(g.key) && g.kind === 'grade');
                 const presRec   = all.find(g => g.subject === lesson.subject && isLessonKey(g.key) && g.kind === 'presence');
