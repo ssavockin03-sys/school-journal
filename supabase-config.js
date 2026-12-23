@@ -389,33 +389,43 @@ const DB = {
                     if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
                 }
 
+                const reliableUpsert = async (table, rows, label) => {
+                    for (const row of rows) {
+                        const patchUrl = `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(row.id)}`;
+                        const patchRes = await sendBatch(patchUrl, 'PATCH', row, 'return=representation');
+                        let updated = [];
+                        if (patchRes && patchRes.ok) {
+                            updated = await patchRes.json().catch(() => []);
+                        }
+                        if (!Array.isArray(updated) || updated.length === 0) {
+                            const postRes = await sendBatch(`${SUPABASE_URL}/rest/v1/${table}`, 'POST', row, 'return=representation');
+                            await checkRes(postRes, label + '_insert');
+                        }
+                    }
+                };
+
+                const reliableDelete = async (table, idsSet, label) => {
+                    for (const id of idsSet) {
+                        const delUrl = `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`;
+                        const delRes = await sendBatch(delUrl, 'DELETE', null);
+                        await checkRes(delRes, label + '_delete');
+                    }
+                };
+
                 const dataPromises = [];
                 if (markUpsertsMap.size > 0) {
-                    dataPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=id`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates')
-                            .then(r => checkRes(r, 'v2_marks_upsert'))
-                    );
+                    dataPromises.push(reliableUpsert('v2_marks', Array.from(markUpsertsMap.values()), 'v2_marks'));
                 }
                 if (markDeletesSet.size > 0) {
-                    const inList = Array.from(markDeletesSet).join(',');
-                    dataPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null)
-                            .then(r => checkRes(r, 'v2_marks_delete'))
-                    );
+                    dataPromises.push(reliableDelete('v2_marks', markDeletesSet, 'v2_marks'));
                 }
                 if (attUpsertsMap.size > 0) {
-                    dataPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=id`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates')
-                            .then(r => checkRes(r, 'v2_att_upsert'))
-                    );
+                    dataPromises.push(reliableUpsert('v2_attendance', Array.from(attUpsertsMap.values()), 'v2_attendance'));
                 }
                 if (attDeletesSet.size > 0) {
-                    const inList = Array.from(attDeletesSet).join(',');
-                    dataPromises.push(
-                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null)
-                            .then(r => checkRes(r, 'v2_att_delete'))
-                    );
+                    dataPromises.push(reliableDelete('v2_attendance', attDeletesSet, 'v2_attendance'));
                 }
+
                 if (dataPromises.length > 0) {
                     await Promise.all(dataPromises);
                 }
