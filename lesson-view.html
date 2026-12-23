@@ -765,16 +765,18 @@ function renderPage() {
                         <table class="lj-table">
                             <thead>
                                 <tr>
-                                    <th style="width:42px;">№</th>
-                                    <th style="text-align:left;">Список учеников</th>
-                                    <th style="width:105px;">Присутствие</th>
-                                    ${HW_KEYS.map((_, i) => `<th style="width:95px;">Дом. задание<span class="sub">ДЗ-${i + 1}</span></th>`).join('')}
+                                    <th style="width:36px;">№</th>
+                                    <th style="width:210px;">Список учеников</th>
+                                    <th style="width:115px;">Присутствие</th>
+                                    ${HW_KEYS.map((_, i) => `<th style="min-width:145px;">Дом. задания<span class="sub">ДЗ-${i + 1}</span></th>`).join('')}
                                     ${WORK_KEYS.map(wk => {
                                         const abbr = JOURNAL.lesson_types[wk] || DEFAULT_LESSON_TYPE;
-                                        return `<th style="width:115px;">Работа на уроке<span class="sub">${escapeHtml(abbr)}</span></th>`;
+                                        return `<th style="min-width:165px;">Работа на уроке<span class="sub">${escapeHtml(abbr)}</span></th>`;
                                     }).join('')}
+                                    <th style="width:175px;">Комментарии к уроку</th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 <tr class="class-group-row"><td colspan="${totalCols}">Класс (${escapeHtml(CLASS_OBJ.name)})</td></tr>
                                 ${journalRowsHtml}
