@@ -267,15 +267,10 @@ const DB = {
     setMarkV2(classId, subjectId, studentId, cellKey, rawValue, authorName = 'Учитель') {
         const taskKey = `${classId}__${subjectId}__${studentId}__${cellKey}`;
         this._pendingMarkTasks.set(taskKey, { classId, subjectId, studentId, cellKey, rawValue, authorName });
-
-        if (!this._flushTimer) {
-            this._flushTimer = setTimeout(() => {
-                this._flushTimer = null;
-                this.flushPendingMarksV2();
-            }, 80);
-        }
+        this.flushPendingMarksV2(true);
         return Promise.resolve(true);
     },
+
 
     async flushPendingMarksV2(useKeepalive = false) {
         if (this._pendingMarkTasks.size === 0) return;
