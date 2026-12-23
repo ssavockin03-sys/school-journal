@@ -975,7 +975,7 @@ const _sbCompat = {
     }
 };
 
-window.addEventListener('pagehide', () => {
+const _flushOnUnload = () => {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') {
         try {
             document.activeElement.dispatchEvent(new Event('change', { bubbles: true }));
@@ -985,7 +985,10 @@ window.addEventListener('pagehide', () => {
     if (DB && typeof DB.flushPendingMarksV2 === 'function') {
         DB.flushPendingMarksV2(true);
     }
-});
+};
+window.addEventListener('beforeunload', _flushOnUnload);
+window.addEventListener('pagehide', _flushOnUnload);
+
 
 window._fb = _sbCompat;
 window._fbReady = Promise.resolve(_sbCompat);
