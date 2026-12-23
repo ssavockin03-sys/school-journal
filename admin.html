@@ -2373,7 +2373,14 @@ async function renderJournalsClasses() {
 }
 
 
-async function refreshJournalsTab(){document.getElementById('journalsListScreen').style.display='block';document.getElementById('journalChooserScreen').classList.remove('active');await renderJournalsClasses();}
+async function refreshJournalsTab(keepChooserOpen = false){
+    document.getElementById('journalsListScreen').style.display='block';
+    if (!keepChooserOpen) {
+        document.getElementById('journalChooserScreen').classList.remove('active');
+    }
+    await renderJournalsClasses();
+}
+
 
 function openChooser(id,name){
     chooserClass={id,name};
