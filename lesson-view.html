@@ -1,345 +1,335 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Страница урока — Дневник.ру</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-* { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
-html { -webkit-font-smoothing: antialiased; }
-body { background: #FFFFFF; color: #1E293B; min-height: 100vh; font-size: 13px; line-height: 1.4; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Страница урока — Дневник.ру</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { background: #ffffff; min-height: 100vh; }
+        body {
+            font-family: "Open Sans", Arial, sans-serif;
+            font-size: 14px;
+            color: #333333;
+            min-width: 990px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
 
-.top-nav { font-size: 13px; color: #94A3B8; padding: 14px 30px 6px 30px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.top-nav a { color: #2563EB; text-decoration: none; font-weight: 500; cursor: pointer; }
-.top-nav a:hover { color: #1D4ED8; text-decoration: underline; }
-.top-nav .sep { color: #CBD5E1; font-size: 12px; }
-.top-nav .current { color: #2563EB; font-weight: 500; }
+        .app-shell { width: 968px; margin: 0 auto; position: relative; }
+        .header-inner-wrap { width: 940px; margin: 0 auto; position: relative; }
 
-.header-bar { padding: 4px 30px 10px 30px; }
-.header-grid { display: inline-grid; grid-template-columns: max-content max-content; column-gap: 40px; row-gap: 8px; align-items: center; }
-.dropdown { position: relative; display: inline-block; }
-.dropdown-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; background: transparent; border: none; font-size: 17.85px; font-weight: 700; color: #3B82F6; cursor: pointer; font-family: inherit; white-space: nowrap; letter-spacing: -0.4px; }
-.dropdown-trigger:hover { color: #2563EB; }
-.dropdown-trigger .chevron { width: 13px; height: 13px; fill: #3B82F6; transition: transform 0.2s ease; margin-top: 3px; }
-.dropdown.open .dropdown-trigger .chevron { transform: rotate(180deg); }
-.dropdown-menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 180px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 4px; z-index: 200; display: none; max-height: 320px; overflow-y: auto; }
-.dropdown.open .dropdown-menu { display: block; }
-.dropdown-menu-item { display: block; width: 100%; padding: 8px 12px; background: transparent; border: none; border-radius: 5px; color: #1E293B; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; font-family: inherit; }
-.dropdown-menu-item:hover { background: #EFF6FF; color: #2563EB; }
-.dropdown-menu-item.active { background: #DBEAFE; color: #1D4ED8; font-weight: 600; }
-.header-meta-item { font-size: 13px; color: #1E293B; }
+        .header {
+            background: #fff;
+            width: 968px;
+            height: 193px;
+            margin: 0 auto;
+            padding: 0;
+            border-bottom: none;
+            position: relative;
+            z-index: 15;
+            flex-shrink: 0;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 940px;
+            margin: 0 auto;
+            padding: 17px 0 0 0;
+            height: 93px;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            width: 169px;
+            height: 59px;
+            min-width: 169px;
+            margin-right: 15px;
+            text-decoration: none;
+            user-select: none;
+            cursor: pointer;
+        }
+        .logo img, .logo svg { width: 169px; height: 59px; object-fit: contain; display: block; }
 
-.page-content { padding: 8px 30px 40px 30px; max-width: 1200px; margin: 0 auto; }
-.page-title { font-size: 26px; font-weight: 700; color: #1E293B; margin: 4px 0 20px 0; }
+        .user-zone { display: flex; align-items: center; gap: 18px; position: relative; margin-top: 10px; }
+        .user-profile-box { display: flex; align-items: center; max-width: 240px; position: relative; cursor: pointer; user-select: none; }
+        .user-profile-box__avatar { width: 38px; height: 38px; border-radius: 3px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .user-profile-box__avatar svg { width: 24px; height: 24px; color: #d6dae0; }
+        .user-profile-box__info { display: inline-block; position: relative; z-index: 90; margin: 1px; padding: 5px 10px; line-height: 1.35; }
+        .user-profile-box__row { display: flex; align-items: center; gap: 6px; }
+        .user-name { font-weight: 400; font-size: 14px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
+        .user-profile-box:hover .user-name { color: #0273b2; }
+        .user-profile-box__caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #757575; margin-top: 2px; flex-shrink: 0; transition: transform 0.15s ease; }
+        .user-profile-box.open .user-profile-box__caret { transform: rotate(180deg); }
+        .user-profile-box__category { display: block; color: rgba(117, 117, 117, .7); font-size: 12px; max-width: 160px; margin-top: 1px; }
+        .top-profile-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 190px; background: #fff; border: 1px solid #e2e5e8; border-radius: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); z-index: 250; padding: 4px 0; }
+        .user-profile-box.open .top-profile-menu { display: block; }
+        .top-profile-menu a { display: block; padding: 8px 14px; font-size: 13px; color: #444; text-decoration: none; cursor: pointer; }
+        .top-profile-menu a:hover { background: #f5f7f9; color: #0273b2; }
+        .user-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; line-height: 1.35; }
+        .user-actions a { color: #666; text-decoration: none; cursor: pointer; }
+        .user-actions a:hover { color: #0273b2; text-decoration: underline; }
 
-.layout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; justify-content: center; margin-bottom: 18px; }
-@media (max-width: 1100px) { .layout-grid { grid-template-columns: 1fr; } }
+        .header-menu {
+            box-sizing: border-box; height: 52px; width: 940px; background-color: #0273b2;
+            border-radius: 5px 5px 0 0; margin: 0; display: block; padding-left: 0;
+            list-style: none; position: relative; flex-shrink: 0;
+        }
+        .header-menu > li { display: inline-block; height: 52px; line-height: 52px; float: left; }
+        .header-menu > li > a { display: block; height: 100%; padding: 0 20px; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; }
+        .header-menu > li:first-child > a { border-radius: 5px 0 0 0; }
+        .header-menu > li > a:hover { background: #0168a2; }
+        .header-menu > li > a.active { background-color: #006196; }
 
-.card { background: #FFFFFF; border: 1px solid #CFD8E3; border-radius: 8px; padding: 14px 18px 16px 18px; margin-bottom: 18px; }
-.card:last-child { margin-bottom: 0; }
-.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.card-title { font-size: 14px; font-weight: 700; color: #1E293B; }
-.card-edit-link { font-size: 12.5px; color: #2563EB; cursor: pointer; text-decoration: none; }
-.card-edit-link:hover { text-decoration: underline; }
+        .header-submenu {
+            position: absolute; top: 52px; left: 0; width: 940px; height: 48px; background-color: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.11); display: flex; align-items: center;
+            font-size: 14px; overflow: hidden; padding-left: 0; list-style: none; margin: 0; border-radius: 0 0 5px 5px;
+        }
+        .header-submenu__item { margin: 0 0 0 18px; height: 48px; list-style-type: none; display: flex; align-items: center; }
+        .header-submenu__link { text-decoration: none; color: #000; padding: 13px 0; display: block; font-size: 16px; line-height: 20px; border-bottom: 2px solid transparent; cursor: pointer; }
+        .header-submenu__link:hover { color: #0273b2; }
+        .header-submenu__item_active .header-submenu__link { color: #0273b2; border-bottom-color: #0273b2; }
+        .lesson-page-wrap { width: 940px; margin: 14px auto 70px; font-family: "Open Sans", Arial, sans-serif; color: #333333; }
+        .breadcrumbs-row { font-size: 13px; color: #8c9bab; margin-bottom: 10px; line-height: 1.4; }
+        .breadcrumbs-row a { color: #0273b2; text-decoration: none; cursor: pointer; }
+        .breadcrumbs-row a:hover { text-decoration: underline; }
+        .breadcrumbs-row .sep { margin: 0 5px; color: #8c9bab; }
+        .page-main-title { font-size: 26px; font-weight: 400; color: #5c6b7a; margin-bottom: 22px; line-height: 1.25; }
 
-.details-table { width: 100%; border-collapse: collapse; }
-.details-table td { padding: 6px 0; vertical-align: top; font-size: 13px; border: none; }
-.details-table td.label { color: #64748B; width: 150px; white-space: nowrap; }
-.details-table td.value { color: #1E293B; font-weight: 500; }
-.details-table td.value.link { color: #2563EB; font-weight: 500; }
-.details-table td.value.empty { color: #94A3B8; font-weight: 400; }
+        .lesson-body-zoom { width: 895.24px; zoom: 1.05; }
+        .lesson-top-grid { width: 895.24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+        .lesson-details-col { width: 618px; flex-shrink: 0; }
+        .lesson-teacher-col { width: 257.24px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 
-.file-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.file-input-label { display: inline-block; padding: 5px 12px; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px; color: #334155; cursor: pointer; }
-.file-input-label:hover { background: #E2E8F0; }
-.file-input-label input[type="file"] { display: none; }
-.file-name { color: #64748B; font-size: 12.5px; }
-.file-hint { color: #94A3B8; font-size: 11.5px; line-height: 1.5; margin-bottom: 10px; }
-.btn-upload { display: inline-block; padding: 6px 18px; background: #3B82F6; color: #FFFFFF; border: 1px solid #3B82F6; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
-.btn-upload:hover { background: #2563EB; border-color: #2563EB; }
+        .section-head-row { width: 620px; display: flex; align-items: center; justify-content: space-between; margin: 22px 0 6px 0; height: 22px; }
+        .lesson-details-col .section-head-row { width: 618px; margin-top: 0; }
+        .section-heading { font-size: 14.3px; color: #777777; font-weight: 400; }
+        .section-action-link { font-size: 13px; color: #0273b2; text-decoration: none; cursor: pointer; }
+        .section-action-link:hover { text-decoration: underline; }
 
-.flat-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.flat-table th { background: #F4F7FB; color: #475569; font-size: 11.5px; font-weight: 600; text-align: center; padding: 8px 6px; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; border-left: 1px solid #E2E8F0; }
-.flat-table th:last-child { border-right: 1px solid #E2E8F0; }
-.flat-table th:first-child { border-top-left-radius: 8px; }
-.flat-table th:last-child  { border-top-right-radius: 8px; }
-.flat-table td { padding: 8px 10px; font-size: 12.5px; color: #1E293B; border-bottom: 1px solid #E2E8F0; border-left: 1px solid #E2E8F0; vertical-align: middle; }
-.flat-table td:last-child { border-right: 1px solid #E2E8F0; }
-.flat-table tbody tr:first-child td { background: #FFFFFF; }
-.flat-table tbody tr.hw-row-1 td { background: #FEF3C7; }
-.flat-table tbody tr.hw-row-2 td { background: #FFFFFF; }
-.flat-table tbody tr:last-child td:first-child { border-bottom-left-radius: 8px; }
-.flat-table tbody tr:last-child td:last-child  { border-bottom-right-radius: 8px; }
-.flat-table .col-center { text-align: center; }
-.flat-table .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: transparent; border: none; border-radius: 4px; color: #64748B; cursor: pointer; padding: 0; vertical-align: middle; }
-.flat-table .icon-btn:hover { background: #EFF6FF; color: #2563EB; }
-.flat-table .icon-btn svg { width: 13px; height: 13px; fill: currentColor; }
+        .details-card { width: 618px; background: #f9fafb; border: 1px solid #e3e6ea; border-radius: 6px; padding: 8px; box-sizing: border-box; }
+        .details-table { width: 602px; border-collapse: collapse; }
+        .details-table tr td { padding: 6px 8px; vertical-align: top; font-size: 13px; line-height: 1.4; }
+        .details-table tr td.dt-label { width: 135px; color: #7d8b99; padding-right: 10px; white-space: nowrap; }
+        .details-table tr td.dt-val { color: #333333; font-weight: 400; }
+        .details-table tr td.dt-val.bold-val { font-weight: 600; }
+        .details-table tr td.dt-val a { color: #0273b2; text-decoration: none; font-weight: 600; cursor: pointer; }
+        .details-table tr td.dt-val a:hover { text-decoration: underline; }
 
-.hw-status-pill { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 500; color: #FFFFFF; }
-.hw-status-pill.red { background: #EF4444; }
-.hw-status-pill.green { background: #65A30D; }
+        .teacher-card { background: #f6f7f9; border: 1px solid #e3e6ea; border-radius: 3px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 14px; min-height: 78px; }
+        .teacher-avatar-box { width: 48px; height: 48px; border-radius: 3px; background: #e8ecf1; border: 1px solid #dcdfe4; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #b8c2cc; }
+        .teacher-avatar-box svg { width: 28px; height: 28px; }
+        .teacher-name-link { color: #0273b2; font-size: 13.5px; font-weight: 400; text-decoration: none; line-height: 1.35; cursor: pointer; margin-top: 2px; display: inline-block; }
+        .teacher-name-link:hover { text-decoration: underline; }
 
-.hw-legend { text-align: center; font-size: 11.5px; color: #64748B; padding: 8px 0 0 0; }
-.hw-legend .dot-red { color: #EF4444; }
-.hw-legend .dot-green { color: #65A30D; }
+        .side-nav-box { background: #f6f7f9; border: 1px solid #e3e6ea; border-radius: 3px; padding: 12px 16px; }
+        .side-nav-box a { display: block; color: #0273b2; font-size: 13.5px; font-weight: 600; text-decoration: none; padding: 5px 0; cursor: pointer; line-height: 1.3; }
+        .side-nav-box a:hover { text-decoration: underline; }
 
-.add-link { color: #2563EB; font-size: 12.5px; cursor: pointer; text-decoration: none; }
-.add-link:hover { text-decoration: underline; }
+        .lesson-section-block { width: 620px; margin-bottom: 18px; }
+        .presence-empty-box { width: 620px; background: #f6f7f9; border: 1px solid #e3e6ea; border-radius: 6px; padding: 16px 20px; text-align: center; font-family: arial, helvetica, sans-serif; color: #666666; font-size: 13px; box-sizing: border-box; }
+        .lesson-rounded-box { width: 620px; background: #F4F8FE; border: 1px solid #e1ebf7; border-radius: 6px; padding: 6px; box-sizing: border-box; }
+        .lesson-grid-table { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #e5ecf5; }
+        .lesson-grid-table th { background: #F4F8FE; border-bottom: 1px solid #e5ecf5; padding: 6px 8px; font-family: arial, helvetica, sans-serif; font-size: 13px; font-weight: 400; color: #666666; text-align: center; }
+        .lesson-grid-table th.left { text-align: left; }
+        .lesson-grid-table td { background: #FFFFFF; padding: 5px 8px; border-bottom: 1px solid #eef2f7; font-family: arial, helvetica, sans-serif; font-size: 13px; color: #000000; vertical-align: middle; height: 30px; box-sizing: border-box; }
+        .lesson-grid-table tbody tr:hover td:not(.hw-status-cell) { background: #FFECA8; }
+        .lesson-grid-table tr:last-child td { border-bottom: none; }
+        .hw-task-link { font-family: arial, helvetica, sans-serif; font-size: 13px; color: #0273b2; text-decoration: none; line-height: 1.4; white-space: pre-wrap; }
+        .lesson-grid-table td.hw-status-cell { width: 90.31px; padding: 0 2px; text-align: center; vertical-align: middle; font-family: arial, helvetica, sans-serif; font-size: 13px; color: #FFFFFF; background: #FF6666; }
+        .row-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 3px; }
+        .row-icon-btn:hover { background: #e2e8f0; color: #0273b2; }
+        .row-icon-btn.del:hover { color: #dc2626; }
+        .lesson-journal-full { width: 895.24px; margin-top: 24px; }
+        .lesson-journal-rounded { width: 895.24px; background: #F4F8FE; border: 1px solid #e1ebf7; border-radius: 6px; padding: 6px; box-sizing: border-box; }
+        .lesson-held-bar { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #e6f1fc; border: 1px solid #d2e4f7; border-radius: 4px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #0f3159; }
+        .lesson-held-bar input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
 
-.journal-full-width { margin-top: 0; }
+        .lj-scroll { overflow-x: auto; }
+        .lj-table { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #e5ecf5; table-layout: fixed; }
+        .lj-table th { background: #F4F8FE; border-bottom: 1px solid #e5ecf5; border-right: 1px solid #e5ecf5; padding: 6px 8px; font-family: arial, helvetica, sans-serif; font-size: 12.5px; font-weight: 400; color: #666666; text-align: center; vertical-align: middle; }
+        .lj-table th:last-child { border-right: none; }
+        .lj-table th .sub { display: block; font-size: 11.5px; color: #0273b2; margin-top: 2px; }
+        .lj-table td { background: #FFFFFF; border-bottom: 1px solid #eef2f7; border-right: 1px solid #eef2f7; padding: 3px 8px; font-family: arial, helvetica, sans-serif; font-size: 13px; color: #000000; height: 31px; vertical-align: middle; position: relative; }
+        .lj-table td:last-child { border-right: none; }
+        .lj-table tbody tr:hover td { background: #FFECA8; }
+        .lj-table tr.class-group-row td { background: #f6f7f9 !important; font-weight: 700; color: #333333; padding: 6px 10px; }
 
-.journal-wrap { border-radius: 10px; border: 1px solid #E2E8F0; background: #F8FAFC; padding: 6px 10px 10px 10px; }
-.journal-top { display: flex; align-items: center; gap: 8px; padding: 8px 6px; font-size: 13px; font-weight: 600; color: #334155; background: #DBEAFE; border-radius: 6px; }
-.journal-top input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
+        .lj-pres-cell { text-align: center; cursor: pointer; padding: 2px 4px !important; }
+        .lj-pres-badge { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 24px; font-family: "Open Sans", Arial, sans-serif; font-size: 13.5px; font-weight: 700; color: #FFFFFF; }
+        .lj-pres-badge.p-n { background: #FF6666; }
+        .lj-pres-badge.p-b, .lj-pres-badge.p-p, .lj-pres-badge.p-sp { background: #459DD6; }
+        .lj-pres-badge.p-o { background: #F9A23B; }
 
-.journal-scroll-x { overflow-x: auto; overflow-y: visible; }
+        .lj-grade-cell { text-align: center; cursor: pointer; padding: 2px 4px !important; }
+        .lesson-grade-square {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 15px; height: 20px; padding: 0 3px; border-radius: 0;
+            font-family: arial, helvetica, sans-serif; font-size: 16px; font-weight: 400;
+            line-height: 20px; color: #FFFFFF; box-sizing: border-box;
+        }
+        .lesson-grade-square.g5, .lesson-grade-square.g4 { background: #C2D23A; }
+        .lesson-grade-square.g3 { background: #F9A23B; }
+        .lesson-grade-square.g2, .lesson-grade-square.g1 { background: #FF6666; }
+        .lesson-grade-square.gn { background: #94acc8; }
 
-.journal-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: 100%; }
-.journal-table thead th { background: #EBF0F6; color: #334155; font-size: 12px; font-weight: 600; text-align: center; padding: 6px 8px; border-bottom: 1px solid #CFD8E3; border-right: 1px solid #CFD8E3; vertical-align: middle; }
-.journal-table thead th:last-child { border-right: none; }
-.journal-table thead th .subhead { display: block; font-size: 11px; font-weight: 400; color: #0EA5E9; margin-top: 2px; }
+        .lj-inline-input {
+            width: 100%; height: 25px; text-align: center; border: 1.5px solid #0273b2;
+            background: #FFFFFF; font-family: arial, helvetica, sans-serif; font-size: 14px;
+            font-weight: 700; color: #000000; outline: none; text-transform: uppercase;
+        }
 
-.journal-table thead th.th-num      { width: 50px; }
-.journal-table thead th.th-student  { width: 26%; }
-.journal-table thead th.th-presence { width: 110px; }
-.journal-table thead th.th-hw-col   { width: 110px; }
-.journal-table thead th.th-work     { width: 160px; }
-.journal-table thead th.th-comment  { width: 150px; }
+        /* Модалки в стиле Дневник.ру */
+        .dn-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .dn-modal-backdrop.show { display: flex; }
+        .dn-modal { width: 100%; max-width: 500px; background: #FFFFFF; border-radius: 4px; box-shadow: 0 10px 32px rgba(15, 23, 42, 0.24); overflow: hidden; font-family: "Open Sans", Arial, sans-serif; }
+        .dn-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #EAECEF; font-size: 17px; color: #333333; }
+        .dn-modal-close { border: none; background: transparent; color: #999; font-size: 18px; cursor: pointer; }
+        .dn-modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+        .dn-field { display: flex; flex-direction: column; gap: 5px; }
+        .dn-field label { font-size: 12.5px; color: #666666; }
+        .dn-field input, .dn-field select, .dn-field textarea { width: 100%; padding: 8px 10px; border: 1px solid #DCDFE4; border-radius: 2px; font-size: 13.5px; font-family: inherit; outline: none; }
+        .dn-field input:focus, .dn-field select:focus, .dn-field textarea:focus { border-color: #0273b2; }
+        .dn-field textarea { min-height: 90px; resize: vertical; }
+        .dn-modal-foot { display: flex; justify-content: flex-end; border-top: 1px solid #EAECEF; height: 42px; }
+        .dn-btn-cancel { height: 100%; padding: 0 18px; border: none; background: #FFFFFF; color: #333333; font-size: 13.5px; cursor: pointer; }
+        .dn-btn-cancel:hover { background: #F5F7F9; }
+        .dn-btn-submit { height: 100%; padding: 0 22px; background: linear-gradient(180deg, #19B9F3 0%, #00A1E0 100%); border: none; color: #FFFFFF; font-size: 13.5px; cursor: pointer; }
 
-.journal-table tbody td { background: #FFFFFF; font-size: 13px; color: #1E293B; padding: 3px 10px; border-bottom: 1px solid #E2E8F0; border-right: 1px solid #E2E8F0; vertical-align: middle; height: 34px; position: relative; }
-.journal-table tbody td:last-child { border-right: none; }
-.journal-table tbody tr.class-head-row td { background: #F8FAFC; color: #334155; font-size: 14px; font-weight: 700; padding: 7px 10px; border-bottom: 1px solid #E2E8F0; border-right: none; height: auto; }
-
-.journal-table .num-col { text-align: center; color: #334155; font-weight: 500; }
-.journal-table .student-col { text-align: left; }
-.journal-table .presence-col { text-align: center; padding: 3px 6px; }
-.journal-table .grade-col { text-align: center; padding: 3px 4px; }
-
-.presence-box { display: block; width: 100%; height: 26px; line-height: 26px; border-radius: 4px; font-size: 13px; font-weight: 600; color: #FFFFFF; text-align: center; background: transparent; cursor: default; user-select: none; }
-.presence-box.empty { background: transparent; }
-.presence-box.h  { background: #F87171; }
-.presence-box.blue { background: #60A5FA; }
-.presence-box.orange { background: #FB923C; }
-
-.grade-box-long { display: block; width: 100%; height: 26px; line-height: 26px; border-radius: 4px; text-align: center; font-size: 14px; font-weight: 700; color: #FFFFFF !important; cursor: default; user-select: none; }
-.grade-box-long.g5 { background: #A3E635; }
-.grade-box-long.g4 { background: #84CC16; }
-.grade-box-long.g3 { background: #FB923C; }
-.grade-box-long.g2 { background: #EF4444; }
-.grade-box-long.g1 { background: #DC2626; }
-.grade-box-long.empty { background: transparent; color: transparent !important; }
-
-.journal-table .comment-col { color: #2563EB; font-size: 12.5px; cursor: pointer; text-align: left; }
-.journal-table .comment-col:hover { text-decoration: underline; }
-
-.journal-cell-input-wrap { position: relative; }
-.journal-cell-input-wrap input { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; text-align: center; border: 1.5px solid #60A5FA; border-radius: 4px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1E293B; outline: none; padding: 0; z-index: 5; text-transform: uppercase; }
-
-.side-block { margin-bottom: 18px; }
-.side-block:last-child { margin-bottom: 0; }
-
-.teacher-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #FFFFFF; border: 1px solid #CFD8E3; border-radius: 8px; }
-.teacher-avatar { width: 52px; height: 52px; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; display: flex; align-items: center; justify-content: center; color: #2563EB; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-.teacher-name { color: #65A30D; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
-
-.nav-menu-block { background: #F1F5F9; border-radius: 8px; padding: 14px 18px; }
-.nav-menu-block a { display: block; color: #2563EB; font-size: 15px; font-weight: 600; text-decoration: none; padding: 5px 0; cursor: pointer; line-height: 1.25; }
-.nav-menu-block a:hover { text-decoration: underline; }
-
-.help-note { display: flex; gap: 8px; font-size: 12px; color: #64748B; line-height: 1.45; padding: 10px 4px; }
-.help-note svg { width: 16px; height: 16px; fill: #94A3B8; flex-shrink: 0; margin-top: 1px; }
-.help-note a { color: #2563EB; text-decoration: underline; cursor: pointer; }
-
-@media (max-width: 700px) {
-    .top-nav, .header-bar, .page-content { padding-left: 12px; padding-right: 12px; }
-    .page-title { font-size: 20px; }
-}
-</style>
+        /* Чат учителя */
+        #chatPanel { display: flex; flex-direction: column; width: 360px; height: 90vh; position: fixed; z-index: 35; right: 12px; bottom: calc(-90vh + 44px); background: #fff; box-shadow: 0 2px 29px rgba(0, 0, 0, 0.29); border-radius: 10px 10px 0 0; font-family: "Open Sans", Arial, sans-serif; transition: bottom ease-in-out .3s; overflow: hidden; }
+        #chatPanel.show { bottom: 0; }
+        .chat-header { display: flex; flex-direction: row; align-items: center; position: relative; height: 44px; min-height: 44px; padding: 0 10px; border-radius: 10px 10px 0 0; background-image: linear-gradient(180deg, #0087c0 0%, #0075a7 100%); color: #fff; user-select: none; flex-shrink: 0; }
+        .chat-header-left { display: flex; flex-direction: row; align-items: center; flex-grow: 1; min-width: 0; height: 100%; cursor: pointer; }
+        .chat-toggle-btn, .chat-back-btn, .chat-header-close { width: 26px; height: 26px; border-radius: 5px; background: rgba(255, 255, 255, 0.16); border: none; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .chat-toggle-btn svg { width: 14px; height: 14px; transition: transform 0.25s ease; }
+        #chatPanel.show .chat-toggle-btn svg { transform: rotate(180deg); }
+        .chat-back-btn svg, .chat-header-close svg { width: 14px; height: 14px; }
+        .chat-header-title { color: #fff; font-size: 16px; font-weight: 600; line-height: 21px; flex-grow: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-left: 10px; }
+        #chatFabBadge { display: none; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-right: 8px; background: #dc2626; color: #fff; border-radius: 10px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        #chatFabBadge.show { display: inline-flex; }
+        .chat-contacts { flex: 1; overflow-y: auto; padding: 6px 0; }
+        .chat-contacts-section { padding: 10px 18px 4px; font-size: 11px; font-weight: 700; color: #7a8aa3; text-transform: uppercase; letter-spacing: 0.5px; }
+        .chat-contact { display: flex; align-items: center; gap: 12px; padding: 10px 18px; cursor: pointer; }
+        .chat-contact:hover { background: #f0f4f9; }
+        .chat-avatar { width: 40px; height: 40px; border-radius: 50%; background: #e3f2fd; color: #166a94; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .chat-avatar.teacher { background: #e8f5e9; color: #22874a; }
+        .chat-contact-info { flex: 1; min-width: 0; }
+        .chat-contact-name { font-size: 14px; font-weight: 600; color: #1a2b4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-contact-role { font-size: 12px; color: #7a8aa3; margin-top: 2px; }
+        .chat-contact-badge { min-width: 22px; height: 22px; padding: 0 7px; background: #dc2626; color: #fff; border-radius: 11px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 16px 14px 8px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+        .chat-msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
+        .chat-msg.mine { align-self: flex-end; background: linear-gradient(135deg, #166a94, #1d82b5); color: #fff; border-bottom-right-radius: 4px; }
+        .chat-msg.theirs { align-self: flex-start; background: #fff; color: #1a2b4a; border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .chat-msg-time { font-size: 10px; opacity: 0.7; margin-top: 4px; display: block; }
+        .chat-empty-msg { text-align: center; color: #94a3b8; font-size: 13px; padding: 30px 20px; }
+        .chat-input-bar { display: flex; gap: 8px; padding: 12px 14px; background: #fff; border-top: 1px solid #eef2f8; flex-shrink: 0; }
+        .chat-input-bar input { flex: 1; height: 40px; padding: 0 14px; border: 1.5px solid #e2e8f0; border-radius: 20px; background: #f8fafc; font-size: 14px; font-family: inherit; color: #1a2b4a; outline: none; }
+        .chat-input-bar input:focus { border-color: #166a94; background: #fff; }
+        .chat-send-btn { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #166a94, #1d82b5); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+        .chat-send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    </style>
 </head>
 <body>
+<div class="app-shell">
+    <header class="header">
+        <div class="header-top">
+            <a onclick="goJournal()" class="logo" title="Дневник.ру">
+                <img src="https://dnevnik.ru"
+                     alt="Дневник"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg style="display:none" viewBox="0 0 286 100" width="169" height="59" xmlns="http://w3.org">
+                    <rect x="7" y="54" width="11" height="32" rx="5.5" transform="rotate(-33 12 70)" fill="#b86cb4"/>
+                    <rect x="25" y="7" width="12" height="36" rx="6" transform="rotate(-7 31 25)" fill="#f3921f"/>
+                    <rect x="44" y="2" width="12" height="40" rx="6" transform="rotate(4 50 22)" fill="#f8d218"/>
+                    <rect x="62" y="10" width="12" height="36" rx="6" transform="rotate(18 68 28)" fill="#b3d335"/>
+                    <rect x="75" y="29" width="11" height="30" rx="5.5" transform="rotate(33 80 44)" fill="#4dc3e8"/>
+                    <path d="M23 50 C37 44, 67 48, 72 68 C77 87, 58 97, 37 96 C22 95, 19 88, 21 72 C22 61, 26 55, 34 55 L30 78 C29 84, 34 87, 42 86 C55 85, 62 77, 59 66 C56 56, 39 52, 24 55 Z" fill="#006eb3"/>
+                    <text x="77" y="93" font-family="'Open Sans', 'Comic Sans MS', Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#006eb3">невник</text>
+                </svg>
+            </a>
 
-<div class="top-nav">
-    <a onclick="goBack('admin.html')">Стартовая учителя</a>
-    <span class="sep">›</span>
-    <a onclick="goBack('admin.html')">Журналы</a>
-    <span class="sep">›</span>
-    <a id="navJournalLink">Класс, Предмет</a>
-    <span class="sep">›</span>
-    <span class="current" id="navChain">Урок</span>
-</div>
-
-<div class="header-bar">
-    <div class="header-grid">
-        <div class="cell">
-            <div class="dropdown" id="classDropdown">
-                <button type="button" class="dropdown-trigger" onclick="toggleClassDropdown(event)">
-                    <span id="classDropdownName">—</span>
-                    <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-                </button>
-                <div class="dropdown-menu" id="classDropdownMenu"></div>
-            </div>
-        </div>
-        <div class="cell">
-            <div class="dropdown" id="subjectDropdown">
-                <button type="button" class="dropdown-trigger" onclick="toggleSubjectDropdown(event)">
-                    <span id="subjectDropdownName">—</span>
-                    <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-                </button>
-                <div class="dropdown-menu" id="subjectDropdownMenu"></div>
-            </div>
-        </div>
-        <div class="cell"><span class="header-meta-item" id="yearLabel">2026/2027 учебный год</span></div>
-        <div class="cell"><span class="header-meta-item" id="teacherLabel">Учитель: —</span></div>
-    </div>
-</div>
-
-<div class="page-content">
-
-    <h1 class="page-title">Страница урока</h1>
-
-    <div class="layout-grid">
-
-        <div class="left-col">
-
-            <div class="card">
-                <div class="card-head">
-                    <div class="card-title">Детали урока</div>
-                    <a class="card-edit-link" onclick="showToast('Редактирование деталей урока — в разработке')">Редактировать</a>
-                </div>
-                <table class="details-table">
-                    <tr><td class="label">Предмет:</td><td class="value link" id="dSubject">—</td></tr>
-                    <tr><td class="label">Дата:</td><td class="value" id="dDate">—</td></tr>
-                    <tr><td class="label">Кто приходит:</td><td class="value link" id="dClass">—</td></tr>
-                    <tr><td class="label">Кабинет:</td><td class="value empty" id="dRoom">—</td></tr>
-                    <tr><td class="label">Тема урока:</td><td class="value" id="dTheme">—</td></tr>
-                    <tr><td class="label">Описание урока:</td><td class="value empty" id="dDesc">-</td></tr>
-                </table>
-            </div>
-
-            <div class="card">
-                <div class="card-title" style="margin-bottom:10px;">Файлы</div>
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
-                    <div class="file-form">
-                        <label class="file-input-label">
-                            Выберите файл
-                            <input type="file" id="fileInput" onchange="onFileChosen()">
-                        </label>
-                        <span class="file-name" id="fileName">Файл не выбран</span>
+            <div class="user-zone">
+                <div class="user-profile-box" id="topUserProfileBox" onclick="toggleTopUserMenu(event)">
+                    <div class="user-profile-box__avatar" id="topUserAvatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5"></circle>
+                            <circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"></path>
+                        </svg>
                     </div>
-                    <div class="file-hint">
-                        Допустимые форматы файлов: .jpg (.jpeg), .gif, .png, .mp3, .doc (.docx), .xls (.xlsx), .ppt (.pptx), .txt, .rtf, .pdf, .odt, .odf, .odp, .ods, .odg, .zip, .rar, .tar, .gz, .bz2, .epub, .mobi, .fb2
+                    <div class="user-profile-box__info">
+                        <div class="user-profile-box__row">
+                            <span class="user-name" id="topTeacherName">Учитель</span>
+                            <span class="user-profile-box__caret"></span>
+                        </div>
+                        <span class="user-profile-box__category">Учитель</span>
                     </div>
-                    <button type="button" class="btn-upload" onclick="showToast('Загрузка файлов — в разработке')">Загрузить</button>
+
+                    <div class="top-profile-menu" onclick="event.stopPropagation()">
+                        <a onclick="goJournal()">Журнал предмета</a>
+                        <a onclick="goDayJournal()">Журнал за день</a>
+                        <a onclick="goWeekJournal()">Журнал за неделю</a>
+                        <a onclick="logout()">Выход</a>
+                    </div>
+                </div>
+
+                <div class="user-actions">
+                    <a onclick="showToast('Справка по странице урока — в разработке')">Помощь</a>
+                    <a class="logout" onclick="logout()">Выход</a>
                 </div>
             </div>
-
-            <div class="card">
-                <div class="card-head">
-                    <div class="card-title">Домашние задания</div>
-                    <a class="add-link" onclick="showToast('Добавление ДЗ — в разработке')">Добавить ДЗ</a>
-                </div>
-                <table class="flat-table">
-                    <thead>
-                        <tr>
-                            <th style="width:80px;">Описание</th>
-                            <th style="width:180px;">Выполнение</th>
-                            <th style="width:110px;">Статус</th>
-                            <th style="width:60px;"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="hwTableBody"></tbody>
-                </table>
-                <div class="hw-legend">
-                    Выполнение: <span class="dot-red">в работе</span>, <span class="dot-green">выполнено</span>, проверено/закрыто
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-head">
-                    <div class="card-title">Работы на уроке</div>
-                    <a class="add-link" onclick="showToast('Добавление работы — в разработке')">Добавить работу</a>
-                </div>
-                <table class="flat-table">
-                    <thead>
-                        <tr>
-                            <th style="width:110px;">Тип</th>
-                            <th>Описание</th>
-                            <th style="width:60px;"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="worksTableBody"></tbody>
-                </table>
-            </div>
-
         </div>
 
-        <div class="right-col">
+        <div class="header-inner-wrap">
+            <ul class="header-menu">
+                <li><a class="active" onclick="goJournal()">ОБРАЗОВАНИЕ</a></li>
+                <li><a onclick="showToast('Общение — в разработке')">ОБЩЕНИЕ</a></li>
+                <li><a onclick="showToast('Приложения — в разработке')">ПРИЛОЖЕНИЯ</a></li>
 
-            <div class="side-block">
-                <div class="card-head" style="margin-bottom:8px;">
-                    <div class="card-title">Учитель</div>
-                </div>
-                <div class="teacher-card">
-                    <div class="teacher-avatar" id="teacherAvatar">—</div>
-                    <div class="teacher-name" id="teacherName">—</div>
-                </div>
-            </div>
-
-            <div class="side-block">
-                <div class="nav-menu-block">
-                    <a onclick="showToast('ДЗ к следующему уроку — в разработке')">ДЗ к следующему уроку</a>
-                    <a onclick="showToast('Журнал уроков за день — в разработке')">Журнал уроков за день</a>
-                    <a onclick="showToast('Журнал уроков за неделю — в разработке')">Журнал уроков за неделю</a>
-                    <a onclick="goJournal()">Журнал предмета</a>
-                    <a onclick="goJournal()">Поурочное планирование</a>
-                </div>
-            </div>
-
-            <div class="help-note">
-                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 10.9 13 11.5 13 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
-                <div>Дополнительная информация <a onclick="showToast('Памятка — в разработке')">в памятке по заполнению журнала.</a></div>
-            </div>
-
+                <ul class="header-submenu">
+                    <li class="header-submenu__item"><a onclick="goJournal()" class="header-submenu__link">Журнал предмета</a></li>
+                    <li class="header-submenu__item"><a onclick="goDayJournal()" class="header-submenu__link">Журнал за день</a></li>
+                    <li class="header-submenu__item"><a onclick="goWeekJournal()" class="header-submenu__link">Журнал за неделю</a></li>
+                    <li class="header-submenu__item header-submenu__item_active"><a onclick="return false" class="header-submenu__link">Страница урока</a></li>
+                </ul>
+            </ul>
         </div>
-    </div>
-
-    <div class="card journal-full-width">
-        <div class="card-title" style="margin-bottom:10px;">Журнал</div>
-        <div class="journal-wrap">
-            <div class="journal-top">
-                <input type="checkbox" id="lessonHeld" checked>
-                <label for="lessonHeld" style="cursor:pointer;">Урок проведен.</label>
-            </div>
-            <div class="journal-scroll-x">
-                <table class="journal-table" id="journalTable">
-                    <thead>
-                        <tr id="journalHeadRow"></tr>
-                    </thead>
-                    <tbody id="journalBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
+    </header>
 </div>
 
-<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+<main class="lesson-page-wrap" id="lessonPageContent">
+    <div style="color:#8c9bab;padding:30px 0;">Загрузка страницы урока...</div>
+</main>
+
+<div class="dn-modal-backdrop" id="dnModalBackdrop" onclick="if(event.target===this) closeDnModal()">
+    <div class="dn-modal" role="dialog" aria-modal="true">
+        <div class="dn-modal-head">
+            <span id="dnModalTitle">Редактирование</span>
+            <button type="button" class="dn-modal-close" onclick="closeDnModal()">✕</button>
+        </div>
+        <div class="dn-modal-body" id="dnModalBody"></div>
+        <div class="dn-modal-foot">
+            <button type="button" class="dn-btn-cancel" onclick="closeDnModal()">Отмена</button>
+            <button type="button" class="dn-btn-submit" id="dnModalSubmitBtn">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;left:24px;background:#1E293B;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.25s ease;z-index:10000;pointer-events:none;"></div>
+<div id="chatPanel"></div>
 
 <script src="supabase-config.js"></script>
 <script>
-function getUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    return {
-        classId: params.get('class'),
-        subjectId: params.get('subject'),
-        date: params.get('date'),
-        lessonNum: parseInt(params.get('lesson') || '1', 10),
-        lessonKey: params.get('key')
-    };
-}
+const JS_DAY_MAP = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun' };
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DEFAULT_LESSON_TYPE = 'ОТВ';
 
 const LESSON_TYPES = [
     { abbr: 'АК/Р', full: 'Административная контрольная работа' }, { abbr: 'АД', full: 'Арифметический диктант' },
@@ -347,787 +337,895 @@ const LESSON_TYPES = [
     { abbr: 'ВКД', full: 'Входной контрольный диктант' }, { abbr: 'ГОВОР', full: 'Говорение' },
     { abbr: 'ГИА', full: 'Государственная итоговая аттестация' }, { abbr: 'ГЗ', full: 'Грамматическое задание' },
     { abbr: 'ДИАЛ', full: 'Диалогическая речь' }, { abbr: 'Д', full: 'Диктант' }, { abbr: 'ДУ', full: 'Дистанционный урок' },
-    { abbr: 'ДОК', full: 'Доклад' }, { abbr: 'Д/Р', full: 'Домашняя работа' }, { abbr: 'Зчт', full: 'Зачет' },
-    { abbr: 'И', full: 'Изложение' }, { abbr: 'ИПр', full: 'Индивидуальный проект' },
+    { abbr: 'ДОК', full: 'Доклад' }, { abbr: 'Д/Р', full: 'Домашняя работа' }, { abbr: 'ЗЧТ', full: 'Зачет' },
+    { abbr: 'И', full: 'Изложение' }, { abbr: 'ИПР', full: 'Индивидуальный проект' },
     { abbr: 'ИК/Р', full: 'Итоговая контрольная работа' }, { abbr: 'ИКД', full: 'Итоговый контрольный диктант' },
-    { abbr: 'КПр', full: 'Коллективный проект' }, { abbr: 'ККР', full: 'Комплексная контрольная работа' },
+    { abbr: 'КПР', full: 'Коллективный проект' }, { abbr: 'ККР', full: 'Комплексная контрольная работа' },
     { abbr: 'КАТ', full: 'Комплексный анализ текста' }, { abbr: 'КОНС', full: 'Консультация' },
     { abbr: 'К/Р', full: 'Контрольная работа' }, { abbr: 'КС', full: 'Контрольное списывание' },
     { abbr: 'КД', full: 'Контрольный диктант' }, { abbr: 'КОРР', full: 'Корректированная' },
     { abbr: 'КП', full: 'Курсовая работа' }, { abbr: 'Л/Р', full: 'Лабораторная работа' },
     { abbr: 'ЛЗ', full: 'Лабораторное занятие' }, { abbr: 'ЛЕК', full: 'Лекция' },
     { abbr: 'М/Д', full: 'Математический диктант' }, { abbr: 'МЗ', full: 'Модульный зачет' },
-    { abbr: 'МИУД', full: 'Мониторинг индивидуальных учебных достижений' }, { abbr: 'Наиз', full: 'Наизусть' },
+    { abbr: 'МИУД', full: 'Мониторинг индивидуальных учебных достижений' }, { abbr: 'НАИЗ', full: 'Наизусть' },
     { abbr: 'Н/З', full: 'Недельное задание' }, { abbr: 'ОЗ', full: 'Обзорное занятие' },
     { abbr: 'ОИ', full: 'Обучающее изложение' }, { abbr: 'ОИКП', full: 'Обучающее изложение по коллективно составленному плану' },
     { abbr: 'ОС', full: 'Обучающее сочинение' }, { abbr: 'О', full: 'Опрос' }, { abbr: 'ОР', full: 'Орфографическая работа' },
-    { abbr: 'ОТВ', full: 'Ответ на уроке' }, { abbr: 'ПрЗ', full: 'Практическое занятие' },
-    { abbr: 'ПР', full: 'Проверочная работа' }, { abbr: 'ПрЗд', full: 'Продуктивные задания' },
-    { abbr: 'Пр-т', full: 'Проект' }, { abbr: 'ПА', full: 'Промежуточная аттестация' },
+    { abbr: 'ОТВ', full: 'Ответ на уроке' }, { abbr: 'ПРЗ', full: 'Практическое занятие' },
+    { abbr: 'ПР', full: 'Проверочная работа' }, { abbr: 'ПРЗД', full: 'Продуктивные задания' },
+    { abbr: 'ПР-Т', full: 'Проект' }, { abbr: 'ПА', full: 'Промежуточная аттестация' },
     { abbr: 'Р/У', full: 'Работа на уроке' }, { abbr: 'РНО', full: 'Работа над ошибками' },
     { abbr: 'К/К', full: 'Работа с контурными картами' }, { abbr: 'РСТ', full: 'Работа с таблицами' },
     { abbr: 'Р/Т', full: 'Рабочая тетрадь' }, { abbr: 'РЕФ', full: 'Реферат' }, { abbr: 'С/Р', full: 'Самостоятельная работа' },
     { abbr: 'СЕМ', full: 'Семинар' }, { abbr: 'СД', full: 'Словарный диктант' }, { abbr: 'СОЧ', full: 'Сочинение' },
     { abbr: 'СК', full: 'Сочинение по картине' }, { abbr: 'СПИС', full: 'Списывание' }, { abbr: 'ТР', full: 'Творческая работа' },
-    { abbr: 'Тест', full: 'Тест' }, { abbr: 'ТЧ', full: 'Техника чтения' }, { abbr: 'УР', full: 'Урок' },
+    { abbr: 'ТЕСТ', full: 'Тест' }, { abbr: 'ТЧ', full: 'Техника чтения' }, { abbr: 'УР', full: 'Урок' },
     { abbr: 'У/И', full: 'Устное изложение' }, { abbr: 'У/С', full: 'Устное сочинение' }, { abbr: 'УС', full: 'Устный счет' },
     { abbr: 'ФВ', full: 'Факультатив' }, { abbr: 'ЧИТ', full: 'Чтение' }, { abbr: 'ЧТ/В', full: 'Чтение вслух' },
     { abbr: 'ЧТ/М', full: 'Чтение молча' }, { abbr: 'ЭКС', full: 'Экскурсия' }, { abbr: 'Я/Т', full: 'Языковая тема' }
 ];
-
-const PRESENCE_VALUES = ['Н', 'Б', 'П', 'СП', 'О'];
+LESSON_TYPES.sort((a, b) => a.full.localeCompare(b.full, 'ru'));
 
 let CLASS_ID = null;
 let SUBJECT_ID = null;
 let DATE_ISO = null;
 let LESSON_NUM = 1;
-let GRADE_KEY = null;
-let HW_KEYS = [];
+let BASE_KEY = '';
+let PRIMARY_KEY = '';
 
 let CLASS_OBJ = null;
 let SUBJECT_OBJ = null;
 let SUBJECT_NAME = '';
 let TEACHER_NAME = '';
+let ROOM_TEXT = '—';
+let SCHOOL_YEAR = '2026/2027';
 let STUDENTS = [];
 let JOURNAL = null;
-let ALL_CLASSES = [];
-let ALL_CLASS_SUBJECTS = [];
-let ALL_SCHEDULES = [];
+let WORK_KEYS = [];
+let HW_KEYS = [];
 
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
-    const s = String(text);
-    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const div = document.createElement('div');
+    div.textContent = String(text);
+    return div.innerHTML;
 }
+
+function formatShortFio(fullName) {
+    const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 3) return parts[0] + ' ' + parts[1].charAt(0) + '.' + parts[2].charAt(0) + '.';
+    if (parts.length === 2) return parts[0] + ' ' + parts[1].charAt(0) + '.';
+    return fullName || '';
+}
+
+function formatLessonDateLabel(dateStr, lessonNum) {
+    const d = new Date(dateStr + 'T00:00:00');
+    let dayPart = dateStr;
+    if (!isNaN(d.getTime())) {
+        dayPart = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return `${dayPart}, ${lessonNum} урок`;
+}
+
+function parseCell(raw) {
+    if (raw === null || raw === undefined || raw === '') return { grade: '', presence: '' };
+    const s = String(raw).toUpperCase().trim();
+    const m = s.match(/^(СП|Н(?!З)|О|Б|П)/);
+    const presence = m ? m[0] : '';
+    const grade = presence ? s.slice(presence.length).trim() : s;
+    return { grade, presence };
+}
+
+function gradeClass(grade) {
+    const s = String(grade == null ? '' : grade);
+    for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        if (c >= 49 && c <= 53) {
+            const d = c - 48;
+            if (d === 5 || d === 4) return 'g5';
+            if (d === 3) return 'g3';
+            if (d === 2 || d === 1) return 'g2';
+        }
+    }
+    return 'gn';
+}
+
+function getLessonTypeFullName(abbr) {
+    const key = String(abbr || DEFAULT_LESSON_TYPE).trim().toUpperCase();
+    const found = LESSON_TYPES.find(t => t.abbr.toUpperCase() === key);
+    return found ? found.full : (key || 'Ответ на уроке');
+}
+
 function normalizeHwList(h) {
     if (Array.isArray(h)) return h.filter(x => typeof x === 'string' && x.trim() !== '');
     if (typeof h === 'string' && h.trim() !== '') return [h];
     return [];
 }
-function formatDateFullFromIso(iso) {
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    return parts[2] + '.' + parts[1] + '.' + parts[0];
-}
-function formatDateHumanFromIso(iso) {
-    const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-                    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    const d = parseInt(parts[2], 10);
-    const m = parseInt(parts[1], 10);
-    const y = parts[0];
-    return d + ' ' + (MONTHS[m - 1] || '') + ' ' + y;
-}
-function getInitials(fullName) {
-    if (!fullName) return '—';
-    const parts = String(fullName).trim().split(/\s+/).filter(Boolean);
-    const a = parts[0] ? parts[0].charAt(0).toUpperCase() : '';
-    const b = parts[1] ? parts[1].charAt(0).toUpperCase() : '';
-    return (a + b) || '—';
-}
-function getPresenceCls(val) {
-    if (!val) return '';
-    if (val === 'Н') return 'h';
-    if (val === 'Б' || val === 'П' || val === 'СП') return 'blue';
-    if (val === 'О') return 'orange';
-    return '';
-}
-function isPresenceValue(val) {
-    if (!val) return false;
-    return PRESENCE_VALUES.includes(String(val).toUpperCase().trim());
-}
-
-function parseCellValue(raw) {
-    if (!raw) return { grade: '', presence: '' };
-    const s = String(raw).toUpperCase().trim();
-    const m = s.match(/^(Н|О|Б|СП|П)/);
-    const presence = m ? m[0] : '';
-    const grade = presence ? s.slice(presence.length).trim() : s;
-    return { grade, presence };
-}
-function buildCellValue(grade, presence) {
-    const g = (grade || '').trim();
-    const p = (presence || '').trim();
-    return p + g;
-}
 
 let toastTimer = null;
-function showToast(message) {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.style.opacity = '1';
-    toast.style.transform = 'translateY(0)';
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateY(0)';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(20px)';
-    }, 2500);
+    toastTimer = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; }, 2400);
 }
 
-/* ============================================================
-   НОРМАЛИЗАЦИЯ ДАННЫХ ИЗ БД
-   ============================================================ */
-function toPlainObject(x) {
-    if (!x) return {};
-    if (typeof x === 'string') {
-        try {
-            const parsed = JSON.parse(x);
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
-        } catch (e) {}
-        return {};
-    }
-    if (typeof x === 'object' && !Array.isArray(x)) return x;
-    return {};
+function toggleTopUserMenu(e) {
+    if (e) e.stopPropagation();
+    const box = document.getElementById('topUserProfileBox');
+    if (box) box.classList.toggle('open');
 }
-function normalizeGradesMap(grades) {
-    const src = toPlainObject(grades);
-    const out = {};
-    Object.keys(src).forEach(sid => { out[sid] = toPlainObject(src[sid]); });
-    return out;
-}
-function normalizeLessonsMap(lessons) {
-    const src = toPlainObject(lessons);
-    const out = {};
-    Object.keys(src).forEach(k => {
-        const p = toPlainObject(src[k]);
-        out[k] = { t: typeof p.t === 'string' ? p.t : '', h: normalizeHwList(p.h) };
-    });
-    return out;
-}
-function normalizeQtrMap(qtr) {
-    const src = toPlainObject(qtr);
-    const out = {};
-    Object.keys(src).forEach(sid => { out[sid] = toPlainObject(src[sid]); });
-    return out;
-}
-function normalizeTypesMap(types) {
-    const src = toPlainObject(types);
-    const out = {};
-    Object.keys(src).forEach(k => { if (typeof src[k] === 'string') out[k] = src[k]; });
-    return out;
+document.addEventListener('click', (e) => {
+    const box = document.getElementById('topUserProfileBox');
+    if (box && !box.contains(e.target)) box.classList.remove('open');
+});
+
+async function logout() {
+    if (!confirm('Выйти из кабинета?')) return;
+    try { const fb = await window._fbReady; await fb.signOut(fb.auth); } catch (e) {}
+    try { localStorage.removeItem('sj_session'); } catch (e) {}
+    window.location.replace('index.html');
 }
 
-async function loadJournalNormalized() {
-    let rec = null;
-    try { rec = await DB.getJournal(CLASS_ID, SUBJECT_ID); }
-    catch (e) { console.warn('DB.getJournal failed', e); }
-    if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {} };
-    return {
-        grades: normalizeGradesMap(rec.grades),
-        lessons: normalizeLessonsMap(rec.lessons),
-        qtrGrades: normalizeQtrMap(rec.qtr_grades),
-        lessonTypes: normalizeTypesMap(rec.lesson_types)
-    };
-}
-
-async function init() {
-    const p = getUrlParams();
-    CLASS_ID = p.classId;
-    SUBJECT_ID = p.subjectId;
-    DATE_ISO = p.date;
-    LESSON_NUM = p.lessonNum || 1;
-
-    if (!CLASS_ID || !SUBJECT_ID || !DATE_ISO) {
-        alert('Не заданы параметры class, subject или date.');
-        return;
-    }
-
-    const classes = await DB.getAll('classes');
-    ALL_CLASSES = classes;
-    CLASS_OBJ = classes.find(c => c.id === CLASS_ID);
-    if (!CLASS_OBJ) { alert('Класс не найден'); return; }
-
-    const subjects = await DB.getAll('subjects');
-    SUBJECT_OBJ = subjects.find(s => s.id === SUBJECT_ID);
-    if (!SUBJECT_OBJ) { alert('Предмет не найден'); return; }
-    SUBJECT_NAME = SUBJECT_OBJ.name;
-
-    ALL_SCHEDULES = await DB.getAll('class_schedules');
-    const classSubjects = collectSubjectsFromSchedule(ALL_SCHEDULES, CLASS_ID);
-    const matched = classSubjects.find(s => s.name === SUBJECT_NAME);
-    if (matched) TEACHER_NAME = matched.teacherName || '';
-
-    ALL_CLASS_SUBJECTS = [];
-    classSubjects.forEach(cs => {
-        const subjObj = subjects.find(s => s.name === cs.name);
-        if (subjObj) ALL_CLASS_SUBJECTS.push({ id: subjObj.id, name: cs.name });
-    });
-
-    const allStudents = await DB.getAll('students');
-    STUDENTS = allStudents
-        .filter(s => s.class_id === CLASS_ID)
-        .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || '', 'ru'));
-
-    JOURNAL = await loadJournalNormalized();
-
-    GRADE_KEY = p.lessonKey || (DATE_ISO + '_' + LESSON_NUM + '_0');
-
-    if (!JOURNAL.lessons[GRADE_KEY]) {
-        JOURNAL.lessons[GRADE_KEY] = { t: '', h: [] };
-    }
-
-    rebuildHwKeys();
-
-    renderHeader();
-    renderDetails();
-    renderTeacher();
-    renderHw();
-    renderWorks();
-    renderJournalHead();
-    renderJournal();
-}
-
-function rebuildHwKeys() {
-    const lesson = JOURNAL.lessons[GRADE_KEY] || { t: '', h: [] };
-    const hwList = normalizeHwList(lesson.h);
-    HW_KEYS = hwList.map((_, i) => GRADE_KEY + '_hw_' + (i + 1));
-}
-
-function collectSubjectsFromSchedule(schedules, classId) {
-    const map = new Map();
-    schedules
-        .filter(s => s.class_id === classId && s.grid)
-        .forEach(s => {
-            Object.values(s.grid).forEach(dayGrid => {
-                Object.values(dayGrid || {}).forEach(lesson => {
-                    if (!lesson || !lesson.subject) return;
-                    if (!map.has(lesson.subject)) {
-                        map.set(lesson.subject, { name: lesson.subject, teacherName: lesson.teacherName || '' });
-                    } else if (!map.get(lesson.subject).teacherName && lesson.teacherName) {
-                        map.get(lesson.subject).teacherName = lesson.teacherName;
-                    }
-                });
-            });
-        });
-    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-}
-
-function renderHeader() {
-    document.getElementById('classDropdownName').textContent = CLASS_OBJ.name;
-    document.getElementById('subjectDropdownName').textContent = SUBJECT_NAME;
-    document.getElementById('teacherLabel').textContent = 'Учитель: ' + (TEACHER_NAME || '—');
-    document.getElementById('yearLabel').textContent = '2026/2027 учебный год';
-    document.getElementById('navJournalLink').textContent = CLASS_OBJ.name + ', ' + SUBJECT_NAME;
-    document.title = 'Урок ' + formatDateFullFromIso(DATE_ISO) + ' — ' + CLASS_OBJ.name + ' · ' + SUBJECT_NAME;
-    renderClassDropdownMenu();
-    renderSubjectDropdownMenu();
-}
-
-function renderClassDropdownMenu() {
-    const menu = document.getElementById('classDropdownMenu');
-    menu.innerHTML = '';
-    ALL_CLASSES.forEach(c => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dropdown-menu-item' + (c.id === CLASS_ID ? ' active' : '');
-        btn.textContent = c.name;
-        btn.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            if (c.id === CLASS_ID) return;
-            const schedules = await DB.getAll('class_schedules');
-            const subjList = collectSubjectsFromSchedule(schedules, c.id);
-            if (subjList.length === 0) { showToast('В классе нет расписания'); return; }
-            const subjects = await DB.getAll('subjects');
-            const firstSubjObj = subjects.find(s => s.name === subjList[0].name);
-            if (!firstSubjObj) { showToast('Предмет не найден'); return; }
-            window.location.href = 'journal-view.html?class=' + encodeURIComponent(c.id) + '&subject=' + encodeURIComponent(firstSubjObj.id);
-        });
-        menu.appendChild(btn);
-    });
-}
-
-function renderSubjectDropdownMenu() {
-    const menu = document.getElementById('subjectDropdownMenu');
-    menu.innerHTML = '';
-    ALL_CLASS_SUBJECTS.forEach(s => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dropdown-menu-item' + (s.id === SUBJECT_ID ? ' active' : '');
-        btn.textContent = s.name;
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (s.id === SUBJECT_ID) return;
-            window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(s.id);
-        });
-        menu.appendChild(btn);
-    });
-}
-
-function toggleClassDropdown(e) {
-    e.stopPropagation();
-    const dd = document.getElementById('classDropdown');
-    const isOpen = dd.classList.contains('open');
-    closeAllDropdowns();
-    if (!isOpen) dd.classList.add('open');
-}
-function toggleSubjectDropdown(e) {
-    e.stopPropagation();
-    const dd = document.getElementById('subjectDropdown');
-    const isOpen = dd.classList.contains('open');
-    closeAllDropdowns();
-    if (!isOpen) dd.classList.add('open');
-}
-function closeAllDropdowns() {
-    document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
-}
-document.addEventListener('click', closeAllDropdowns);
-
-function renderDetails() {
-    document.getElementById('dSubject').textContent = SUBJECT_NAME;
-    document.getElementById('dDate').textContent =
-        formatDateHumanFromIso(DATE_ISO) + ', ' + LESSON_NUM + ' урок';
-    document.getElementById('dClass').textContent = CLASS_OBJ.name;
-
-    const lesson = JOURNAL.lessons[GRADE_KEY] || { t: '', h: [] };
-    document.getElementById('dTheme').textContent = lesson.t || '—';
-    document.getElementById('dTheme').classList.toggle('empty', !lesson.t);
-}
-
-function renderTeacher() {
-    document.getElementById('teacherName').textContent = TEACHER_NAME || 'Учитель не назначен';
-    document.getElementById('teacherAvatar').textContent = getInitials(TEACHER_NAME);
-}
-
-function renderHw() {
-    const tbody = document.getElementById('hwTableBody');
-    tbody.innerHTML = '';
-    const lesson = JOURNAL.lessons[GRADE_KEY] || { t: '', h: [] };
-    const hwList = normalizeHwList(lesson.h);
-
-    if (hwList.length === 0) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = '<td colspan="4" style="text-align:center; color:#94A3B8; padding:14px;">Домашних заданий нет</td>';
-        tbody.appendChild(tr);
-        return;
-    }
-
-    hwList.forEach((hw, i) => {
-        const tr = document.createElement('tr');
-        tr.className = 'hw-row-' + ((i % 2) + 1);
-
-        tr.innerHTML =
-            '<td style="color:#2563EB; font-weight:600;">ДЗ-' + (i + 1) + ' <svg style="width:12px;height:12px;fill:#64748B;vertical-align:middle;margin-left:4px;" viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></td>' +
-            '<td class="col-center"><span style="color:#EF4444; font-weight:600;">30</span> &nbsp; <span style="color:#65A30D; font-weight:600;">0</span> &nbsp; <span style="color:#65A30D; font-weight:600;">1</span></td>' +
-            '<td class="col-center"><span class="hw-status-pill red">Выдано</span></td>' +
-            '<td class="col-center">' +
-                '<button type="button" class="icon-btn" title="Редактировать" onclick="showToast(\'Редактирование ДЗ — в разработке\')">' +
-                    '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>' +
-                '</button>' +
-                '<button type="button" class="icon-btn" title="Удалить" onclick="showToast(\'Удаление ДЗ — в разработке\')">' +
-                    '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>' +
-                '</button>' +
-            '</td>';
-        tbody.appendChild(tr);
-    });
-}
-
-function renderWorks() {
-    const tbody = document.getElementById('worksTableBody');
-    tbody.innerHTML = '';
-    const abbr = JOURNAL.lessonTypes[GRADE_KEY] || 'ОТВ';
-    const fullName = (LESSON_TYPES.find(t => t.abbr === abbr) || { full: 'Ответ на уроке' }).full;
-
-    const tr = document.createElement('tr');
-    tr.className = 'hw-row-2';
-    tr.innerHTML =
-        '<td style="color:#2563EB; font-weight:600;">' + escapeHtml(abbr) + '</td>' +
-        '<td>' + escapeHtml(fullName) + '</td>' +
-        '<td class="col-center">' +
-            '<button type="button" class="icon-btn" title="Редактировать" onclick="showToast(\'Редактирование работы — в разработке\')">' +
-                '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>' +
-            '</button>' +
-            '<button type="button" class="icon-btn" title="Удалить" onclick="showToast(\'Удаление работы — в разработке\')">' +
-                '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>' +
-            '</button>' +
-        '</td>';
-    tbody.appendChild(tr);
-}
-
-function renderJournalHead() {
-    const row = document.getElementById('journalHeadRow');
-    row.innerHTML = '';
-
-    const thNum = document.createElement('th');
-    thNum.className = 'th-num';
-    thNum.textContent = '№';
-    row.appendChild(thNum);
-
-    const thStudent = document.createElement('th');
-    thStudent.className = 'th-student';
-    thStudent.textContent = 'Список учеников';
-    row.appendChild(thStudent);
-
-    const thPres = document.createElement('th');
-    thPres.className = 'th-presence';
-    thPres.textContent = 'Присутствие';
-    row.appendChild(thPres);
-
-    HW_KEYS.forEach((key, i) => {
-        const thHw = document.createElement('th');
-        thHw.className = 'th-hw-col';
-        thHw.innerHTML = 'Дом. задания<span class="subhead">ДЗ-' + (i + 1) + '</span>';
-        row.appendChild(thHw);
-    });
-
-    const thWork = document.createElement('th');
-    thWork.className = 'th-work';
-    const abbr = JOURNAL.lessonTypes[GRADE_KEY] || 'ОТВ';
-    thWork.innerHTML = 'Работа на уроке<span class="subhead">' + escapeHtml(abbr) + '</span>';
-    row.appendChild(thWork);
-
-    const thComment = document.createElement('th');
-    thComment.className = 'th-comment';
-    thComment.textContent = 'Комментарии к уроку';
-    row.appendChild(thComment);
-}
-
-function renderJournal() {
-    const tbody = document.getElementById('journalBody');
-    tbody.innerHTML = '';
-
-    const totalCols = 4 + HW_KEYS.length;
-
-    const classRow = document.createElement('tr');
-    classRow.className = 'class-head-row';
-    classRow.innerHTML = '<td colspan="' + totalCols + '">Класс (' + escapeHtml(CLASS_OBJ.name) + ')</td>';
-    tbody.appendChild(classRow);
-
-    if (STUDENTS.length === 0) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = '<td colspan="' + totalCols + '" style="text-align:center; color:#94A3B8; padding:14px;">В классе нет учеников</td>';
-        tbody.appendChild(tr);
-        return;
-    }
-
-    STUDENTS.forEach((student, idx) => {
-        const tr = document.createElement('tr');
-        const sg = JOURNAL.grades[student.id] || {};
-        const parsed = parseCellValue(sg[GRADE_KEY] || '');
-
-        const tdNum = document.createElement('td');
-        tdNum.className = 'num-col';
-        tdNum.textContent = idx + 1;
-        tr.appendChild(tdNum);
-
-        const tdName = document.createElement('td');
-        tdName.className = 'student-col';
-        tdName.textContent = student.full_name || '';
-        tr.appendChild(tdName);
-
-        const tdPresence = document.createElement('td');
-        tdPresence.className = 'presence-col';
-        const presenceBox = document.createElement('span');
-        presenceBox.className = 'presence-box ' + getPresenceCls(parsed.presence);
-        presenceBox.textContent = parsed.presence || '';
-        presenceBox.style.cursor = 'default';
-        presenceBox.addEventListener('click', () => editPresence(student.id, presenceBox));
-        tdPresence.appendChild(presenceBox);
-        tr.appendChild(tdPresence);
-
-        HW_KEYS.forEach(hwKey => {
-            const tdHw = document.createElement('td');
-            tdHw.className = 'grade-col';
-            const hwVal = sg[hwKey] || '';
-            const hwBox = makeGradeBox(hwVal);
-            hwBox.addEventListener('click', () => editGrade(student.id, hwKey, hwBox));
-            tdHw.appendChild(hwBox);
-            tr.appendChild(tdHw);
-        });
-
-        const tdWork = document.createElement('td');
-        tdWork.className = 'grade-col';
-        const workBox = makeGradeBox(parsed.grade);
-        workBox.addEventListener('click', () => editGrade(student.id, GRADE_KEY, workBox));
-        tdWork.appendChild(workBox);
-        tr.appendChild(tdWork);
-
-        const tdComment = document.createElement('td');
-        tdComment.className = 'comment-col';
-        tdComment.textContent = 'Добавить комментарий';
-        tdComment.addEventListener('click', () => showToast('Комментарии — в разработке'));
-        tr.appendChild(tdComment);
-
-        tbody.appendChild(tr);
-    });
-}
-
-function makeGradeBox(val) {
-    const box = document.createElement('span');
-    box.className = 'grade-box-long';
-    if (!val) {
-        box.classList.add('empty');
-        box.textContent = '';
-    } else {
-        box.textContent = val;
-        const m = String(val).match(/[1-5]/);
-        const first = m ? m[0] : '';
-        if (first === '5') box.classList.add('g5');
-        else if (first === '4') box.classList.add('g4');
-        else if (first === '3') box.classList.add('g3');
-        else if (first === '2') box.classList.add('g2');
-        else if (first === '1') box.classList.add('g1');
-    }
-    return box;
-}
-
-function editPresence(studentId, boxEl) {
-    const td = boxEl.parentNode;
-    td.innerHTML = '';
-
-    const raw = (JOURNAL.grades[studentId] || {})[GRADE_KEY] || '';
-    const parsed = parseCellValue(raw);
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = parsed.presence || '';
-    input.maxLength = 2;
-    input.style.textTransform = 'uppercase';
-
-    const wrap = document.createElement('div');
-    wrap.className = 'journal-cell-input-wrap';
-    wrap.style.width = '100%';
-    wrap.style.height = '26px';
-    wrap.appendChild(input);
-    td.appendChild(wrap);
-    input.focus();
-    input.select();
-
-    let committed = false;
-
-    const commit = () => {
-        if (committed) return;
-        committed = true;
-        const v = input.value.trim().toUpperCase();
-        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
-        const cur = parseCellValue(JOURNAL.grades[studentId][GRADE_KEY] || '');
-        let newPres = '';
-        if (v === '') newPres = '';
-        else if (isPresenceValue(v)) newPres = v;
-        else { renderJournal(); return; }
-        const combined = buildCellValue(cur.grade, newPres);
-        if (combined) {
-            JOURNAL.grades[studentId][GRADE_KEY] = combined;
-        } else {
-            delete JOURNAL.grades[studentId][GRADE_KEY];
-            // Если у ученика больше нет ни одной оценки — удаляем запись
-            if (Object.keys(JOURNAL.grades[studentId]).length === 0) {
-                delete JOURNAL.grades[studentId];
-            }
-        }
-
-        renderJournal();
-        DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, GRADE_KEY, combined, TEACHER_NAME || 'Учитель')
-            .catch(err => {
-                console.error('setMarkV2 failed:', err);
-                showToast('Не удалось сохранить. Проверьте соединение.');
-            });
-
-    };
-    const cancel = () => {
-        if (committed) return;
-        committed = true;
-        renderJournal();
-    };
-
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); commit(); }
-        if (e.key === 'Escape') { e.preventDefault(); cancel(); }
-    });
-    input.addEventListener('blur', () => {
-        setTimeout(() => { if (td.contains(input)) commit(); }, 100);
-    });
-}
-
-function editGrade(studentId, gradeKey, boxEl) {
-    const td = boxEl.parentNode;
-    td.innerHTML = '';
-
-    const raw = (JOURNAL.grades[studentId] || {})[gradeKey] || '';
-    const isWork = (gradeKey === GRADE_KEY);
-    const parsed = isWork ? parseCellValue(raw) : { grade: raw, presence: '' };
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = parsed.grade || '';
-    input.maxLength = 4;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'journal-cell-input-wrap';
-    wrap.style.width = '100%';
-    wrap.style.height = '26px';
-    wrap.appendChild(input);
-    td.appendChild(wrap);
-    input.focus();
-    input.select();
-
-    let committed = false;
-
-    const commit = () => {
-        if (committed) return;
-        committed = true;
-        const v = input.value.trim().toUpperCase();
-        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
-
-        if (v === '') {
-            if (isWork) {
-                const cur = parseCellValue(JOURNAL.grades[studentId][gradeKey] || '');
-                const combined = buildCellValue('', cur.presence);
-                if (combined) JOURNAL.grades[studentId][gradeKey] = combined;
-                else delete JOURNAL.grades[studentId][gradeKey];
-            } else {
-                delete JOURNAL.grades[studentId][gradeKey];
-            }
-            if (Object.keys(JOURNAL.grades[studentId]).length === 0) {
-                delete JOURNAL.grades[studentId];
-            }
-        } else if (isPresenceValue(v)) {
-            renderJournal();
-            return;
-        } else {
-            if (isWork) {
-                const cur = parseCellValue(JOURNAL.grades[studentId][gradeKey] || '');
-                JOURNAL.grades[studentId][gradeKey] = buildCellValue(v, cur.presence);
-            } else {
-                JOURNAL.grades[studentId][gradeKey] = v;
-            }
-        }
-
-        const finalValToSave = (JOURNAL.grades[studentId] && JOURNAL.grades[studentId][gradeKey]) || '';
-        renderJournal();
-        DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, finalValToSave, TEACHER_NAME || 'Учитель')
-            .catch(err => {
-                console.error('setMarkV2 failed:', err);
-                showToast('Не удалось сохранить. Проверьте соединение.');
-            });
-
-    };
-    const cancel = () => {
-        if (committed) return;
-        committed = true;
-        renderJournal();
-    };
-
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); commit(); }
-        if (e.key === 'Escape') { e.preventDefault(); cancel(); }
-    });
-    input.addEventListener('blur', () => {
-        setTimeout(() => { if (td.contains(input)) commit(); }, 100);
-    });
-}
-
-/* ============================================================
-   СОХРАНЕНИЕ.
-   Главное отличие от предыдущей версии:
-   для КАЖДОГО ученика, который есть в fresh.grades ИЛИ в
-   JOURNAL.grades, вычисляем итоговую запись так:
-     - начинаем с fresh.grades[sid],
-     - для ключей текущего урока и его HW-ключей:
-         * если в локальном JOURNAL.grades[sid] есть значение — ставим его;
-         * если локального значения НЕТ — УДАЛЯЕМ ключ (это и есть
-           исправление проблемы с удалением оценки).
-   Это гарантирует, что удалённая оценка не «воскреснет».
-   ============================================================ */
-async function saveJournal() {
-    let fresh = null;
-    try { fresh = await loadJournalNormalized(); }
-    catch (e) { console.warn('loadJournalNormalized failed', e); fresh = null; }
-
-    const lessonKeys = new Set([GRADE_KEY, ...HW_KEYS]);
-
-    if (fresh) {
-        const mergedGrades = {};
-        // Множество всех учеников, фигурирующих в fresh или локально
-        const allSids = new Set([
-            ...Object.keys(fresh.grades),
-            ...Object.keys(JOURNAL.grades)
-        ]);
-
-        allSids.forEach(sid => {
-            const fromFresh = fresh.grades[sid] || {};
-            const fromLocal = JOURNAL.grades[sid] || {};
-            const out = {};
-            // 1) копируем всё из fresh
-            Object.keys(fromFresh).forEach(k => { out[k] = fromFresh[k]; });
-            // 2) по ключам текущего урока применяем локальное состояние:
-            //    есть значение — ставим, нет значения — удаляем.
-            lessonKeys.forEach(k => {
-                if (Object.prototype.hasOwnProperty.call(fromLocal, k)) {
-                    const val = fromLocal[k];
-                    if (val !== '' && val !== null && val !== undefined) {
-                        out[k] = val;
-                    } else {
-                        delete out[k];
-                    }
-                } else {
-                    // локально ключа нет — значит пользователь очистил
-                    delete out[k];
-                }
-            });
-            if (Object.keys(out).length > 0) mergedGrades[sid] = out;
-        });
-
-        // lessons: мержим локальную запись текущего урока
-        const mergedLessons = {};
-        Object.keys(fresh.lessons).forEach(k => {
-            mergedLessons[k] = { t: fresh.lessons[k].t || '', h: normalizeHwList(fresh.lessons[k].h) };
-        });
-        if (JOURNAL.lessons[GRADE_KEY] !== undefined) {
-            mergedLessons[GRADE_KEY] = {
-                t: JOURNAL.lessons[GRADE_KEY].t || '',
-                h: normalizeHwList(JOURNAL.lessons[GRADE_KEY].h)
-            };
-        }
-
-        // types: мержим только наш ключ
-        const mergedTypes = {};
-        Object.keys(fresh.lessonTypes).forEach(k => { mergedTypes[k] = fresh.lessonTypes[k]; });
-        if (JOURNAL.lessonTypes[GRADE_KEY] !== undefined) {
-            mergedTypes[GRADE_KEY] = JOURNAL.lessonTypes[GRADE_KEY];
-        }
-
-        // qtr: без изменений
-        const mergedQtr = {};
-        Object.keys(fresh.qtrGrades).forEach(sid => {
-            mergedQtr[sid] = Object.assign({}, fresh.qtrGrades[sid]);
-        });
-
-        JOURNAL.grades = mergedGrades;
-        JOURNAL.lessons = mergedLessons;
-        JOURNAL.lessonTypes = mergedTypes;
-        JOURNAL.qtrGrades = mergedQtr;
-
-        await DB.upsertJournal(CLASS_ID, SUBJECT_ID, {
-            grades: mergedGrades,
-            lessons: mergedLessons,
-            qtr_grades: mergedQtr,
-            lesson_types: mergedTypes
-        });
-    } else {
-        await DB.upsertJournal(CLASS_ID, SUBJECT_ID, {
-            grades: JOURNAL.grades,
-            lessons: JOURNAL.lessons,
-            qtr_grades: JOURNAL.qtrGrades,
-            lesson_types: JOURNAL.lessonTypes
-        });
-    }
-}
-
-function onFileChosen() {
-    const f = document.getElementById('fileInput').files[0];
-    document.getElementById('fileName').textContent = f ? f.name : 'Файл не выбран';
-}
-
-function goBack(url) { window.location.href = url; }
 function goJournal() {
     window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(SUBJECT_ID);
 }
+function goDayJournal() {
+    window.location.href = 'journal-day.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
+}
+function goWeekJournal() {
+    window.location.href = 'journal-week.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
+}
+async function init() {
+    const params = new URLSearchParams(window.location.search);
+    CLASS_ID = params.get('class');
+    SUBJECT_ID = params.get('subject');
+    DATE_ISO = params.get('date') || new Date().toISOString().slice(0, 10);
+    LESSON_NUM = parseInt(params.get('lesson') || '1', 10) || 1;
+    BASE_KEY = DATE_ISO + '_' + LESSON_NUM;
+    PRIMARY_KEY = params.get('key') || (BASE_KEY + '_0');
 
+    if (!CLASS_ID || !SUBJECT_ID) {
+        document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Не заданы параметры class и subject в URL.</div>';
+        return;
+    }
+
+    const [classes, subjects, teachers, allStudents, schedules, rooms, periodDocs, journalRec] = await Promise.all([
+        DB.getAll('classes'),
+        DB.getAll('subjects'),
+        DB.getAll('teachers').catch(() => []),
+        DB.getAll('students'),
+        DB.getAll('class_schedules'),
+        DB.getAll('rooms').catch(() => []),
+        DB.getAll('educational_periods').catch(() => []),
+        DB.getJournal(CLASS_ID, SUBJECT_ID)
+    ]);
+
+    CLASS_OBJ = classes.find(c => String(c.id) === String(CLASS_ID));
+    SUBJECT_OBJ = subjects.find(s => String(s.id) === String(SUBJECT_ID));
+    if (!CLASS_OBJ || !SUBJECT_OBJ) {
+        document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Класс или предмет не найден.</div>';
+        return;
+    }
+    SUBJECT_NAME = SUBJECT_OBJ.name;
+
+    STUDENTS = allStudents
+        .filter(s => String(s.class_id) === String(CLASS_ID))
+        .sort((a, b) => (a.full_name || '').localeCompare(b.full_name || '', 'ru'));
+
+    const pd = periodDocs[0] || null;
+    const periods = pd ? (pd.periods || []) : [];
+    if (periods.length > 0 && periods[0].start) {
+        const y = parseInt(String(periods[0].start).slice(0, 4), 10);
+        if (!isNaN(y)) SCHOOL_YEAR = `${y}/${y + 1}`;
+    }
+
+    const classSchedules = schedules.filter(s => String(s.class_id) === String(CLASS_ID));
+    let activeGrid = null;
+    const pIdx = periods.findIndex(p => DATE_ISO >= p.start && DATE_ISO <= p.end);
+    if (pIdx !== -1) {
+        const foundSch = classSchedules.find(s => s.period_index === pIdx);
+        if (foundSch && foundSch.grid) activeGrid = foundSch.grid;
+    }
+    if (!activeGrid && classSchedules.length > 0 && classSchedules[0].grid) {
+        activeGrid = classSchedules[0].grid;
+    }
+
+    const dObj = new Date(DATE_ISO + 'T00:00:00');
+    const dowKey = !isNaN(dObj.getTime()) ? JS_DAY_MAP[dObj.getDay()] : null;
+    const dayGrid = (activeGrid && dowKey && activeGrid[dowKey]) || {};
+    const lessonInfo = dayGrid[LESSON_NUM] || dayGrid[String(LESSON_NUM)] || {};
+
+    let roomName = lessonInfo.roomName || '';
+    if (!roomName && lessonInfo.roomId) {
+        const r = rooms.find(x => String(x.id) === String(lessonInfo.roomId));
+        if (r) roomName = r.number;
+    }
+    ROOM_TEXT = roomName ? `${roomName} каб.` : '—';
+
+    let teacherObj = null;
+    if (lessonInfo.teacherId) teacherObj = teachers.find(t => String(t.id) === String(lessonInfo.teacherId));
+    if (!teacherObj && lessonInfo.teacherName) {
+        teacherObj = teachers.find(t => String(t.full_name || t.name || '').trim() === String(lessonInfo.teacherName).trim());
+    }
+    TEACHER_NAME = (teacherObj && (teacherObj.full_name || teacherObj.name)) || lessonInfo.teacherName || 'Учитель';
+    const topNameEl = document.getElementById('topTeacherName');
+    if (topNameEl) topNameEl.textContent = formatShortFio(TEACHER_NAME);
+
+    JOURNAL = journalRec || { grades: {}, lessons: {}, qtr_grades: {}, lesson_types: {} };
+    if (!JOURNAL.grades) JOURNAL.grades = {};
+    if (!JOURNAL.lessons) JOURNAL.lessons = {};
+    if (!JOURNAL.lesson_types) JOURNAL.lesson_types = {};
+    if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
+
+    rebuildLessonKeys();
+    renderPage();
+    document.title = `${SUBJECT_NAME} — Страница урока — Дневник.ру`;
+}
+
+function rebuildLessonKeys() {
+    WORK_KEYS = [PRIMARY_KEY];
+    let counter = 1;
+    while (JOURNAL.lessons[BASE_KEY + '_' + counter] && !JOURNAL.lessons[BASE_KEY + '_' + counter].deleted) {
+        WORK_KEYS.push(BASE_KEY + '_' + counter);
+        counter++;
+    }
+    const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    HW_KEYS = hwList.map((_, i) => PRIMARY_KEY + '_hw_' + (i + 1));
+}
+function renderPage() {
+    const lessonRec = JOURNAL.lessons[PRIMARY_KEY] || { t: '', h: [], conducted: false };
+    const topicText = (lessonRec.t && lessonRec.t.trim()) ? lessonRec.t.trim() : '—';
+    const hwList = normalizeHwList(lessonRec.h);
+    const workDescMap = (JOURNAL.lessons && JOURNAL.lessons.__workDesc) || {};
+
+    const hasAnyGrade = STUDENTS.some(st => {
+        const sg = JOURNAL.grades[st.id] || {};
+        return WORK_KEYS.some(wk => String(sg[wk] || '').trim() !== '');
+    });
+    const isConducted = Boolean(lessonRec.conducted || hasAnyGrade);
+
+    const hwBlockHtml = hwList.length === 0
+        ? `<div class="presence-empty-box">На этот урок не задано ни одного домашнего задания.</div>`
+        : `<div class="lesson-rounded-box">
+            <table class="lesson-grid-table">
+                <thead>
+                    <tr>
+                        <th class="left">Задание</th>
+                        <th style="width:90.31px;">Статус</th>
+                        <th style="width:62px;"></th>
+                    </tr>
+                </thead>
+                <tbody>${hwList.map((hwText, idx) => `<tr>
+                    <td><span class="hw-task-link">${escapeHtml(hwText)}</span></td>
+                    <td class="hw-status-cell issued">Выдано</td>
+                    <td style="text-align:center;">
+                        <button type="button" class="row-icon-btn" title="Изменить ДЗ" onclick="openHwModal(${idx})">✎</button>
+                        <button type="button" class="row-icon-btn del" title="Удалить ДЗ" onclick="deleteHwItem(${idx})">✕</button>
+                    </td>
+                </tr>`).join('')}</tbody>
+            </table>
+        </div>`;
+
+    const worksBlockHtml = `<div class="lesson-rounded-box">
+        <table class="lesson-grid-table">
+            <thead>
+                <tr>
+                    <th class="left" style="width:240px;">Вид работы</th>
+                    <th class="left">Описание</th>
+                    <th style="width:62px;"></th>
+                </tr>
+            </thead>
+            <tbody>${WORK_KEYS.map((wk, wIdx) => {
+                const abbr = JOURNAL.lesson_types[wk] || DEFAULT_LESSON_TYPE;
+                const fullName = getLessonTypeFullName(abbr);
+                const desc = workDescMap[wk] || '';
+                return `<tr>
+                    <td><div class="lesson-work-light"><strong>${escapeHtml(abbr)}</strong> — ${escapeHtml(fullName)}</div></td>
+                    <td>${escapeHtml(desc || '—')}</td>
+                    <td style="text-align:center;">
+                        <button type="button" class="row-icon-btn" title="Изменить работу" onclick="openWorkModal('${escapeHtml(wk)}')">✎</button>
+                        ${wIdx > 0 ? `<button type="button" class="row-icon-btn del" title="Удалить работу" onclick="deleteWorkColumn('${escapeHtml(wk)}')">✕</button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('')}</tbody>
+        </table>
+    </div>`;
+    const totalCols = 3 + HW_KEYS.length + WORK_KEYS.length;
+    const renderSquare = (val) => {
+        if (!val) return '';
+        const parts = String(val).trim().split('/');
+        return `<span style="display:inline-flex;align-items:center;gap:3px;">${parts.map(p =>
+            `<span class="lesson-grade-square ${gradeClass(p)}">${escapeHtml(p)}</span>`
+        ).join('')}</span>`;
+    };
+
+    const journalRowsHtml = STUDENTS.map((st, idx) => {
+        const sg = JOURNAL.grades[st.id] || {};
+        let presenceCode = '';
+        for (const wk of WORK_KEYS) {
+            const p = parseCell(sg[wk] || '').presence;
+            if (p) { presenceCode = p; break; }
+        }
+        const pLower = presenceCode.toLowerCase();
+        const presBadge = presenceCode
+            ? `<span class="lj-pres-badge p-${escapeHtml(pLower)}">${escapeHtml(presenceCode)}</span>`
+            : '';
+
+        const hwCells = HW_KEYS.map(hk => {
+            const hv = parseCell(sg[hk] || '').grade;
+            return `<td class="lj-grade-cell" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(hk)}', false)">${renderSquare(hv)}</td>`;
+        }).join('');
+
+        const workCells = WORK_KEYS.map(wk => {
+            const wv = parseCell(sg[wk] || '').grade;
+            return `<td class="lj-grade-cell" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(wk)}', true)">${renderSquare(wv)}</td>`;
+        }).join('');
+
+        return `<tr>
+            <td style="text-align:center;color:#666666;">${idx + 1}</td>
+            <td>${escapeHtml(st.full_name || '')}</td>
+            <td class="lj-pres-cell" onclick="startEditPresence(this, '${escapeHtml(st.id)}')">${presBadge}</td>
+            ${hwCells}
+            ${workCells}
+        </tr>`;
+    }).join('');
+
+    const container = document.getElementById('lessonPageContent');
+    container.innerHTML = `
+        <div class="breadcrumbs-row">
+            <a onclick="goJournal()">Журналы</a>
+            <span class="sep">›</span>
+            <a onclick="goJournal()">${escapeHtml(CLASS_OBJ.name)}, ${escapeHtml(SUBJECT_NAME)}</a>
+            <span class="sep">›</span>
+            <span>${escapeHtml(CLASS_OBJ.name)} (${escapeHtml(SCHOOL_YEAR)})</span>
+        </div>
+
+        <h1 class="page-main-title">Страница урока</h1>
+
+        <div class="lesson-body-zoom">
+            <div class="lesson-top-grid">
+                <div class="lesson-details-col">
+                    <div class="section-head-row">
+                        <div class="section-heading">Детали урока</div>
+                        <a class="section-action-link" onclick="openTopicModal()">Редактировать</a>
+                    </div>
+                    <div class="details-card">
+                        <table class="details-table">
+                            <tr><td class="dt-label">Предмет:</td><td class="dt-val"><a onclick="goJournal()">${escapeHtml(SUBJECT_NAME)}</a></td></tr>
+                            <tr><td class="dt-label">Дата:</td><td class="dt-val bold-val">${escapeHtml(formatLessonDateLabel(DATE_ISO, LESSON_NUM))}</td></tr>
+                            <tr><td class="dt-label">Кто приходит:</td><td class="dt-val"><a onclick="goJournal()">${escapeHtml(CLASS_OBJ.name)}</a></td></tr>
+                            <tr><td class="dt-label">Кабинет:</td><td class="dt-val">${escapeHtml(ROOM_TEXT)}</td></tr>
+                            <tr><td class="dt-label">Тема урока:</td><td class="dt-val">${escapeHtml(topicText)}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lesson-teacher-col">
+                    <div>
+                        <div class="section-heading" style="margin-bottom:6px;">Преподаватель</div>
+                        <div class="teacher-card">
+                            <div class="teacher-avatar-box">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                            </div>
+                            <div><a class="teacher-name-link">${escapeHtml(TEACHER_NAME)}</a></div>
+                        </div>
+                    </div>
+                    <div class="side-nav-box">
+                        <a onclick="openHwModal(-1)">ДЗ к следующему уроку</a>
+                        <a onclick="goDayJournal()">Журнал уроков за день</a>
+                        <a onclick="goWeekJournal()">Журнал уроков за неделю</a>
+                        <a onclick="goJournal()">Журнал предмета</a>
+                        <a onclick="goJournal()">Поурочное планирование</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lesson-section-block">
+                <div class="section-head-row">
+                    <div class="section-heading">Домашние задания</div>
+                    <a class="section-action-link" onclick="openHwModal(-1)">Добавить ДЗ</a>
+                </div>
+                ${hwBlockHtml}
+            </div>
+
+            <div class="lesson-section-block">
+                <div class="section-head-row">
+                    <div class="section-heading">Работы на уроке</div>
+                    <a class="section-action-link" onclick="addNewWorkColumn()">Добавить работу</a>
+                </div>
+                ${worksBlockHtml}
+            </div>
+
+            <div class="lesson-journal-full">
+                <div class="section-heading" style="margin-bottom:6px;">Журнал</div>
+                <div class="lesson-journal-rounded">
+                    <div class="lesson-held-bar">
+                        <input type="checkbox" id="lessonHeldCb" ${isConducted ? 'checked' : ''} onchange="toggleLessonConducted(this.checked)">
+                        <label for="lessonHeldCb" style="cursor:pointer;">Урок проведен.</label>
+                    </div>
+                    <div class="lj-scroll">
+                        <table class="lj-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:42px;">№</th>
+                                    <th style="text-align:left;">Список учеников</th>
+                                    <th style="width:105px;">Присутствие</th>
+                                    ${HW_KEYS.map((_, i) => `<th style="width:95px;">Дом. задание<span class="sub">ДЗ-${i + 1}</span></th>`).join('')}
+                                    ${WORK_KEYS.map(wk => {
+                                        const abbr = JOURNAL.lesson_types[wk] || DEFAULT_LESSON_TYPE;
+                                        return `<th style="width:115px;">Работа на уроке<span class="sub">${escapeHtml(abbr)}</span></th>`;
+                                    }).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="class-group-row"><td colspan="${totalCols}">Класс (${escapeHtml(CLASS_OBJ.name)})</td></tr>
+                                ${journalRowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+async function toggleLessonConducted(checked) {
+    if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
+    JOURNAL.lessons[PRIMARY_KEY].conducted = Boolean(checked);
+    await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { is_conducted: Boolean(checked) });
+    showToast(checked ? 'Урок отмечен как проведённый' : 'Отметка о проведении снята');
+}
+
+function startEditPresence(td, studentId) {
+    if (td.querySelector('input')) return;
+    const sg = JOURNAL.grades[studentId] || {};
+    let curPres = '';
+    for (const wk of WORK_KEYS) {
+        const p = parseCell(sg[wk] || '').presence;
+        if (p) { curPres = p; break; }
+    }
+    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="2" value="${escapeHtml(curPres)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const val = inp.value.trim().toUpperCase();
+        if (!/^(СП|Н|Б|П|О)?$/.test(val)) {
+            showToast('Допустимы только: Н, Б, П, О, СП');
+            renderPage();
+            return;
+        }
+        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+        WORK_KEYS.forEach(wk => {
+            const oldFull = String(JOURNAL.grades[studentId][wk] || '').toUpperCase().trim();
+            const gradeOnly = parseCell(oldFull).grade;
+            const nextFull = val ? (gradeOnly ? val + gradeOnly : val) : gradeOnly;
+            if (oldFull === nextFull) return;
+            JOURNAL.grades[studentId][wk] = nextFull;
+            DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, wk, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+            DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, wk, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+        });
+        if (val) {
+            JOURNAL.lessons[PRIMARY_KEY].conducted = true;
+        }
+        renderPage();
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; renderPage(); }
+    });
+    inp.addEventListener('blur', commit);
+}
+
+function startEditGrade(td, studentId, cellKey, isWorkCol) {
+    if (td.querySelector('input')) return;
+    const sg = JOURNAL.grades[studentId] || {};
+    const parsed = parseCell(sg[cellKey] || '');
+    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="4" value="${escapeHtml(parsed.grade)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const val = inp.value.trim().toUpperCase();
+        if (!/^(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/.test(val)) {
+            showToast('Допустимы оценки 1–5, НЗ, ЗЧ (двойные через /)');
+            renderPage();
+            return;
+        }
+        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+        const oldFull = String(JOURNAL.grades[studentId][cellKey] || '').toUpperCase().trim();
+        let presPrefix = '';
+        if (isWorkCol) {
+            for (const wk of WORK_KEYS) {
+                const p = parseCell(JOURNAL.grades[studentId][wk] || '').presence;
+                if (p) { presPrefix = p; break; }
+            }
+        }
+        const nextFull = presPrefix ? (val ? presPrefix + val : presPrefix) : val;
+        if (oldFull !== nextFull) {
+            JOURNAL.grades[studentId][cellKey] = nextFull;
+            DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+            DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+        }
+        if (val) {
+            JOURNAL.lessons[PRIMARY_KEY].conducted = true;
+        }
+        renderPage();
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; renderPage(); }
+    });
+    inp.addEventListener('blur', commit);
+}
+function openDnModal(title, bodyHtml, onSubmit) {
+    const backdrop = document.getElementById('dnModalBackdrop');
+    document.getElementById('dnModalTitle').textContent = title;
+    document.getElementById('dnModalBody').innerHTML = bodyHtml;
+    const btn = document.getElementById('dnModalSubmitBtn');
+    const newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, btn);
+    newBtn.addEventListener('click', onSubmit);
+    backdrop.classList.add('show');
+}
+function closeDnModal() {
+    document.getElementById('dnModalBackdrop').classList.remove('show');
+}
+
+function openTopicModal() {
+    const curTopic = (JOURNAL.lessons[PRIMARY_KEY] && JOURNAL.lessons[PRIMARY_KEY].t) || '';
+    openDnModal('Редактирование темы урока', `
+        <div class="dn-field">
+            <label>Тема урока</label>
+            <textarea id="dnTopicInput">${escapeHtml(curTopic)}</textarea>
+        </div>
+    `, async () => {
+        const txt = document.getElementById('dnTopicInput').value.trim();
+        JOURNAL.lessons[PRIMARY_KEY].t = txt;
+        closeDnModal();
+        renderPage();
+        await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { topic: txt });
+        showToast('Тема урока сохранена');
+    });
+}
+
+function openHwModal(hwIndex) {
+    const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    const curVal = hwIndex >= 0 ? (hwList[hwIndex] || '') : '';
+    openDnModal(hwIndex >= 0 ? 'Редактирование домашнего задания' : 'Добавить домашнее задание', `
+        <div class="dn-field">
+            <label>Текст задания</label>
+            <textarea id="dnHwInput">${escapeHtml(curVal)}</textarea>
+        </div>
+    `, async () => {
+        const txt = document.getElementById('dnHwInput').value.trim();
+        if (!txt) { showToast('Введите текст задания'); return; }
+        const updated = [...hwList];
+        if (hwIndex >= 0) updated[hwIndex] = txt;
+        else updated.push(txt);
+        JOURNAL.lessons[PRIMARY_KEY].h = updated;
+        rebuildLessonKeys();
+        closeDnModal();
+        renderPage();
+        await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: updated });
+        showToast('Домашнее задание сохранено');
+    });
+}
+
+async function deleteHwItem(hwIndex) {
+    const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    hwList.splice(hwIndex, 1);
+    JOURNAL.lessons[PRIMARY_KEY].h = hwList;
+    rebuildLessonKeys();
+    renderPage();
+    await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList });
+    showToast('Домашнее задание удалено');
+}
+
+function openWorkModal(workKey) {
+    const curAbbr = JOURNAL.lesson_types[workKey] || DEFAULT_LESSON_TYPE;
+    const workDescMap = (JOURNAL.lessons && JOURNAL.lessons.__workDesc) || {};
+    const curDesc = workDescMap[workKey] || '';
+    const opts = LESSON_TYPES.map(t =>
+        `<option value="${escapeHtml(t.abbr)}" ${t.abbr.toUpperCase() === curAbbr.toUpperCase() ? 'selected' : ''}>${escapeHtml(t.abbr)} - ${escapeHtml(t.full)}</option>`
+    ).join('');
+    openDnModal('Редактирование работы на уроке', `
+        <div class="dn-field">
+            <label>Вид работы</label>
+            <select id="dnWorkTypeSelect">${opts}</select>
+        </div>
+        <div class="dn-field">
+            <label>Описание</label>
+            <textarea id="dnWorkDescInput">${escapeHtml(curDesc)}</textarea>
+        </div>
+    `, async () => {
+        const abbr = document.getElementById('dnWorkTypeSelect').value;
+        const desc = document.getElementById('dnWorkDescInput').value.trim();
+        JOURNAL.lesson_types[workKey] = abbr;
+        if (!JOURNAL.lessons.__workDesc) JOURNAL.lessons.__workDesc = {};
+        JOURNAL.lessons.__workDesc[workKey] = desc;
+        closeDnModal();
+        renderPage();
+        await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, workKey, { work_type: abbr, description: desc });
+        showToast('Работа на уроке обновлена');
+    });
+}
+
+async function addNewWorkColumn() {
+    let idx = 1;
+    while (JOURNAL.lessons[BASE_KEY + '_' + idx] && !JOURNAL.lessons[BASE_KEY + '_' + idx].deleted) idx++;
+    if (idx >= 5) { showToast('Нельзя добавить больше 5 работ на урок'); return; }
+    const newKey = BASE_KEY + '_' + idx;
+    JOURNAL.lessons[newKey] = { t: '', h: [], conducted: false };
+    JOURNAL.lesson_types[newKey] = DEFAULT_LESSON_TYPE;
+    await DB.ensureLessonAndWork(CLASS_ID, SUBJECT_ID, newKey, { workType: DEFAULT_LESSON_TYPE, description: '' });
+    rebuildLessonKeys();
+    renderPage();
+    showToast('Добавлена новая работа на уроке');
+}
+
+async function deleteWorkColumn(workKey) {
+    if (workKey.endsWith('_0')) return;
+    JOURNAL.lessons[workKey] = { deleted: true };
+    JOURNAL.lesson_types[workKey] = '';
+    for (const st of STUDENTS) {
+        if (JOURNAL.grades[st.id] && JOURNAL.grades[st.id][workKey]) {
+            JOURNAL.grades[st.id][workKey] = '';
+            await DB.setMarkV2(CLASS_ID, SUBJECT_ID, st.id, workKey, '', TEACHER_NAME || 'Учитель');
+        }
+    }
+    await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, workKey, { is_deleted: true });
+    rebuildLessonKeys();
+    renderPage();
+    showToast('Работа удалена');
+}
 init().catch(err => {
-    console.error('Ошибка init:', err);
-    alert('Не удалось загрузить страницу урока. Проверьте консоль (F12).');
+    console.error('Ошибка init lesson-view:', err);
+    document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Ошибка загрузки страницы урока.</div>';
 });
+
+/* ЧАТ УЧИТЕЛЯ */
+(function () {
+    let contacts = [], contactsLoaded = false, activeContact = null, lastSeenTs = null, pollTimer = null, unreadByContact = {}, panelOpen = false;
+    let CURRENT_TEACHER = null;
+
+    async function resolveCurrentTeacher() {
+        if (CURRENT_TEACHER) return CURRENT_TEACHER;
+        const teachers = await DB.getAll('teachers').catch(() => []);
+        try {
+            const raw = localStorage.getItem('sj_session');
+            if (raw) {
+                const sess = JSON.parse(raw);
+                if (sess && sess.id) {
+                    const byId = teachers.find(t => String(t.id) === String(sess.id));
+                    if (byId) { CURRENT_TEACHER = byId; return byId; }
+                }
+            }
+        } catch (e) {}
+        if (TEACHER_NAME) {
+            const byName = teachers.find(t => String(t.full_name || t.name || '').trim() === String(TEACHER_NAME).trim());
+            if (byName) { CURRENT_TEACHER = byName; return byName; }
+        }
+        return null;
+    }
+
+    function getMyId() { return (CURRENT_TEACHER && CURRENT_TEACHER.id) || null; }
+    function getMyName() { return (CURRENT_TEACHER && (CURRENT_TEACHER.full_name || CURRENT_TEACHER.name)) || TEACHER_NAME || 'Учитель'; }
+    function chatIdFor(a, b) { return [a, b].sort().join('__'); }
+
+    async function loadContacts() {
+        const myId = getMyId();
+        if (!myId) return [];
+        const [students, teachers, classes] = await Promise.all([
+            DB.getAll('students').catch(() => []),
+            DB.getAll('teachers').catch(() => []),
+            DB.getAll('classes').catch(() => [])
+        ]);
+        const list = [], seen = new Set();
+        teachers.forEach(t => {
+            if (String(t.id) === String(myId) || seen.has(String(t.id))) return;
+            seen.add(String(t.id));
+            list.push({ id: t.id, name: t.full_name || t.name || 'Учитель', role: 'teacher', sub: 'Учитель' });
+        });
+        const classNameMap = {};
+        classes.forEach(c => { classNameMap[String(c.id)] = c.name || ''; });
+        students.filter(s => String(s.class_id) === String(CLASS_ID)).forEach(s => {
+            if (seen.has(String(s.id))) return;
+            seen.add(String(s.id));
+            const cName = classNameMap[String(s.class_id)];
+            list.push({ id: s.id, name: s.full_name || s.name || 'Ученик', role: 'student', sub: cName ? ('Ученик · ' + cName) : 'Ученик' });
+        });
+        contacts = list;
+        contactsLoaded = true;
+        return list;
+    }
+
+    async function refreshUnread() {
+        const myId = getMyId(); if (!myId) return;
+        const all = await DB.getAll('chat_messages').catch(() => []);
+        const counts = {};
+        all.forEach(m => {
+            if (!m.chat_id || !m.from_id || String(m.from_id) === String(myId)) return;
+            const isMine = String(m.to_id) === String(myId) || (m.chat_id && m.chat_id.indexOf(String(myId)) !== -1);
+            if (!isMine) return;
+            const readBy = Array.isArray(m.read_by) ? m.read_by.map(String) : [];
+            if (readBy.indexOf(String(myId)) !== -1) return;
+            counts[m.from_id] = (counts[m.from_id] || 0) + 1;
+        });
+        unreadByContact = counts;
+        const total = Object.values(counts).reduce((a, b) => a + b, 0);
+        const badge = document.getElementById('chatFabBadge');
+        if (badge) {
+            if (total > 0) { badge.textContent = total > 99 ? '99+' : String(total); badge.classList.add('show'); }
+            else { badge.classList.remove('show'); }
+        }
+        if (panelOpen && !activeContact) renderContactsList();
+    }
+
+    async function markRead(contactId) {
+        const myId = getMyId(); if (!myId || !contactId) return;
+        const cid = chatIdFor(myId, contactId);
+        const all = await DB.getAll('chat_messages').catch(() => []);
+        for (const m of all) {
+            if (m.chat_id !== cid || String(m.from_id) === String(myId)) continue;
+            const readBy = Array.isArray(m.read_by) ? m.read_by : [];
+            if (readBy.map(String).indexOf(String(myId)) !== -1) continue;
+            readBy.push(myId);
+            await DB.update('chat_messages', m.id, { read_by: readBy });
+        }
+    }
+    function renderContactsList() {
+        const panel = document.getElementById('chatPanel');
+        if (!panel) return;
+        const prevBadge = document.getElementById('chatFabBadge');
+        const badgeText = prevBadge ? prevBadge.textContent : '';
+        const badgeShow = prevBadge && prevBadge.classList.contains('show') ? ' show' : '';
+
+        panel.innerHTML = `
+            <div class="chat-header">
+                <div class="chat-header-left" id="chatHeaderToggle">
+                    <span class="chat-toggle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></span>
+                    <div class="chat-header-title">Новое сообщение</div>
+                </div>
+                <span id="chatFabBadge" class="${badgeShow.trim()}">${escapeHtml(badgeText)}</span>
+                <button class="chat-header-close" type="button" id="chatCloseBtn" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            <div class="chat-contacts" id="chatContactsBody"></div>
+        `;
+
+        document.getElementById('chatHeaderToggle').addEventListener('click', () => {
+            if (panelOpen) { panelOpen = false; activeContact = null; panel.classList.remove('show'); }
+            else { panelOpen = true; activeContact = null; panel.classList.add('show'); renderContactsList(); refreshUnread(); }
+        });
+        document.getElementById('chatCloseBtn').addEventListener('click', (e) => {
+            e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show');
+        });
+
+        const body = document.getElementById('chatContactsBody');
+        if (!contactsLoaded || contacts.length === 0) {
+            body.innerHTML = `<div class="chat-empty-msg">Контакты не найдены</div>`;
+            return;
+        }
+        const groups = { teacher: [], student: [] };
+        contacts.forEach(c => { if (groups[c.role]) groups[c.role].push(c); });
+        const titles = { teacher: 'Учителя', student: 'Ученики' };
+        let html = '';
+        ['teacher', 'student'].forEach(role => {
+            if (!groups[role].length) return;
+            html += `<div class="chat-contacts-section">${titles[role]}</div>`;
+            groups[role].forEach(c => {
+                const initials = (c.name || '?').trim().split(/\s+/).slice(0, 2).map(p => p.charAt(0)).join('').toUpperCase();
+                const unread = unreadByContact[c.id] || 0;
+                html += `
+                    <div class="chat-contact" data-id="${escapeHtml(c.id)}">
+                        <div class="chat-avatar ${escapeHtml(c.role)}">${escapeHtml(initials)}</div>
+                        <div class="chat-contact-info">
+                            <div class="chat-contact-name">${escapeHtml(c.name)}</div>
+                            <div class="chat-contact-role">${escapeHtml(c.sub || '')}</div>
+                        </div>
+                        ${unread > 0 ? `<span class="chat-contact-badge">${unread}</span>` : ''}
+                    </div>
+                `;
+            });
+        });
+        body.innerHTML = html;
+        body.querySelectorAll('.chat-contact').forEach(el => {
+            el.addEventListener('click', async () => {
+                const contact = contacts.find(c => String(c.id) === String(el.dataset.id));
+                if (!contact) return;
+                activeContact = contact;
+                await markRead(contact.id);
+                await renderMessages();
+            });
+        });
+    }
+
+    async function renderMessages() {
+        const panel = document.getElementById('chatPanel');
+        const myId = getMyId();
+        const cid = chatIdFor(myId, activeContact.id);
+
+        panel.innerHTML = `
+            <div class="chat-header">
+                <div class="chat-header-left" id="chatBackBtn">
+                    <span class="chat-back-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+                    <div class="chat-header-title">${escapeHtml(activeContact.name)}</div>
+                </div>
+                <button class="chat-header-close" type="button" id="chatCloseBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            <div class="chat-messages" id="chatMessagesBox"></div>
+            <div class="chat-input-bar">
+                <input type="text" id="chatInput" placeholder="Напишите сообщение...">
+                <button class="chat-send-btn" type="button" id="chatSendBtn"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+            </div>
+        `;
+
+        document.getElementById('chatBackBtn').addEventListener('click', () => { activeContact = null; renderContactsList(); refreshUnread(); });
+        document.getElementById('chatCloseBtn2').addEventListener('click', (e) => { e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show'); });
+
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSendBtn');
+        const doSend = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = ''; input.disabled = true; sendBtn.disabled = true;
+            await DB.insert('chat_messages', {
+                id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+                chat_id: cid, from_id: myId, from_name: getMyName(), from_role: 'teacher',
+                to_id: activeContact.id, text, created_at: new Date().toISOString(), read_by: [myId]
+            });
+            input.disabled = false; sendBtn.disabled = false; input.focus();
+            await renderMessages();
+        };
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') doSend(); });
+        sendBtn.addEventListener('click', doSend);
+
+        const box = document.getElementById('chatMessagesBox');
+        const all = await DB.getAll('chat_messages').catch(() => []);
+        const msgs = all.filter(m => m.chat_id === cid).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+        box.innerHTML = msgs.length === 0
+            ? `<div class="chat-empty-msg">Нет сообщений. Напишите первым!</div>`
+            : msgs.map(m => {
+                const mine = String(m.from_id) === String(myId);
+                const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+                return `<div class="chat-msg ${mine ? 'mine' : 'theirs'}">${escapeHtml(m.text)}<span class="chat-msg-time">${escapeHtml(timeStr)}</span></div>`;
+            }).join('');
+        box.scrollTop = box.scrollHeight;
+        lastSeenTs = msgs.length ? msgs[msgs.length - 1].created_at : null;
+    }
+
+    async function initChat() {
+        renderContactsList();
+        const teacher = await resolveCurrentTeacher();
+        if (!teacher) { setTimeout(initChat, 800); return; }
+        await loadContacts();
+        renderContactsList();
+        await refreshUnread();
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+            await refreshUnread();
+            if (panelOpen && activeContact) {
+                const myId = getMyId(), cid = chatIdFor(myId, activeContact.id);
+                const all = await DB.getAll('chat_messages').catch(() => []);
+                const msgs = all.filter(m => m.chat_id === cid).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+                const lastTs = msgs.length ? msgs[msgs.length - 1].created_at : null;
+                if (lastTs && lastTs !== lastSeenTs) { await markRead(activeContact.id); await renderMessages(); }
+            }
+        }, 5000);
+    }
+    setTimeout(initChat, 1200);
+})();
 </script>
 </body>
 </html>
