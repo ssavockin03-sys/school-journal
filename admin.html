@@ -2400,6 +2400,18 @@ function backToJournalsList(){
     document.getElementById('journalChooserScreen').classList.remove('active');
 }
 
+function openClassJournalFromTable(id, name){
+    ACTIVE_SUB_TAB = 'journals';
+    document.querySelectorAll('.header-submenu__item').forEach(li => li.classList.toggle('header-submenu__item_active', li.dataset.subtab === 'journals'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-journals');
+    if (panel) panel.classList.add('active');
+    document.getElementById('pageTitle').textContent = 'Журналы';
+    openChooser(id, name);
+    refreshJournalsTab(true);
+}
+
+
 function chooserPrevMonth(){chooserMonth--;if(chooserMonth<0){chooserMonth=11;chooserYear--;}renderChooserDayCalendar();}
 function chooserNextMonth(){chooserMonth++;if(chooserMonth>11){chooserMonth=0;chooserYear++;}renderChooserDayCalendar();}
 function renderChooserDayCalendar(){
