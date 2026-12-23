@@ -2540,15 +2540,18 @@ async function renderPeriods(){const ps=await DB.getAll('educational_periods');p
 
 /* ============================ ИНИЦИАЛИЗАЦИЯ ============================ */
 async function init(){
-    await fillClassTeacherSelect();
-    await renderSubjects();
-    await renderClasses();
-    await renderRooms();
-    await refreshBellsTab();
-    await refreshScheduleTab();
-    await refreshJournalsTab();
-    await renderPeriods();
+    await Promise.all([
+        fillClassTeacherSelect(),
+        renderSubjects(),
+        renderClasses(),
+        renderRooms(),
+        refreshBellsTab(),
+        refreshScheduleTab(),
+        refreshJournalsTab(true),
+        renderPeriods()
+    ]);
 }
+
 </script>
 </body>
 </html>
