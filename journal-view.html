@@ -7328,7 +7328,7 @@ async function deleteLessonColumn() {
     if (gradeKey.endsWith('_0')) { showToast('Базовый урок удалить нельзя'); return; }
 
     const match = gradeKey.match(/_(\d+)$/);
-    const deletedIdx = match ? parseInt(match, 10) : -1;
+    const deletedIdx = match ? parseInt(match[1], 10) : -1;
     const prefix = baseGradeKey || gradeKey.replace(/_\d+$/, '');
 
     // Помечаем слот как удалённый и затираем оценки пустой строкой, чтобы deep-merge в БД не воскресил старые данные
