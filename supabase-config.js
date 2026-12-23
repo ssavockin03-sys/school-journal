@@ -411,9 +411,10 @@ const DB = {
                 }
 
                 const dataPromises = [];
-                if (markUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
+                if (attUpsertsMap.size > 0) {
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
                 }
+
                 if (markDeletesSet.size > 0) {
                     const inList = Array.from(markDeletesSet).map(id => `"${id}"`).join(',');
                     dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
