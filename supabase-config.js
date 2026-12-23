@@ -888,12 +888,13 @@ const DB = {
                 });
             });
             if (finalUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=id`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(finalUpserts)
                 });
             }
+
 
             const histUpserts = [];
             Object.keys(histObj).forEach(stId => {
