@@ -1,5 +1,5 @@
 // ============================================================
-// SUPABASE REST API + AUTH (Движок v2 по принципу Дневник.ру / Элжур)
+// SUPABASE REST API + AUTH (Чистое реляционное ядро v2 — стандарт Дневник.ру)
 // ============================================================
 const SUPABASE_URL = 'https://' + 'functions.yandexcloud.net/d4ehgb4kaibq0llp59qm';
 const SUPABASE_KEY = 'sb_publishable_BKIpSEuY0iQJ5bm5qOU_Ww_5ceIs1UA';
@@ -11,7 +11,7 @@ const SB_HEADERS = {
     'Content-Type': 'application/json'
 };
 
-async function sbFetch(url, options = {}, timeoutMs = 10000, retries = 3) {
+async function sbFetch(url, options = {}, timeoutMs = 12000, retries = 3) {
     const isProxy = url.startsWith(SUPABASE_URL);
     const targetUrl = isProxy ? SUPABASE_URL : url;
     const reqInit = isProxy
@@ -40,16 +40,15 @@ async function sbFetch(url, options = {}, timeoutMs = 10000, retries = 3) {
             });
             clearTimeout(timer);
             if ((res.status === 502 || res.status === 504 || res.status === 429) && attempt < retries) {
-                await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
+                await new Promise(r => setTimeout(r, 200 * (attempt + 1)));
                 continue;
             }
             return res;
-
         } catch (err) {
             clearTimeout(timer);
             lastErr = err;
             if (attempt < retries) {
-                await new Promise(r => setTimeout(r, 150 * (attempt + 1)));
+                await new Promise(r => setTimeout(r, 200 * (attempt + 1)));
             }
         }
     }
@@ -67,17 +66,11 @@ function getStoredUser() {
 
 function setStoredUser(userObj) {
     try {
-        if (userObj) {
-            localStorage.setItem(_SB_SESSION_KEY, JSON.stringify(userObj));
-        } else {
-            localStorage.removeItem(_SB_SESSION_KEY);
-        }
+        if (userObj) localStorage.setItem(_SB_SESSION_KEY, JSON.stringify(userObj));
+        else localStorage.removeItem(_SB_SESSION_KEY);
     } catch (_) {}
 }
 
-// ============================================================
-// DB (Реляционное ядро v2 + полная совместимость со старыми вызовами)
-// ============================================================
 const _shortCache = new Map();
 
 function buildV2Ids(classId, subjectId, cellKey) {
@@ -90,49 +83,45 @@ function buildV2Ids(classId, subjectId, cellKey) {
     const workId = classId + '__' + subjectId + '__' + baseKey + '_' + workIdx;
     return { dateStr, lessonNum, workIdx, baseKey, lessonId, workId };
 }
-
 const DB = {
-    async _fetchTableRaw(table) {
-        const hit = _shortCache.get(table);
+    _ensuredLessons: new Set(),
+    _ensuredWorks: new Set(),
+    _knownMarks: new Set(),
+    _knownAttendance: new Set(),
+    _pendingMarkTasks: new Map(),
+    _flushInFlight: false,
+
+    async _fetchTableRaw(table, filterQuery = '') {
+        const cacheKey = table + '::' + filterQuery;
+        const hit = _shortCache.get(cacheKey);
         if (hit && Date.now() - hit.ts < 3000) return hit.data;
 
         const isV2 = table.startsWith('v2_');
         const selectCols = isV2 ? '*' : 'id,data,updated_at';
-        const pageSize = 1000;
-        let offset = 0;
-        let allRows = [];
+        const qPrefix = filterQuery ? (filterQuery + '&') : '';
+        const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?${qPrefix}select=${selectCols}`;
 
-        while (true) {
-            const sep = '?';
-            const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}${sep}select=${selectCols}&limit=${pageSize}&offset=${offset}`;
-            const res = await sbFetch(url, {
-                method: 'GET',
-                headers: SB_HEADERS
-            });
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status} при чтении ${table}`);
-            }
-            const rows = await res.json();
-            if (!Array.isArray(rows) || rows.length === 0) break;
-            allRows = allRows.concat(rows);
-            if (rows.length < pageSize) break;
-            offset += pageSize;
-        }
+        const res = await sbFetch(url, { method: 'GET', headers: SB_HEADERS });
+        if (!res.ok) throw new Error(`HTTP ${res.status} при чтении ${table}`);
 
+        const rows = await res.json();
         const list = isV2
-            ? allRows
-            : allRows.map(r => ({ ...(r.data || {}), id: r.id }));
+            ? (Array.isArray(rows) ? rows : [])
+            : (Array.isArray(rows) ? rows : []).map(r => ({ ...(r.data || {}), id: r.id }));
 
-        _shortCache.set(table, { ts: Date.now(), data: list });
+        _shortCache.set(cacheKey, { ts: Date.now(), data: list });
         return list;
     },
 
+    _clearCacheByPrefix(table) {
+        for (const key of _shortCache.keys()) {
+            if (key.startsWith(table + '::')) _shortCache.delete(key);
+        }
+    },
 
     async getAll(table) {
         try {
-            if (table === 'journals') {
-                return await this.getAllJournalsV2();
-            }
+            if (table === 'journals') return await this.getAllJournalsV2();
             return await this._fetchTableRaw(table);
         } catch (e) {
             console.error('DB.getAll(' + table + '):', e);
@@ -142,7 +131,7 @@ const DB = {
 
     async insert(table, row) {
         try {
-            _shortCache.delete(table);
+            this._clearCacheByPrefix(table);
             const isV2 = table.startsWith('v2_');
             const id = String(row.id || ('row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)));
             const body = isV2 ? { ...row, id } : { id, data: { ...row, id } };
@@ -162,7 +151,7 @@ const DB = {
 
     async update(table, id, row) {
         try {
-            _shortCache.delete(table);
+            this._clearCacheByPrefix(table);
             const isV2 = table.startsWith('v2_');
             if (isV2) {
                 const patchBody = { ...row, updated_at: new Date().toISOString() };
@@ -200,7 +189,7 @@ const DB = {
 
     async remove(table, id) {
         try {
-            _shortCache.delete(table);
+            this._clearCacheByPrefix(table);
             const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(id)}`, {
                 method: 'DELETE',
                 headers: SB_HEADERS
@@ -212,22 +201,14 @@ const DB = {
         }
     },
     // ============================================================
-    // ТОЧЕЧНЫЕ МЕТОДЫ V2 С ПАКЕТНОЙ ОЧЕРЕДЬЮ И KEEPALIVE (0 потерь при F5)
+    // ТОЧЕЧНЫЕ МЕТОДЫ V2 (мгновенная запись без гонок и с keepalive)
     // ============================================================
-    _ensuredLessons: new Set(),
-    _ensuredWorks: new Set(),
-    _knownMarks: new Set(),
-    _knownAttendance: new Set(),
-    _pendingMarkTasks: new Map(),
-    _flushTimer: null,
-    _flushInFlight: false,
-
     async ensureLessonAndWork(classId, subjectId, cellKey, opts = {}) {
         const { dateStr, lessonNum, workIdx, lessonId, workId } = buildV2Ids(classId, subjectId, cellKey);
         if (!dateStr) return null;
 
         if (!this._ensuredLessons.has(lessonId)) {
-            const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+            const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
                 method: 'POST',
                 headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                 body: JSON.stringify({
@@ -236,15 +217,14 @@ const DB = {
                     subject_id: subjectId,
                     lesson_date: dateStr,
                     lesson_num: lessonNum,
-                    is_conducted: Boolean(opts.conducted),
-                    updated_at: new Date().toISOString()
+                    is_conducted: Boolean(opts.conducted)
                 })
             });
             if (r1.ok) this._ensuredLessons.add(lessonId);
         }
 
         if (!this._ensuredWorks.has(workId)) {
-            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
+            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, {
                 method: 'POST',
                 headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                 body: JSON.stringify({
@@ -254,8 +234,7 @@ const DB = {
                     subject_id: subjectId,
                     work_index: workIdx,
                     work_type: opts.workType || 'ОТВ',
-                    description: opts.description || '',
-                    updated_at: new Date().toISOString()
+                    description: opts.description || ''
                 })
             });
             if (r2.ok) this._ensuredWorks.add(workId);
@@ -271,7 +250,6 @@ const DB = {
         return Promise.resolve(true);
     },
 
-
     async flushPendingMarksV2(useKeepalive = false) {
         if (this._pendingMarkTasks.size === 0) return;
         if (this._flushInFlight && !useKeepalive) return;
@@ -282,8 +260,7 @@ const DB = {
                 const batch = Array.from(this._pendingMarkTasks.values());
                 this._pendingMarkTasks.clear();
 
-                ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => _shortCache.delete(t));
-                const nowIso = new Date().toISOString();
+                ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance'].forEach(t => this._clearCacheByPrefix(t));
 
                 const lessonsMap = new Map();
                 const worksMap = new Map();
@@ -304,8 +281,7 @@ const DB = {
                             subject_id: item.subjectId,
                             lesson_date: dateStr,
                             lesson_num: lessonNum,
-                            is_conducted: true,
-                            updated_at: nowIso
+                            is_conducted: true
                         });
                     }
                     if (!this._ensuredWorks.has(workId)) {
@@ -316,8 +292,7 @@ const DB = {
                             subject_id: item.subjectId,
                             work_index: workIdx,
                             work_type: 'ОТВ',
-                            description: '',
-                            updated_at: nowIso
+                            description: ''
                         });
                     }
 
@@ -337,8 +312,7 @@ const DB = {
                             subject_id: item.subjectId,
                             student_id: item.studentId,
                             status: attStatus,
-                            updated_by: item.authorName,
-                            updated_at: nowIso
+                            updated_by: item.authorName
                         });
                     } else if (!attUpsertsMap.has(attId) && this._knownAttendance.has(attId)) {
                         this._knownAttendance.delete(attId);
@@ -357,8 +331,7 @@ const DB = {
                             subject_id: item.subjectId,
                             student_id: item.studentId,
                             value: cleanGrade,
-                            updated_by: item.authorName,
-                            updated_at: nowIso
+                            updated_by: item.authorName
                         });
                     } else {
                         markUpsertsMap.delete(markId);
@@ -367,7 +340,6 @@ const DB = {
                             markDeletesSet.add(markId);
                         }
                     }
-
                 });
 
                 const sendBatch = async (url, method, bodyObj, prefer = '') => {
@@ -384,43 +356,36 @@ const DB = {
                                 prefer,
                                 body: bodyObj ? JSON.stringify(bodyObj) : undefined
                             })
-                        }).catch(e => console.error('[KEEPALIVE ERR]', e));
+                        }).catch(() => {});
                     }
-                    const res = await sbFetch(url, {
+                    return sbFetch(url, {
                         method,
                         headers,
                         body: bodyObj ? JSON.stringify(bodyObj) : undefined
                     });
-                    if (!res.ok) {
-                        const errTxt = await res.text().catch(() => '');
-                        console.error('[DB FAIL]', method, url, 'STATUS:', res.status, 'BODY:', errTxt, 'SENT:', bodyObj);
-                    }
-                    return res;
                 };
-
 
                 if (lessonsMap.size > 0) {
                     const arr = Array.from(lessonsMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates');
                     if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
                 }
                 if (worksMap.size > 0) {
                     const arr = Array.from(worksMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates');
                     if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
                 }
 
                 const dataPromises = [];
-                if (attUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
+                if (markUpsertsMap.size > 0) {
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=work_id,student_id`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
                 }
-
                 if (markDeletesSet.size > 0) {
                     const inList = Array.from(markDeletesSet).map(id => `"${id}"`).join(',');
                     dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
                 }
                 if (attUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=lesson_id,student_id`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
                 }
                 if (attDeletesSet.size > 0) {
                     const inList = Array.from(attDeletesSet).map(id => `"${id}"`).join(',');
@@ -429,7 +394,6 @@ const DB = {
                 if (dataPromises.length > 0) {
                     await Promise.all(dataPromises);
                 }
-
             }
         } catch (e) {
             console.error('flushPendingMarksV2 error:', e);
@@ -438,9 +402,8 @@ const DB = {
         }
     },
 
-
     async setFinalMarkV2(classId, subjectId, studentId, periodKey, value, authorName = 'Учитель') {
-        _shortCache.delete('v2_final_marks');
+        this._clearCacheByPrefix('v2_final_marks');
         const id = classId + '__' + subjectId + '__' + studentId + '__' + periodKey;
         const clean = String(value || '').trim().toUpperCase();
         if (!clean) {
@@ -450,9 +413,9 @@ const DB = {
             });
             return true;
         }
-        const rFin = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=class_id,subject_id,student_id,period_key`, {
             method: 'POST',
-            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=representation' },
+            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
                 id,
                 class_id: classId,
@@ -460,19 +423,17 @@ const DB = {
                 student_id: studentId,
                 period_key: periodKey,
                 value: clean,
-                updated_by: authorName,
-                updated_at: new Date().toISOString()
+                updated_by: authorName
             })
         });
-        if (!rFin.ok) console.error('setFinalMarkV2 failed:', rFin.status);
         return true;
     },
 
-
     async saveLessonMetaV2(classId, subjectId, baseKey, patch) {
+        this._clearCacheByPrefix('v2_lessons');
         const { dateStr, lessonNum, lessonId } = buildV2Ids(classId, subjectId, baseKey + '_0');
         if (!dateStr) return false;
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
             method: 'POST',
             headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
@@ -485,10 +446,12 @@ const DB = {
                 updated_at: new Date().toISOString()
             })
         });
+        this._ensuredLessons.add(lessonId);
         return true;
     },
 
     async saveWorkMetaV2(classId, subjectId, cellKey, patch) {
+        this._clearCacheByPrefix('v2_lesson_works');
         const info = await this.ensureLessonAndWork(classId, subjectId, cellKey);
         if (!info) return false;
         await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?id=eq.${encodeURIComponent(info.workId)}`, {
@@ -518,7 +481,7 @@ const DB = {
         });
     },
     // ============================================================
-    // СБОРКА И ТОЧЕЧНАЯ ЗАПИСЬ ЖУРНАЛА (совместимость + v2)
+    // СБОРКА И ЧТЕНИЕ ЖУРНАЛОВ (v2)
     // ============================================================
     _assembleJournalFromV2(classId, subjectId, lessons, works, marks, attendance, finals, history, posts) {
         const lessonsMap = {};
@@ -531,22 +494,18 @@ const DB = {
 
         const attByLessonStudent = {};
         (attendance || []).forEach(a => {
-            if (a.class_id === classId && a.subject_id === subjectId && a.status) {
+            if (String(a.class_id) === String(classId) && String(a.subject_id) === String(subjectId) && a.status) {
                 const key = a.lesson_id + '__' + a.student_id;
                 attByLessonStudent[key] = a.status;
                 this._knownAttendance.add(key);
             }
         });
-        (marks || []).forEach(m => {
-            if (m.class_id === classId && m.subject_id === subjectId && m.value) {
-                this._knownMarks.add(m.work_id + '__' + m.student_id);
-            }
-        });
 
-
+        const lessonBaseById = {};
         (lessons || []).forEach(l => {
-            if (l.class_id !== classId || l.subject_id !== subjectId) return;
+            if (String(l.class_id) !== String(classId) || String(l.subject_id) !== String(subjectId)) return;
             const baseKey = l.lesson_date + '_' + l.lesson_num;
+            lessonBaseById[l.id] = baseKey;
             const k0 = baseKey + '_0';
             lessonsMap[k0] = l.is_deleted
                 ? { deleted: true }
@@ -557,9 +516,11 @@ const DB = {
         (works || []).forEach(w => {
             if (String(w.class_id) !== String(classId) || String(w.subject_id) !== String(subjectId)) return;
             const fullPrefix = String(classId) + '__' + String(subjectId) + '__';
-            const prefix = String(w.lesson_id).startsWith(fullPrefix)
-                ? String(w.lesson_id).slice(fullPrefix.length)
-                : String(w.lesson_id).split('__').slice(2).join('__');
+            const prefix = lessonBaseById[w.lesson_id] || (
+                String(w.lesson_id).startsWith(fullPrefix)
+                    ? String(w.lesson_id).slice(fullPrefix.length)
+                    : String(w.lesson_id).split('__').slice(2).join('__')
+            );
             const cellKey = prefix + '_' + w.work_index;
             worksById[w.id] = { cellKey, lessonId: w.lesson_id };
             if (w.is_deleted) {
@@ -576,14 +537,20 @@ const DB = {
 
         const marksByWorkStudent = {};
         (marks || []).forEach(m => {
-            if (m.class_id === classId && m.subject_id === subjectId && m.value) {
+            if (String(m.class_id) === String(classId) && String(m.subject_id) === String(subjectId) && m.value) {
                 marksByWorkStudent[m.work_id + '__' + m.student_id] = m;
+                this._knownMarks.add(m.work_id + '__' + m.student_id);
+                if (!worksById[m.work_id]) {
+                    const fullPrefix = String(classId) + '__' + String(subjectId) + '__';
+                    const cellKey = String(m.work_id).startsWith(fullPrefix) ? String(m.work_id).slice(fullPrefix.length) : String(m.work_id);
+                    worksById[m.work_id] = { cellKey, lessonId: m.lesson_id };
+                }
             }
         });
 
         const allStudentIds = new Set([
-            ...(marks || []).filter(m => m.class_id === classId && m.subject_id === subjectId).map(m => m.student_id),
-            ...(attendance || []).filter(a => a.class_id === classId && a.subject_id === subjectId).map(a => a.student_id)
+            ...(marks || []).filter(m => String(m.class_id) === String(classId) && String(m.subject_id) === String(subjectId)).map(m => m.student_id),
+            ...(attendance || []).filter(a => String(a.class_id) === String(classId) && String(a.subject_id) === String(subjectId)).map(a => a.student_id)
         ]);
 
         allStudentIds.forEach(sid => {
@@ -603,7 +570,7 @@ const DB = {
         });
 
         (finals || []).forEach(f => {
-            if (f.class_id === classId && f.subject_id === subjectId && f.value) {
+            if (String(f.class_id) === String(classId) && String(f.subject_id) === String(subjectId) && f.value) {
                 if (!qtrGrades[f.student_id]) qtrGrades[f.student_id] = {};
                 qtrGrades[f.student_id][f.period_key] = f.value;
                 if (f.updated_at) {
@@ -614,7 +581,7 @@ const DB = {
         });
 
         (history || []).forEach(h => {
-            if (h.class_id === classId && h.subject_id === subjectId) {
+            if (String(h.class_id) === String(classId) && String(h.subject_id) === String(subjectId)) {
                 if (!historyMap[h.student_id]) historyMap[h.student_id] = {};
                 if (!historyMap[h.student_id][h.target_key]) historyMap[h.student_id][h.target_key] = [];
                 historyMap[h.student_id][h.target_key].push({
@@ -628,7 +595,7 @@ const DB = {
 
         if (Object.keys(workDesc).length > 0) lessonsMap.__workDesc = workDesc;
         if (Object.keys(historyMap).length > 0) lessonsMap.__history = historyMap;
-        const classPosts = (posts || []).filter(p => p.class_id === classId).map(p => ({
+        const classPosts = (posts || []).filter(p => String(p.class_id) === String(classId)).map(p => ({
             id: p.id,
             targetId: 'all',
             targetName: p.target_name || 'Весь класс',
@@ -672,39 +639,43 @@ const DB = {
     },
 
     async getJournalsForStudent(classId, studentId) {
-        const cq = `class_id=eq.${encodeURIComponent(classId)}`;
-        const sq = `${cq}&student_id=eq.${encodeURIComponent(studentId)}`;
-        const [lessons, works, marks, attendance, finals, history, posts] = await Promise.all([
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_mark_history?${sq}&order=created_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
-            sbFetch(`${SUPABASE_URL}/rest/v1/v2_class_posts?${cq}&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : [])
-        ]);
-        const pairs = new Map();
-        [...lessons, ...works, ...marks, ...finals].forEach(x => {
-            if (x.class_id && x.subject_id) {
-                pairs.set(String(x.class_id) + '::' + String(x.subject_id), [String(x.class_id), String(x.subject_id)]);
-            }
-        });
-        const out = [];
-        pairs.forEach(([cId, sId]) => {
-            out.push(this._assembleJournalFromV2(cId, sId, lessons, works, marks, attendance, finals, history, posts));
-        });
-        return out;
+        try {
+            const cq = `class_id=eq.${encodeURIComponent(classId)}`;
+            const sq = `${cq}&student_id=eq.${encodeURIComponent(studentId)}`;
+            const [lessons, works, marks, attendance, finals, history, posts] = await Promise.all([
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?${cq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?${sq}&order=updated_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_mark_history?${sq}&order=created_at.desc&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : []),
+                sbFetch(`${SUPABASE_URL}/rest/v1/v2_class_posts?${cq}&select=*`, { method: 'GET', headers: SB_HEADERS }).then(r => r.ok ? r.json() : [])
+            ]);
+            const pairs = new Map();
+            [...lessons, ...works, ...marks, ...finals].forEach(x => {
+                if (x.class_id && x.subject_id) {
+                    pairs.set(String(x.class_id) + '::' + String(x.subject_id), [String(x.class_id), String(x.subject_id)]);
+                }
+            });
+            const out = [];
+            pairs.forEach(([cId, sId]) => {
+                out.push(this._assembleJournalFromV2(cId, sId, lessons, works, marks, attendance, finals, history, posts));
+            });
+            return out;
+        } catch (e) {
+            console.error('DB.getJournalsForStudent:', e);
+            return [];
+        }
     },
 
     async getAllJournalsV2() {
-
         const [lessons, works, marks, attendance, finals, history, posts] = await Promise.all([
-            this._fetchTableRaw('v2_lessons'),
-            this._fetchTableRaw('v2_lesson_works'),
-            this._fetchTableRaw('v2_marks'),
-            this._fetchTableRaw('v2_attendance'),
-            this._fetchTableRaw('v2_final_marks'),
-            this._fetchTableRaw('v2_mark_history'),
+            this._fetchTableRaw('v2_lessons', 'order=updated_at.desc'),
+            this._fetchTableRaw('v2_lesson_works', 'order=updated_at.desc'),
+            this._fetchTableRaw('v2_marks', 'order=updated_at.desc'),
+            this._fetchTableRaw('v2_attendance', 'order=updated_at.desc'),
+            this._fetchTableRaw('v2_final_marks', 'order=updated_at.desc'),
+            this._fetchTableRaw('v2_mark_history', 'order=created_at.desc'),
             this._fetchTableRaw('v2_class_posts')
         ]);
         const pairs = new Map();
@@ -719,11 +690,9 @@ const DB = {
         });
         return out;
     },
-
-
     async upsertJournal(classId, subjectId, payload) {
         try {
-            ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance', 'v2_final_marks', 'v2_mark_history', 'v2_class_posts'].forEach(t => _shortCache.delete(t));
+            ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance', 'v2_final_marks', 'v2_mark_history', 'v2_class_posts'].forEach(t => this._clearCacheByPrefix(t));
             const lessonsObj = payload.lessons || {};
             const typesObj = payload.lesson_types || {};
             const workDescObj = lessonsObj.__workDesc || {};
@@ -732,19 +701,16 @@ const DB = {
             const histObj = lessonsObj.__history || {};
             const postsArr = lessonsObj.__classRecords || [];
 
-            const lessonRows = [];
-            const workRows = [];
-            const seenLessons = new Set();
-            const seenWorks = new Set();
+            const lessonRowsMap = new Map();
+            const workRowsMap = new Map();
 
             const registerLessonAndWork = (cellKey, meta = {}) => {
                 if (!/^\d{4}-\d{2}-\d{2}_\d+_\d+$/.test(cellKey)) return null;
                 const { dateStr, lessonNum, workIdx, lessonId, workId } = buildV2Ids(classId, subjectId, cellKey);
-                if (!seenLessons.has(lessonId)) {
-                    seenLessons.add(lessonId);
+                if (!lessonRowsMap.has(lessonId)) {
                     const k0 = dateStr + '_' + lessonNum + '_0';
                     const l0 = lessonsObj[k0] || {};
-                    lessonRows.push({
+                    lessonRowsMap.set(lessonId, {
                         id: lessonId,
                         class_id: classId,
                         subject_id: subjectId,
@@ -753,14 +719,12 @@ const DB = {
                         topic: l0.t || '',
                         homework: Array.isArray(l0.h) ? l0.h : [],
                         is_conducted: Boolean(l0.conducted || meta.conducted),
-                        is_deleted: Boolean(l0.deleted),
-                        updated_at: new Date().toISOString()
+                        is_deleted: Boolean(l0.deleted)
                     });
                 }
-                if (!seenWorks.has(workId)) {
-                    seenWorks.add(workId);
+                if (!workRowsMap.has(workId)) {
                     const wMeta = lessonsObj[cellKey] || {};
-                    workRows.push({
+                    workRowsMap.set(workId, {
                         id: workId,
                         lesson_id: lessonId,
                         class_id: classId,
@@ -768,8 +732,7 @@ const DB = {
                         work_index: workIdx,
                         work_type: typesObj[cellKey] || 'ОТВ',
                         description: workDescObj[cellKey] || '',
-                        is_deleted: Boolean(wMeta.deleted),
-                        updated_at: new Date().toISOString()
+                        is_deleted: Boolean(wMeta.deleted)
                     });
                 }
                 return { lessonId, workId };
@@ -777,8 +740,9 @@ const DB = {
 
             Object.keys(lessonsObj).forEach(k => registerLessonAndWork(k));
             Object.keys(typesObj).forEach(k => registerLessonAndWork(k));
-            const markUpserts = [];
-            const markDeletes = [];
+
+            const markUpsertsMap = new Map();
+            const markDeletesSet = new Set();
             const attByLessonStudent = new Map();
 
             Object.keys(gradesObj).forEach(stId => {
@@ -800,60 +764,57 @@ const DB = {
                             class_id: classId,
                             subject_id: subjectId,
                             student_id: stId,
-                            status: attStatus,
-                            updated_at: new Date().toISOString()
+                            status: attStatus
                         });
-                    } else if (!attByLessonStudent.has(attKey)) {
+                    } else if (!attByLessonStudent.has(attKey) && this._knownAttendance.has(attKey)) {
                         attByLessonStudent.set(attKey, null);
                     }
 
                     const markId = workId + '__' + stId;
                     if (cleanGrade) {
-                        markUpserts.push({
+                        markUpsertsMap.set(markId, {
                             id: markId,
                             work_id: workId,
                             lesson_id: lessonId,
                             class_id: classId,
                             subject_id: subjectId,
                             student_id: stId,
-                            value: cleanGrade,
-                            updated_at: new Date().toISOString()
+                            value: cleanGrade
                         });
-                    } else {
-                        markDeletes.push(markId);
+                    } else if (this._knownMarks.has(markId)) {
+                        markDeletesSet.add(markId);
                     }
                 });
             });
 
-            if (lessonRows.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+            if (lessonRowsMap.size > 0) {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                    body: JSON.stringify(lessonRows)
+                    body: JSON.stringify(Array.from(lessonRowsMap.values()))
                 });
             }
-            if (workRows.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
+            if (workRowsMap.size > 0) {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                    body: JSON.stringify(workRows)
+                    body: JSON.stringify(Array.from(workRowsMap.values()))
                 });
             }
-            if (markUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks`, {
+            if (markUpsertsMap.size > 0) {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=work_id,student_id`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                    body: JSON.stringify(markUpserts)
+                    body: JSON.stringify(Array.from(markUpsertsMap.values()))
                 });
             }
-            if (markDeletes.length > 0) {
-                const inList = markDeletes.map(id => `"${id}"`).join(',');
+            if (markDeletesSet.size > 0) {
+                const inList = Array.from(markDeletesSet).map(id => `"${id}"`).join(',');
                 await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, {
                     method: 'DELETE',
                     headers: SB_HEADERS
                 });
             }
-
             const attUpserts = [];
             const attDeletes = [];
             attByLessonStudent.forEach((val, key) => {
@@ -861,7 +822,7 @@ const DB = {
                 else attDeletes.push(key);
             });
             if (attUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=lesson_id,student_id`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(attUpserts)
@@ -874,6 +835,7 @@ const DB = {
                     headers: SB_HEADERS
                 });
             }
+
             const finalUpserts = [];
             Object.keys(qtrObj).forEach(stId => {
                 const stQtr = qtrObj[stId] || {};
@@ -886,14 +848,13 @@ const DB = {
                             subject_id: subjectId,
                             student_id: stId,
                             period_key: pKey,
-                            value: pVal,
-                            updated_at: new Date().toISOString()
+                            value: pVal
                         });
                     }
                 });
             });
             if (finalUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=class_id,subject_id,student_id,period_key`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(finalUpserts)
@@ -1039,7 +1000,10 @@ const _sbCompat = {
 
 window.addEventListener('pagehide', () => {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-        try { document.activeElement.blur(); } catch (_) {}
+        try {
+            document.activeElement.dispatchEvent(new Event('change', { bubbles: true }));
+            document.activeElement.blur();
+        } catch (_) {}
     }
     if (DB && typeof DB.flushPendingMarksV2 === 'function') {
         DB.flushPendingMarksV2(true);
@@ -1049,4 +1013,3 @@ window.addEventListener('pagehide', () => {
 window._fb = _sbCompat;
 window._fbReady = Promise.resolve(_sbCompat);
 window.dispatchEvent(new Event('firebase-ready'));
-
