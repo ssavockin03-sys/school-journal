@@ -318,7 +318,7 @@ const DB = {
                             status: attStatus,
                             updated_by: item.authorName
                         });
-                    } else if (!attUpsertsMap.has(attId) && this._knownAttendance.has(attId)) {
+                    } else if (!attUpsertsMap.has(attId)) {
                         this._knownAttendance.delete(attId);
                         attDeletesSet.add(attId);
                     }
@@ -339,11 +339,10 @@ const DB = {
                         });
                     } else {
                         markUpsertsMap.delete(markId);
-                        if (this._knownMarks.has(markId)) {
-                            this._knownMarks.delete(markId);
-                            markDeletesSet.add(markId);
-                        }
+                        this._knownMarks.delete(markId);
+                        markDeletesSet.add(markId);
                     }
+
                 });
 
                 const sendBatch = async (url, method, bodyObj, prefer = '') => {
