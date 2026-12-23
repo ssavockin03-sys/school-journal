@@ -958,21 +958,24 @@ function startEditComment(td, studentId) {
         const txt = inp.value.trim();
         if (txt === curComment) {
             renderPage();
+            openQueuedNextCell();
             return;
         }
         if (txt) JOURNAL.lessons.__comments[BASE_KEY][studentId] = txt;
         else delete JOURNAL.lessons.__comments[BASE_KEY][studentId];
         renderPage();
+        openQueuedNextCell();
         DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, {
             student_comments: JOURNAL.lessons.__comments[BASE_KEY]
         }).catch(() => {});
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
-        if (e.key === 'Escape') { done = true; renderPage(); }
+        if (e.key === 'Escape') { done = true; _nextCellToOpen = null; renderPage(); }
     });
     inp.addEventListener('blur', commit);
 }
+
 
 
 function openTopicModal() {
