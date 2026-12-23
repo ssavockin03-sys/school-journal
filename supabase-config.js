@@ -201,14 +201,14 @@ const DB = {
         }
     },
     // ============================================================
-    // ТОЧЕЧНЫЕ МЕТОДЫ V2 (мгновенная запись без гонок и с keepalive)
+    // ТОЧЕЧНЫЕ МЕТОДЫ V2 (чистые URL без ?on_conflict=, мгновенная запись)
     // ============================================================
     async ensureLessonAndWork(classId, subjectId, cellKey, opts = {}) {
         const { dateStr, lessonNum, workIdx, lessonId, workId } = buildV2Ids(classId, subjectId, cellKey);
         if (!dateStr) return null;
 
         if (!this._ensuredLessons.has(lessonId)) {
-            const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
+            const r1 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
                 method: 'POST',
                 headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                 body: JSON.stringify({
@@ -224,7 +224,7 @@ const DB = {
         }
 
         if (!this._ensuredWorks.has(workId)) {
-            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, {
+            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
                 method: 'POST',
                 headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                 body: JSON.stringify({
@@ -367,25 +367,25 @@ const DB = {
 
                 if (lessonsMap.size > 0) {
                     const arr = Array.from(lessonsMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
                     if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
                 }
                 if (worksMap.size > 0) {
                     const arr = Array.from(worksMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
                     if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
                 }
 
                 const dataPromises = [];
                 if (markUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=work_id,student_id`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
                 }
                 if (markDeletesSet.size > 0) {
                     const inList = Array.from(markDeletesSet).map(id => `"${id}"`).join(',');
                     dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
                 }
                 if (attUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=lesson_id,student_id`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
+                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
                 }
                 if (attDeletesSet.size > 0) {
                     const inList = Array.from(attDeletesSet).map(id => `"${id}"`).join(',');
@@ -413,7 +413,7 @@ const DB = {
             });
             return true;
         }
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=class_id,subject_id,student_id,period_key`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
             method: 'POST',
             headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
@@ -433,7 +433,7 @@ const DB = {
         this._clearCacheByPrefix('v2_lessons');
         const { dateStr, lessonNum, lessonId } = buildV2Ids(classId, subjectId, baseKey + '_0');
         if (!dateStr) return false;
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
             method: 'POST',
             headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
@@ -480,6 +480,7 @@ const DB = {
             })
         });
     },
+
     // ============================================================
     // СБОРКА И ЧТЕНИЕ ЖУРНАЛОВ (v2)
     // ============================================================
@@ -690,6 +691,7 @@ const DB = {
         });
         return out;
     },
+
     async upsertJournal(classId, subjectId, payload) {
         try {
             ['v2_lessons', 'v2_lesson_works', 'v2_marks', 'v2_attendance', 'v2_final_marks', 'v2_mark_history', 'v2_class_posts'].forEach(t => this._clearCacheByPrefix(t));
@@ -788,21 +790,21 @@ const DB = {
             });
 
             if (lessonRowsMap.size > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(Array.from(lessonRowsMap.values()))
                 });
             }
             if (workRowsMap.size > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(Array.from(workRowsMap.values()))
                 });
             }
             if (markUpsertsMap.size > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=work_id,student_id`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_marks`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(Array.from(markUpsertsMap.values()))
@@ -815,6 +817,7 @@ const DB = {
                     headers: SB_HEADERS
                 });
             }
+
             const attUpserts = [];
             const attDeletes = [];
             attByLessonStudent.forEach((val, key) => {
@@ -822,7 +825,7 @@ const DB = {
                 else attDeletes.push(key);
             });
             if (attUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=lesson_id,student_id`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_attendance`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(attUpserts)
@@ -854,7 +857,7 @@ const DB = {
                 });
             });
             if (finalUpserts.length > 0) {
-                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=class_id,subject_id,student_id,period_key`, {
+                await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
                     method: 'POST',
                     headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
                     body: JSON.stringify(finalUpserts)
