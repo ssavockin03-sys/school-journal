@@ -704,6 +704,12 @@ function renderPage() {
                             <tr><td class="dt-label">Тема урока:</td><td class="dt-val">${escapeHtml(topicText)}</td></tr>
                         </table>
                     </div>
+
+                    <div class="section-head-row">
+                        <div class="section-heading">Домашние задания</div>
+                        <a class="section-action-link" onclick="openHwModal(-1)">Добавить ДЗ</a>
+                    </div>
+                    ${hwBlockHtml}
                 </div>
 
                 <div class="lesson-teacher-col">
@@ -726,13 +732,6 @@ function renderPage() {
                 </div>
             </div>
 
-            <div class="lesson-section-block">
-                <div class="section-head-row">
-                    <div class="section-heading">Домашние задания</div>
-                    <a class="section-action-link" onclick="openHwModal(-1)">Добавить ДЗ</a>
-                </div>
-                ${hwBlockHtml}
-            </div>
 
             <div class="lesson-section-block">
                 <div class="section-head-row">
