@@ -6385,18 +6385,25 @@ async function upqtr(studentId, inputElement) {
     if (cellTd) cellTd.classList.add('saving-outline');
     if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569;font-weight:400;font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
 
-    DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(ACTIVE_PERIOD_INDEX), up, TEACHER_NAME || 'Учитель')
-        .catch(e => console.warn('setFinalMarkV2 error:', e));
+    const saveQtrPromise = DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(ACTIVE_PERIOD_INDEX), up, TEACHER_NAME || 'Учитель');
     if (String(prevQtrVal || '').trim().toUpperCase() !== up) {
         DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, qKey, prevQtrVal, up, TEACHER_NAME || 'Учитель')
             .catch(() => {});
     }
 
-    setTimeout(() => {
+    Promise.all([
+        saveQtrPromise,
+        new Promise(r => setTimeout(r, EDIT_DELAY_MS))
+    ]).then(() => {
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
-    }, EDIT_DELAY_MS);
+    }).catch(e => {
+        console.warn('setFinalMarkV2 error:', e);
+        if (cellTd) cellTd.classList.remove('saving-outline');
+        showToast('Ошибка сохранения итоговой оценки');
+    });
 }
+
 
 async function saveJournal() {
     const cleanGrades = {};
