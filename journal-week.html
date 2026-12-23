@@ -67,7 +67,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     align-items: center;
 }
 .day-page-title { font-size: 24px; font-weight: 700; color: #0F2B46; letter-spacing: -0.4px; line-height: 1.2; }
-
 .week-nav-wrap {
     display: inline-flex;
     align-items: center;
@@ -145,7 +144,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 
 .journal-scroll { width: 100%; height: 100%; overflow: auto; position: relative; scrollbar-gutter: stable; }
 .journal-tables-wrapper { display: flex; width: max-content; min-width: 100%; }
-
 .fio-table-wrapper { flex-shrink: 0; width: 235px; background: #FFFFFF; position: sticky; left: 0; z-index: 3000; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .fio-table-wrapper::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: #CFD8E3; pointer-events: none; z-index: 2000; }
 .fio-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 235px; }
@@ -203,7 +201,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .marks-table th { background: #F1F2F4 !important; font-weight: 600; color: #475569; font-size: 11px; }
 .marks-table thead { position: sticky; top: 0; z-index: 200; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .marks-table thead th { background: #F1F2F4 !important; }
-
 .col-date, .col-pr { width: 47px; min-width: 47px; max-width: 47px; background: #FFFFFF; }
 .week-day-link { color: #2B7DE9; text-decoration: none; cursor: pointer; font-weight: 500; }
 .week-day-link:hover { color: #1D4ED8; text-decoration: underline; }
@@ -467,7 +464,6 @@ body.history-mode .history-banner { display: inline-flex; }
 .history-item-time { text-align: right; font-size: 11.5px; color: #475569; white-space: nowrap; line-height: 1.35; }
 .history-item-time span { display: block; font-size: 10.5px; color: #94A3B8; }
 .history-no-data { text-align: center; padding: 28px 12px; color: #94A3B8; font-size: 13px; }
-
 .cr-modal {
     width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 4px;
     box-shadow: 0 10px 32px rgba(15, 23, 42, 0.24); overflow: visible;
@@ -525,7 +521,6 @@ body.history-mode .history-banner { display: inline-flex; }
 .class-record-del { border: none; background: transparent; color: #94A3B8; font-size: 12px; cursor: pointer; padding: 0 3px; }
 .class-record-del:hover { color: #E11D48; }
 .class-record-text { font-size: 13.5px; color: #1E293B; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
-
 @media (max-width: 1100px) {
     body { overflow: auto; height: auto; min-height: 100vh; display: block; }
     #mainContent { display: block; }
@@ -1276,7 +1271,6 @@ function findPeriodIndexForDate(isoStr) {
     return -1;
 }
 
-
 async function buildLessonsForSingleDay(isoStr) {
     const d = new Date(isoStr + 'T12:00:00');
     if (isNaN(d.getTime())) return [];
@@ -1366,7 +1360,6 @@ async function buildLessonsForWeek(isoStr) {
     }
     return flatAll;
 }
-
 async function init() {
     const { classId, date } = getUrlParams();
     if (!classId) {
@@ -1377,33 +1370,14 @@ async function init() {
     CURRENT_DATE = date;
     WEEK_MONDAY = getMondayOfWeek(CURRENT_DATE);
 
-    const [classes, subjects, teachers, allStudents, schedules, periodDocs, allJournals] = await Promise.all([
+    const [classes, subjects, teachers, allStudents, schedules, periodDocs] = await Promise.all([
         DB.getAll('classes'),
         DB.getAll('subjects'),
         DB.getAll('teachers').catch(() => []),
         DB.getAll('students'),
         DB.getAll('class_schedules'),
-        DB.getAll('educational_periods').catch(() => []),
-        DB.getAll('journals').catch(() => [])
+        DB.getAll('educational_periods').catch(() => [])
     ]);
-
-    (allJournals || []).forEach(rec => {
-        if (!rec || String(rec.class_id) !== String(CLASS_ID) || !rec.subject_id) return;
-        const ts = normalizeTimestampsMap(rec.grade_timestamps);
-        syncMaxGradeTs(ts);
-        JOURNALS_BY_SUBJECT[rec.subject_id] = {
-            grades: normalizeGradesMap(rec.grades),
-            lessons: normalizeLessonsMap(rec.lessons),
-            qtrGrades: normalizeQtrMap(rec.qtr_grades),
-            lessonTypes: normalizeTypesMap(rec.lesson_types),
-            gradeTimestamps: ts,
-            gradeHistory: normalizeHistoryMap(rec.lessons),
-            remarks: normalizeRemarksList(rec.lessons),
-            workDescriptions: normalizeWorkDescMap(rec.lessons),
-            classRecords: normalizeClassRecordsList(rec.lessons)
-        };
-    });
-
 
     ALL_CLASSES = classes;
     ALL_SUBJECTS = subjects;
@@ -1745,7 +1719,8 @@ function renderMainTable() {
         if (hasAnyMarkOrAttendance && jData && (!jData.lessons[baseSlotKey] || !jData.lessons[baseSlotKey].conducted)) {
             if (!jData.lessons[baseSlotKey]) jData.lessons[baseSlotKey] = { t: '', h: [], conducted: true };
             else jData.lessons[baseSlotKey].conducted = true;
-            enqueueSaveSubjectJournal(lesson.subjectId);
+            DB.saveLessonMetaV2(CLASS_ID, lesson.subjectId, lesson.baseGradeKey, { is_conducted: true })
+                .catch(e => console.warn('auto conducted save error:', e));
         }
         const isConducted = Boolean((jData && jData.lessons[baseSlotKey] && jData.lessons[baseSlotKey].conducted) || hasAnyMarkOrAttendance);
 
@@ -1824,6 +1799,7 @@ function renderMainTable() {
             globalColIdx++;
         });
     });
+
     STUDENTS.forEach((student) => {
         const tr = document.createElement('tr');
 
@@ -1898,6 +1874,7 @@ function renderMainTable() {
 
     safeCall(fillStudentFillers);
 }
+
 async function toggleLessonConducted(lesson, cbEl) {
     const jData = await getSubjectJournal(lesson.subjectId);
     const baseSlotKey = lesson.baseGradeKey + '_0';
@@ -1914,7 +1891,6 @@ async function toggleLessonConducted(lesson, cbEl) {
     DB.saveLessonMetaV2(CLASS_ID, lesson.subjectId, lesson.baseGradeKey, { is_conducted: nextState })
         .catch(e => console.warn('saveLessonMetaV2 error:', e));
 }
-
 
 function autoMarkLessonConducted(subjectId, baseGradeKey) {
     const jData = JOURNALS_BY_SUBJECT[subjectId];
@@ -2034,6 +2010,7 @@ function fillStudentFillers() {
         journalScroll.scrollLeft = prevScrollLeft;
     }
 }
+
 function fillFillers() {
     fillStudentFillers();
     document.querySelectorAll('.marks-table .col-filler-head').forEach(el => el.remove());
@@ -2144,6 +2121,7 @@ window.addEventListener('resize', () => {
         safeCall(fillFillers);
     }, 100);
 });
+
 function getGradeClass(value) {
     if (!value || typeof value !== 'string') return '';
     const t = value.trim().toUpperCase();
@@ -2247,101 +2225,6 @@ function handleGradeKeydown(e, input) {
     e.preventDefault();
     navigateGradeCell(input, key === 'ArrowLeft' ? 'left' : key === 'ArrowRight' ? 'right' : key === 'ArrowUp' ? 'up' : 'down');
 }
-const _saveInProgressBySubj = {};
-const _savePendingBySubj = {};
-
-function enqueueSaveSubjectJournal(subjectId) {
-    if (_saveInProgressBySubj[subjectId]) {
-        _savePendingBySubj[subjectId] = true;
-        return;
-    }
-    _saveInProgressBySubj[subjectId] = true;
-    saveSubjectJournal(subjectId)
-        .catch(e => console.warn('enqueueSaveSubjectJournal error:', e))
-        .finally(() => {
-            _saveInProgressBySubj[subjectId] = false;
-            if (_savePendingBySubj[subjectId]) {
-                _savePendingBySubj[subjectId] = false;
-                enqueueSaveSubjectJournal(subjectId);
-            }
-        });
-}
-
-async function saveSubjectJournal(subjectId) {
-    const jData = JOURNALS_BY_SUBJECT[subjectId];
-    if (!jData) return;
-
-    const cleanGrades = {};
-    Object.keys(jData.grades || {}).forEach(sid => {
-        const src = jData.grades[sid] || {};
-        const out = {};
-        Object.keys(src).forEach(k => {
-            if (src[k] !== '' && src[k] !== null && src[k] !== undefined) out[k] = src[k];
-        });
-        if (Object.keys(out).length > 0) cleanGrades[sid] = out;
-    });
-
-    const cleanQtr = {};
-    Object.keys(jData.qtrGrades || {}).forEach(sid => {
-        const src = jData.qtrGrades[sid] || {};
-        const out = {};
-        Object.keys(src).forEach(k => {
-            if (src[k] !== '' && src[k] !== null && src[k] !== undefined) out[k] = src[k];
-        });
-        if (Object.keys(out).length > 0) cleanQtr[sid] = out;
-    });
-
-    const cleanLessons = {};
-    Object.keys(jData.lessons || {}).forEach(k => {
-        if (k === '__history' || k === '__remarks' || k === '__workDesc' || k === '__classRecords') return;
-        const item = jData.lessons[k];
-        if (!item) return;
-        cleanLessons[k] = item.deleted
-            ? { deleted: true }
-            : { t: item.t || '', h: normalizeHwList(item.h), conducted: Boolean(item.conducted) };
-    });
-    if (jData.gradeHistory && Object.keys(jData.gradeHistory).length > 0) {
-        cleanLessons.__history = jData.gradeHistory;
-    }
-    if (Array.isArray(jData.remarks) && jData.remarks.length > 0) {
-        cleanLessons.__remarks = jData.remarks;
-    }
-    if (jData.workDescriptions && Object.keys(jData.workDescriptions).length > 0) {
-        cleanLessons.__workDesc = jData.workDescriptions;
-    }
-    if (Array.isArray(jData.classRecords) && jData.classRecords.length > 0) {
-        cleanLessons.__classRecords = jData.classRecords;
-    }
-
-    const cleanTypes = {};
-    Object.keys(jData.lessonTypes || {}).forEach(k => {
-        if (jData.lessonTypes[k]) cleanTypes[k] = jData.lessonTypes[k];
-    });
-
-    const cleanTs = {};
-    Object.keys(jData.gradeTimestamps || {}).forEach(sid => {
-        const src = jData.gradeTimestamps[sid] || {};
-        const out = {};
-        Object.keys(src).forEach(k => {
-            const val = src[k];
-            if (val === null || val === undefined) return;
-            if (k.startsWith('qtr:')) {
-                if (cleanQtr[sid] && cleanQtr[sid][k.slice(4)]) out[k] = val;
-            } else {
-                if (cleanGrades[sid] && cleanGrades[sid][k]) out[k] = val;
-            }
-        });
-        if (Object.keys(out).length > 0) cleanTs[sid] = out;
-    });
-
-    await DB.upsertJournal(CLASS_ID, subjectId, {
-        grades: cleanGrades,
-        lessons: cleanLessons,
-        qtr_grades: cleanQtr,
-        lesson_types: cleanTypes,
-        grade_timestamps: cleanTs
-    });
-}
 
 async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
     const v = inputElement.value.trim();
@@ -2357,6 +2240,7 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
     const jData = await getSubjectJournal(subjectId);
     const lessonObj = DAY_LESSONS.find(l => l.baseGradeKey === baseGradeKey && l.subjectId === subjectId);
     const workKeys = lessonObj ? lessonObj.workKeys : [baseGradeKey + '_0'];
+    const realTeacher = (lessonObj && lessonObj.teacherName) || TEACHER_NAME || 'Учитель';
 
     if (!jData.grades[studentId]) jData.grades[studentId] = {};
     if (!jData.gradeTimestamps) jData.gradeTimestamps = {};
@@ -2368,13 +2252,18 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
         const newFull = up ? (gradeOnly ? up + gradeOnly : up) : gradeOnly;
         if (oldFull === newFull) return;
 
-        recordGradeHistory(jData, studentId, wk, oldFull, newFull);
+        recordGradeHistory(jData, studentId, wk, oldFull, newFull, realTeacher);
         jData.grades[studentId][wk] = newFull;
         if (!newFull) {
             delete jData.gradeTimestamps[studentId][wk];
         } else {
             jData.gradeTimestamps[studentId][wk] = getSafeNow();
         }
+
+        DB.setMarkV2(CLASS_ID, subjectId, studentId, wk, newFull, realTeacher)
+            .catch(e => console.warn('setMarkV2 pr error:', e));
+        DB.logHistoryV2(CLASS_ID, subjectId, studentId, wk, oldFull, newFull, realTeacher)
+            .catch(() => {});
     });
 
     if (up) {
@@ -2388,17 +2277,12 @@ async function upPr(studentId, subjectId, baseGradeKey, inputElement) {
         displayLayer.innerHTML = !up ? '' : '<div class="pr-cell-letter" style="color:#64748B;">' + escapeHtml(up) + '</div>';
     }
 
-    const firstWorkKey = workKeys[0] || (baseGradeKey + '_0');
-    const firstFullVal = jData.grades[studentId][firstWorkKey] || '';
-    DB.setMarkV2(CLASS_ID, subjectId, studentId, firstWorkKey, firstFullVal, TEACHER_NAME || 'Учитель')
-        .catch(e => console.warn('setMarkV2 pr error:', e));
-
     setTimeout(() => {
         if (displayLayer) displayLayer.innerHTML = makePrDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
     }, EDIT_DELAY_MS);
-
 }
+
 function calcStudentSubjectAvg(jData, studentId) {
     let sum = 0, count = 0;
     const sg = (jData && jData.grades && jData.grades[studentId]) || {};
@@ -2445,8 +2329,9 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         ? getLessonAttendanceForStudent(jData, studentId, lessonObj.workKeys)
         : extractAttendancePrefix(prevFullVal);
 
+    const realTeacher = (lessonObj && lessonObj.teacherName) || TEACHER_NAME || 'Учитель';
     const newFullVal = currentPrPrefix ? (up ? currentPrPrefix + up : currentPrPrefix) : up;
-    recordGradeHistory(jData, studentId, gradeKey, prevFullVal, newFullVal);
+    recordGradeHistory(jData, studentId, gradeKey, prevFullVal, newFullVal, realTeacher);
     jData.grades[studentId][gradeKey] = newFullVal;
 
     const newAvg = calcStudentSubjectAvg(jData, studentId);
@@ -2472,7 +2357,6 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
     }
 
-    const realTeacher = (lessonObj && lessonObj.teacherName) || TEACHER_NAME || 'Учитель';
     DB.setMarkV2(CLASS_ID, subjectId, studentId, gradeKey, newFullVal, realTeacher)
         .catch(e => {
             console.error('setMarkV2 mark error:', e);
@@ -2480,12 +2364,11 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         });
 
     if (String(prevFullVal || '').trim().toUpperCase() !== String(newFullVal || '').trim().toUpperCase()) {
-        DB.logHistoryV2(CLASS_ID, subjectId, studentId, gradeKey, prevFullVal, newFullVal, TEACHER_NAME || 'Учитель')
+        DB.logHistoryV2(CLASS_ID, subjectId, studentId, gradeKey, prevFullVal, newFullVal, realTeacher)
             .catch(() => {});
     }
 
     setTimeout(() => {
-
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
 
@@ -2560,7 +2443,6 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
         }
     }, EDIT_DELAY_MS);
 }
-
 let currentLessonTypeContext = { subjectId: null, gradeKey: null, baseGradeKey: null, date: null, anchorEl: null };
 let popupJustOpened = false;
 
@@ -2673,7 +2555,6 @@ async function saveWorkFromModal() {
         description: desc
     });
 
-
     const th = document.querySelector('th.type-lesson-col[data-subject-id="' + subjectId + '"][data-grade-key="' + gradeKey + '"]');
     if (th) {
         th.textContent = abbr;
@@ -2707,6 +2588,8 @@ async function addLessonColumn() {
     if (!jData.lessonTypes) jData.lessonTypes = {};
     jData.lessonTypes[newKey] = 'ОТВ';
 
+    await DB.ensureLessonAndWork(CLASS_ID, subjectId, newKey, { workType: 'ОТВ', description: '' });
+
     const lessonObj = DAY_LESSONS.find(l => l.subjectId === subjectId && l.baseGradeKey === baseGradeKey);
     const existingKeys = lessonObj ? lessonObj.workKeys : [baseGradeKey + '_0'];
 
@@ -2721,7 +2604,6 @@ async function addLessonColumn() {
         }
     });
 
-    await saveSubjectJournal(subjectId);
     DAY_LESSONS = await buildLessonsForWeek(CURRENT_DATE);
     closeLessonTypePopup();
     renderMainTable();
@@ -2744,17 +2626,20 @@ async function deleteLessonColumn() {
     if (!jData.lessonTypes) jData.lessonTypes = {};
     jData.lessonTypes[gradeKey] = '';
 
-    Object.keys(jData.grades || {}).forEach(studentId => {
+    for (const studentId of Object.keys(jData.grades || {})) {
         if (jData.grades[studentId] && Object.prototype.hasOwnProperty.call(jData.grades[studentId], gradeKey)) {
             jData.grades[studentId][gradeKey] = '';
+            await DB.setMarkV2(CLASS_ID, subjectId, studentId, gradeKey, '', TEACHER_NAME || 'Учитель');
         }
-    });
+    }
 
     Object.keys(jData.gradeTimestamps || {}).forEach(studentId => {
         if (jData.gradeTimestamps[studentId] && Object.prototype.hasOwnProperty.call(jData.gradeTimestamps[studentId], gradeKey)) {
             jData.gradeTimestamps[studentId][gradeKey] = null;
         }
     });
+
+    await DB.saveWorkMetaV2(CLASS_ID, subjectId, gradeKey, { is_deleted: true });
 
     if (deletedIdx >= 1) {
         let nextIdx = deletedIdx + 1;
@@ -2765,15 +2650,23 @@ async function deleteLessonColumn() {
             jData.lessons[toKey] = jData.lessons[fromKey];
             jData.lessons[fromKey] = { deleted: true };
 
-            jData.lessonTypes[toKey] = jData.lessonTypes[fromKey] || 'ОТВ';
+            const movedType = jData.lessonTypes[fromKey] || 'ОТВ';
+            const movedDesc = (jData.workDescriptions && jData.workDescriptions[fromKey]) || '';
+            jData.lessonTypes[toKey] = movedType;
             jData.lessonTypes[fromKey] = '';
 
-            Object.keys(jData.grades || {}).forEach(studentId => {
+            await DB.saveWorkMetaV2(CLASS_ID, subjectId, toKey, { work_type: movedType, description: movedDesc, is_deleted: false });
+            await DB.saveWorkMetaV2(CLASS_ID, subjectId, fromKey, { is_deleted: true });
+
+            for (const studentId of Object.keys(jData.grades || {})) {
                 if (jData.grades[studentId]) {
-                    jData.grades[studentId][toKey] = jData.grades[studentId][fromKey] || '';
+                    const movedVal = jData.grades[studentId][fromKey] || '';
+                    jData.grades[studentId][toKey] = movedVal;
                     jData.grades[studentId][fromKey] = '';
+                    await DB.setMarkV2(CLASS_ID, subjectId, studentId, toKey, movedVal, TEACHER_NAME || 'Учитель');
+                    await DB.setMarkV2(CLASS_ID, subjectId, studentId, fromKey, '', TEACHER_NAME || 'Учитель');
                 }
-            });
+            }
 
             Object.keys(jData.gradeTimestamps || {}).forEach(studentId => {
                 if (jData.gradeTimestamps[studentId]) {
@@ -2786,7 +2679,6 @@ async function deleteLessonColumn() {
         }
     }
 
-    await saveSubjectJournal(subjectId);
     DAY_LESSONS = await buildLessonsForWeek(CURRENT_DATE);
     closeLessonTypePopup();
     renderMainTable();
@@ -2798,7 +2690,6 @@ function closeLessonTypePopup() {
     if (popup) popup.classList.remove('show');
     document.querySelectorAll('th.type-cell-open').forEach(el => el.classList.remove('type-cell-open'));
 }
-
 document.addEventListener('click', (e) => {
     const popup = document.getElementById('lessonTypePopup');
     if (!popup || !popup.classList.contains('show') || popupJustOpened) return;
@@ -2854,7 +2745,7 @@ document.addEventListener('mousedown', (e) => {
         openCellHistoryModal(subjectId, student.id, cellKey, contextTitle);
     }
 }, true);
-/* ===================== МОДАЛЬНОЕ ОКНО «ЗАПИСЬ ДЛЯ КЛАССА» ===================== */
+
 let CR_COMMENT_ACCESS = 'all';
 let CR_ATTACHED_FILE = null;
 const CR_EMOJIS = [
@@ -2895,7 +2786,6 @@ async function renderClassRecordsList() {
         '</div>';
     }).join('');
 }
-
 function setCrCommentAccess(mode, e) {
     if (e) e.stopPropagation();
     CR_COMMENT_ACCESS = mode;
@@ -2952,7 +2842,6 @@ function closeCrPopoversOnOutsideClick(e) {
         commentPop.classList.remove('show');
         if (commentBtn) commentBtn.classList.remove('open');
     }
-
     const emojiWrap = document.getElementById('crEmojiWrap');
     const emojiPop = document.getElementById('crEmojiPopover');
     if (emojiPop && emojiPop.classList.contains('show') && emojiWrap && !emojiWrap.contains(e.target)) {
@@ -3031,16 +2920,8 @@ async function submitClassRecord() {
         text = (text ? text + '\n' : '') + '📎 ' + CR_ATTACHED_FILE.name;
     }
 
-    const primarySubj = getPrimarySubjectIdForClassRecords();
-    if (!primarySubj) {
-        showToast('Нет уроков для сохранения записи');
-        return;
-    }
-
-    const jData = await getSubjectJournal(primarySubj);
     const now = Date.now();
-    if (!Array.isArray(jData.classRecords)) jData.classRecords = [];
-    jData.classRecords.push({
+    const newRec = {
         id: 'cr_' + now + '_' + Math.floor(Math.random() * 10000),
         targetId: 'all',
         targetName: 'Весь класс',
@@ -3050,24 +2931,39 @@ async function submitClassRecord() {
         author: TEACHER_NAME || 'Учитель',
         text,
         ts: now
+    };
+
+    Object.values(JOURNALS_BY_SUBJECT).forEach(jData => {
+        if (!Array.isArray(jData.classRecords)) jData.classRecords = [];
+        jData.classRecords.push(newRec);
+    });
+
+    await DB.insert('v2_class_posts', {
+        id: newRec.id,
+        class_id: CLASS_ID,
+        author_name: newRec.author,
+        target_name: newRec.targetName,
+        text: newRec.text,
+        allow_comments: newRec.allowComments,
+        attachment: newRec.attachment,
+        created_at: new Date(now).toISOString()
     });
 
     ta.value = '';
     clearCrAttachment();
     await renderClassRecordsList();
-    await saveSubjectJournal(primarySubj);
     closeClassRecordModal();
     showToast('Запись класса опубликована');
 }
 
 async function deleteClassRecord(recordId) {
-    const primarySubj = getPrimarySubjectIdForClassRecords();
-    if (!primarySubj) return;
-    const jData = await getSubjectJournal(primarySubj);
-    if (!Array.isArray(jData.classRecords)) return;
-    jData.classRecords = jData.classRecords.filter(r => r.id !== recordId);
+    Object.values(JOURNALS_BY_SUBJECT).forEach(jData => {
+        if (Array.isArray(jData.classRecords)) {
+            jData.classRecords = jData.classRecords.filter(r => r.id !== recordId);
+        }
+    });
+    await DB.remove('v2_class_posts', recordId);
     await renderClassRecordsList();
-    await saveSubjectJournal(primarySubj);
 }
 
 function showEmpty(title, text) {
@@ -3151,10 +3047,10 @@ window.addEventListener('pageshow', () => {
     async function loadContacts() {
         const myId = getMyId(), myName = getMyName();
         if (!myId) return [];
-        const [students, teachers, classes, class_schedules, workloads, journals] = await Promise.all([
+        const [students, teachers, classes, class_schedules, workloads] = await Promise.all([
             DB.getAll('students').catch(() => []), DB.getAll('teachers').catch(() => []),
             DB.getAll('classes').catch(() => []), DB.getAll('class_schedules').catch(() => []),
-            DB.getAll('workloads').catch(() => []), DB.getAll('journals').catch(() => [])
+            DB.getAll('workloads').catch(() => [])
         ]);
         const list = [], seen = new Set(), myClassIds = new Set();
         if (typeof CLASS_ID !== 'undefined' && CLASS_ID) myClassIds.add(String(CLASS_ID));
@@ -3170,7 +3066,7 @@ window.addEventListener('pageshow', () => {
             return Object.values(node).some(val => val && typeof val === 'object' && checkNodeHasMe(val, depth + 1));
         };
 
-        [class_schedules, workloads, journals].forEach(arr => {
+        [class_schedules, workloads].forEach(arr => {
             if (!Array.isArray(arr)) return;
             arr.forEach(doc => {
                 if (checkNodeHasMe(doc)) {
@@ -3202,6 +3098,7 @@ window.addEventListener('pageshow', () => {
         list.sort((a, b) => (order[a.role] - order[b.role]) || a.name.localeCompare(b.name, 'ru'));
         contacts = list; contactsLoaded = true; return list;
     }
+
     async function refreshUnread() {
         const myId = getMyId(); if (!myId) return;
         const all = await DB.getAll('chat_messages').catch(() => []);
@@ -3236,7 +3133,6 @@ window.addEventListener('pageshow', () => {
             await DB.update('chat_messages', m.id, { read_by: readBy });
         }
     }
-
     function renderContactsList() {
         const panel = document.getElementById('chatPanel');
         if (!panel) return;
@@ -3302,6 +3198,7 @@ window.addEventListener('pageshow', () => {
             });
         });
     }
+
     async function renderMessages() {
         const panel = document.getElementById('chatPanel');
         const myId = getMyId();
