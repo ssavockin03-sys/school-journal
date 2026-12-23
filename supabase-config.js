@@ -443,7 +443,7 @@ const DB = {
             });
             return true;
         }
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_final_marks?on_conflict=id`, {
             method: 'POST',
             headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
@@ -463,7 +463,7 @@ const DB = {
         this._clearCacheByPrefix('v2_lessons');
         const { dateStr, lessonNum, lessonId } = buildV2Ids(classId, subjectId, baseKey + '_0');
         if (!dateStr) return false;
-        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons`, {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, {
             method: 'POST',
             headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({
@@ -479,6 +479,7 @@ const DB = {
         this._ensuredLessons.add(lessonId);
         return true;
     },
+
 
     async saveWorkMetaV2(classId, subjectId, cellKey, patch) {
         this._clearCacheByPrefix('v2_lesson_works');
