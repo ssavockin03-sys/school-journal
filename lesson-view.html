@@ -667,12 +667,12 @@ function renderPage() {
 
         const hwCells = HW_KEYS.map(hk => {
             const hv = parseCell(sg[hk] || '').grade;
-            return `<td class="lj-grade-cell" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(hk)}', false)">${renderSquare(hv)}</td>`;
+            return `<td class="lj-grade-cell" data-edit-kind="grade" data-sid="${escapeHtml(st.id)}" data-key="${escapeHtml(hk)}" data-work="0" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(hk)}', false)">${renderSquare(hv)}</td>`;
         }).join('');
 
         const workCells = WORK_KEYS.map(wk => {
             const wv = parseCell(sg[wk] || '').grade;
-            return `<td class="lj-grade-cell" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(wk)}', true)">${renderSquare(wv)}</td>`;
+            return `<td class="lj-grade-cell" data-edit-kind="grade" data-sid="${escapeHtml(st.id)}" data-key="${escapeHtml(wk)}" data-work="1" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(wk)}', true)">${renderSquare(wv)}</td>`;
         }).join('');
 
         const commentText = commentsMap[st.id] || '';
@@ -683,12 +683,12 @@ function renderPage() {
         return `<tr>
             <td style="text-align:center;color:#666666;">${idx + 1}</td>
             <td>${escapeHtml(st.full_name || '')}</td>
-            <td class="lj-pres-cell" onclick="startEditPresence(this, '${escapeHtml(st.id)}')">${presBadge}</td>
+            <td class="lj-pres-cell" data-edit-kind="pres" data-sid="${escapeHtml(st.id)}" onclick="startEditPresence(this, '${escapeHtml(st.id)}')">${presBadge}</td>
             ${hwCells}
             ${workCells}
-            <td class="lj-comment-cell" onclick="startEditComment(this, '${escapeHtml(st.id)}')">${commentHtml}</td>
-
+            <td class="lj-comment-cell" data-edit-kind="comment" data-sid="${escapeHtml(st.id)}" onclick="startEditComment(this, '${escapeHtml(st.id)}')">${commentHtml}</td>
         </tr>`;
+
     }).join('');
 
 
