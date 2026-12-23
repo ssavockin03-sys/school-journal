@@ -917,10 +917,12 @@ function editPresence(studentId, boxEl) {
         }
 
         renderJournal();
-        saveJournal().catch(err => {
-            console.error('saveJournal failed:', err);
-            showToast('Не удалось сохранить. Проверьте соединение.');
-        });
+        DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, GRADE_KEY, combined, TEACHER_NAME || 'Учитель')
+            .catch(err => {
+                console.error('setMarkV2 failed:', err);
+                showToast('Не удалось сохранить. Проверьте соединение.');
+            });
+
     };
     const cancel = () => {
         if (committed) return;
