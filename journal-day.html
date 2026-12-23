@@ -2522,7 +2522,10 @@ async function saveWorkFromModal() {
         delete jData.workDescriptions[gradeKey];
     }
 
-    await saveSubjectJournal(subjectId);
+    await DB.saveWorkMetaV2(CLASS_ID, subjectId, gradeKey, {
+        work_type: abbr,
+        description: desc
+    });
 
     const th = document.querySelector('th.type-lesson-col[data-subject-id="' + subjectId + '"][data-grade-key="' + gradeKey + '"]');
     if (th) {
