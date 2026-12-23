@@ -453,29 +453,41 @@
                 if (!teacherName && lesson.teacherId) { const t = ALL_TEACHERS.find(x => x.id === lesson.teacherId); if (t) teacherName = t.full_name; }
                 let roomName = lesson.roomName || '';
                 if (!roomName && lesson.roomId) { const r = ALL_ROOMS.find(x => x.id === lesson.roomId); if (r) roomName = r.number + (r.name ? ' (' + r.name + ')' : ''); }
-                const key = isoDate(date) + '_' + n;
-                let topic = '', homework = '';
+                const keyBase = isoDate(date) + '_' + n;
+                const keyZero = keyBase + '_0';
+                let topic = '', hwList = [];
                 const subjObj = ALL_SUBJECTS.find(s => s.name === lesson.subject);
                 if (subjObj) {
                     const journal = ALL_JOURNALS.find(j => j.subject_id === subjObj.id);
-                    if (journal && journal.lessons && journal.lessons[key]) { topic = journal.lessons[key].t || ''; homework = journal.lessons[key].h || ''; }
+                    const lessonMeta = journal && journal.lessons && (journal.lessons[keyZero] || journal.lessons[keyBase]);
+                    if (lessonMeta) {
+                        topic = lessonMeta.t || '';
+                        hwList = Array.isArray(lessonMeta.h)
+                            ? lessonMeta.h.filter(Boolean)
+                            : (lessonMeta.h ? [String(lessonMeta.h)] : []);
+                    }
                 }
-                const gradeRec = all.find(g => g.subject === lesson.subject && g.key === key && g.kind === 'grade');
-                const presRec  = all.find(g => g.subject === lesson.subject && g.key === key && g.kind === 'presence');
-                const gradeVal = gradeRec ? gradeRec.grade : null;
-                const presVal  = presRec ? presRec.presence : null;
+                const isLessonKey = (k) => k === keyBase || k.startsWith(keyBase + '_');
+                const gradeRecs = all.filter(g => g.subject === lesson.subject && isLessonKey(g.key) && g.kind === 'grade');
+                const presRec   = all.find(g => g.subject === lesson.subject && isLessonKey(g.key) && g.kind === 'presence');
+                const presVal   = presRec ? presRec.presence : null;
 
                 let gradesWrap = '';
-                if (presVal)  gradesWrap += `<div class="lesson-grade ${gradeClass(presVal)}"><span class="grade-tile-value">${escapeHtml(presVal)}</span></div>`;
-                if (gradeVal) gradesWrap += `<div class="lesson-grade ${gradeClass(gradeVal)}"><span class="grade-tile-value">${escapeHtml(gradeVal)}</span></div>`;
-                if (!presVal && !gradeVal) gradesWrap = `<div class="lesson-grade no-grade">—</div>`;
+                if (presVal) gradesWrap += `<div class="lesson-grade ${gradeClass(presVal)}"><span class="grade-tile-value">${escapeHtml(presVal)}</span></div>`;
+                gradeRecs.forEach(gr => {
+                    gradesWrap += `<div class="lesson-grade ${gradeClass(gr.grade)}"><span class="grade-tile-value">${escapeHtml(gr.grade)}</span></div>`;
+                });
+                if (!presVal && gradeRecs.length === 0) gradesWrap = `<div class="lesson-grade no-grade">—</div>`;
 
                 const metaParts = [];
                 if (teacherName) metaParts.push(teacherName);
                 if (roomName) metaParts.push('каб. ' + roomName);
                 const metaHtml = metaParts.length ? `<div class="lesson-meta">${escapeHtml(metaParts.join(' · '))}</div>` : '';
                 const topicHtml = topic ? `<div class="lesson-section"><span class="lesson-label">Тема:</span><span class="lesson-value">${escapeHtml(topic)}</span></div>` : '';
-                const hwHtml = homework ? `<div class="lesson-section"><span class="lesson-label">ДЗ:</span><span class="lesson-value hw">${escapeHtml(homework)}</span></div>` : '';
+                const hwHtml = hwList.length
+                    ? `<div class="lesson-section"><span class="lesson-label">ДЗ:</span><span class="lesson-value hw">${hwList.map(h => escapeHtml(h)).join('; ')}</span></div>`
+                    : '';
+
                 lessonsHtml += `<div class="lesson-card" data-subject="${escapeHtml(lesson.subject)}" data-date="${isoDate(date)}" data-num="${n}">
                     <div class="lesson-grades-wrap">${gradesWrap}</div>
                     <div class="lesson-row-head"><div class="lesson-num">${n}</div><div class="lesson-subject">${escapeHtml(lesson.subject)}</div></div>
