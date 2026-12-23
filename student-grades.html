@@ -547,9 +547,11 @@
     function renderWarnings() {
         const container = document.getElementById('warningContainer');
         container.innerHTML = '';
-        const all = collectAllStudentGrades();
+        const range = getPeriodRange();
+        const all = collectAllStudentGrades().filter(g => !range || !g.date || (g.date >= range.start && g.date <= range.end));
         const fails = all.filter(g => g.kind === 'grade' && firstDigit(g.grade) === 2).sort((a, b) => (b.date || 0) - (a.date || 0));
         const absences = all.filter(g => g.kind === 'presence' && String(g.presence).toUpperCase() === 'Н').sort((a, b) => (b.date || 0) - (a.date || 0));
+
 
         if (fails.length > 0) {
             const box = document.createElement('div');
