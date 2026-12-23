@@ -256,7 +256,10 @@ const DB = {
 
     async flushPendingMarksV2(useKeepalive = false) {
         if (this._pendingMarkTasks.size === 0) return;
-        if (this._flushInFlight && !useKeepalive) return;
+        if (this._flushInFlight && !useKeepalive) {
+            this._flushQueued = true;
+            return;
+        }
 
         this._flushInFlight = true;
         try {
@@ -342,7 +345,6 @@ const DB = {
                         this._knownMarks.delete(markId);
                         markDeletesSet.add(markId);
                     }
-
                 });
 
                 const sendBatch = async (url, method, bodyObj, prefer = '') => {
@@ -368,33 +370,52 @@ const DB = {
                     });
                 };
 
+                const checkRes = async (res, label) => {
+                    if (res && !res.ok) {
+                        const txt = await res.text().catch(() => '');
+                        console.error(`[DB ${label}] HTTP ${res.status}:`, txt);
+                    }
+                    return res;
+                };
+
                 if (lessonsMap.size > 0) {
                     const arr = Array.from(lessonsMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await checkRes(await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lessons?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates'), 'v2_lessons');
                     if (res && res.ok) arr.forEach(x => this._ensuredLessons.add(x.id));
                 }
                 if (worksMap.size > 0) {
                     const arr = Array.from(worksMap.values());
-                    const res = await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, 'POST', arr, 'resolution=merge-duplicates');
+                    const res = await checkRes(await sendBatch(`${SUPABASE_URL}/rest/v1/v2_lesson_works?on_conflict=id`, 'POST', arr, 'resolution=merge-duplicates'), 'v2_lesson_works');
                     if (res && res.ok) arr.forEach(x => this._ensuredWorks.add(x.id));
                 }
 
                 const dataPromises = [];
                 if (markUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates'));
+                    dataPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?on_conflict=id`, 'POST', Array.from(markUpsertsMap.values()), 'resolution=merge-duplicates')
+                            .then(r => checkRes(r, 'v2_marks_upsert'))
+                    );
                 }
                 if (markDeletesSet.size > 0) {
                     const inList = Array.from(markDeletesSet).join(',');
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
+                    dataPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_marks?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null)
+                            .then(r => checkRes(r, 'v2_marks_delete'))
+                    );
                 }
                 if (attUpsertsMap.size > 0) {
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates'));
+                    dataPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?on_conflict=id`, 'POST', Array.from(attUpsertsMap.values()), 'resolution=merge-duplicates')
+                            .then(r => checkRes(r, 'v2_att_upsert'))
+                    );
                 }
                 if (attDeletesSet.size > 0) {
                     const inList = Array.from(attDeletesSet).join(',');
-                    dataPromises.push(sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null));
+                    dataPromises.push(
+                        sendBatch(`${SUPABASE_URL}/rest/v1/v2_attendance?id=in.(${encodeURIComponent(inList)})`, 'DELETE', null)
+                            .then(r => checkRes(r, 'v2_att_delete'))
+                    );
                 }
-
                 if (dataPromises.length > 0) {
                     await Promise.all(dataPromises);
                 }
@@ -403,8 +424,13 @@ const DB = {
             console.error('flushPendingMarksV2 error:', e);
         } finally {
             this._flushInFlight = false;
+            if (this._flushQueued || this._pendingMarkTasks.size > 0) {
+                this._flushQueued = false;
+                await this.flushPendingMarksV2(false);
+            }
         }
     },
+
 
     async setFinalMarkV2(classId, subjectId, studentId, periodKey, value, authorName = 'Учитель') {
         this._clearCacheByPrefix('v2_final_marks');
