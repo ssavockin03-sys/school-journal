@@ -2474,8 +2474,11 @@ async function upg(studentId, subjectId, gradeKey, inputElement) {
 
     const realTeacher = (lessonObj && lessonObj.teacherName) || TEACHER_NAME || 'Учитель';
     DB.setMarkV2(CLASS_ID, subjectId, studentId, gradeKey, newFullVal, realTeacher)
+        .catch(e => {
+            console.error('setMarkV2 mark error:', e);
+            showToast('Ошибка сохранения в БД');
+        });
 
-        .catch(e => console.warn('setMarkV2 mark error:', e));
     if (String(prevFullVal || '').trim().toUpperCase() !== String(newFullVal || '').trim().toUpperCase()) {
         DB.logHistoryV2(CLASS_ID, subjectId, studentId, gradeKey, prevFullVal, newFullVal, TEACHER_NAME || 'Учитель')
             .catch(() => {});
