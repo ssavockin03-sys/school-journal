@@ -830,8 +830,39 @@ function openQueuedNextCell() {
     }, 0);
 }
 
-function startEditPresence(td, studentId) {
+let _nextCellToOpen = null;
+document.addEventListener('mousedown', (e) => {
+    const activeInput = document.querySelector('.lj-inline-input');
+    if (!activeInput) return;
+    const targetTd = e.target.closest('td[data-edit-kind]');
+    if (!targetTd || targetTd.contains(activeInput)) return;
+    _nextCellToOpen = {
+        kind: targetTd.dataset.editKind,
+        sid: targetTd.dataset.sid,
+        key: targetTd.dataset.key || '',
+        isWork: targetTd.dataset.work === '1'
+    };
+}, true);
 
+function openQueuedNextCell() {
+    if (!_nextCellToOpen) return;
+    const next = _nextCellToOpen;
+    _nextCellToOpen = null;
+    setTimeout(() => {
+        if (next.kind === 'pres') {
+            const td = document.querySelector(`td[data-edit-kind="pres"][data-sid="${next.sid}"]`);
+            if (td) startEditPresence(td, next.sid);
+        } else if (next.kind === 'grade') {
+            const td = document.querySelector(`td[data-edit-kind="grade"][data-sid="${next.sid}"][data-key="${next.key}"]`);
+            if (td) startEditGrade(td, next.sid, next.key, next.isWork);
+        } else if (next.kind === 'comment') {
+            const td = document.querySelector(`td[data-edit-kind="comment"][data-sid="${next.sid}"]`);
+            if (td) startEditComment(td, next.sid);
+        }
+    }, 0);
+}
+
+function startEditPresence(td, studentId) {
     if (td.querySelector('input')) return;
     const sg = JOURNAL.grades[studentId] || {};
     let curPres = '';
@@ -852,6 +883,7 @@ function startEditPresence(td, studentId) {
         if (!/^(СП|Н|Б|П|О)?$/.test(val)) {
             showToast('Допустимы только: Н, Б, П, О, СП');
             renderPage();
+            openQueuedNextCell();
             return;
         }
         if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
@@ -868,10 +900,95 @@ function startEditPresence(td, studentId) {
             JOURNAL.lessons[PRIMARY_KEY].conducted = true;
         }
         renderPage();
+        openQueuedNextCell();
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
-        if (e.key === 'Escape') { done = true; renderPage(); }
+        if (e.key === 'Escape') { done = true; _nextCellToOpen = null; renderPage(); }
+    });
+    inp.addEventListener('blur', commit);
+}
+
+function startEditGrade(td, studentId, cellKey, isWorkCol) {
+    if (td.querySelector('input')) return;
+    const sg = JOURNAL.grades[studentId] || {};
+    const parsed = parseCell(sg[cellKey] || '');
+    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="5" value="${escapeHtml(parsed.grade)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const val = inp.value.trim().toUpperCase();
+        if (!/^(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/.test(val)) {
+            showToast('Допустимы оценки 1–5, НЗ, ЗЧ (двойные через /)');
+            renderPage();
+            openQueuedNextCell();
+            return;
+        }
+        if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
+        const oldFull = String(JOURNAL.grades[studentId][cellKey] || '').toUpperCase().trim();
+        let presPrefix = '';
+        if (isWorkCol) {
+            for (const wk of WORK_KEYS) {
+                const p = parseCell(JOURNAL.grades[studentId][wk] || '').presence;
+                if (p) { presPrefix = p; break; }
+            }
+        }
+        const nextFull = presPrefix ? (val ? presPrefix + val : presPrefix) : val;
+        if (oldFull !== nextFull) {
+            JOURNAL.grades[studentId][cellKey] = nextFull;
+            DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+            DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
+        }
+        if (val) {
+            JOURNAL.lessons[PRIMARY_KEY].conducted = true;
+        }
+        renderPage();
+        openQueuedNextCell();
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; _nextCellToOpen = null; renderPage(); }
+    });
+    inp.addEventListener('blur', commit);
+}
+
+function startEditComment(td, studentId) {
+    if (td.querySelector('input')) return;
+    if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
+    if (!JOURNAL.lessons.__comments[BASE_KEY]) JOURNAL.lessons.__comments[BASE_KEY] = {};
+    const curComment = JOURNAL.lessons.__comments[BASE_KEY][studentId] || '';
+
+    td.innerHTML = `<input type="text" class="lj-inline-input" style="width:94%;text-transform:none;" value="${escapeHtml(curComment)}">`;
+    const inp = td.querySelector('input');
+    inp.focus();
+    inp.select();
+
+    let done = false;
+    const commit = () => {
+        if (done) return;
+        done = true;
+        const txt = inp.value.trim();
+        if (txt === curComment) {
+            renderPage();
+            openQueuedNextCell();
+            return;
+        }
+        if (txt) JOURNAL.lessons.__comments[BASE_KEY][studentId] = txt;
+        else delete JOURNAL.lessons.__comments[BASE_KEY][studentId];
+        renderPage();
+        openQueuedNextCell();
+        DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, {
+            student_comments: JOURNAL.lessons.__comments[BASE_KEY]
+        }).catch(() => {});
+    };
+    inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { done = true; _nextCellToOpen = null; renderPage(); }
     });
     inp.addEventListener('blur', commit);
 }
