@@ -393,48 +393,26 @@ const DB = {
                 }
 
                 const reliableUpsert = async (table, rows, label) => {
-                    for (const row of rows) {
-                        const patchBody = { ...row, updated_at: new Date().toISOString() };
-                        delete patchBody.id;
-
-                        const filter = row.work_id
-                            ? `work_id=eq.${encodeURIComponent(row.work_id)}&student_id=eq.${encodeURIComponent(row.student_id)}`
-                            : `lesson_id=eq.${encodeURIComponent(row.lesson_id)}&student_id=eq.${encodeURIComponent(row.student_id)}`;
-
-                        const patchRes = await sendBatch(
-                            `${SUPABASE_URL}/rest/v1/${table}?${filter}`,
-                            'PATCH',
-                            patchBody,
-                            'return=representation'
-                        );
-
-                        let updated = false;
-                        if (patchRes && patchRes.ok) {
-                            const updatedRows = await patchRes.json().catch(() => []);
-                            if (Array.isArray(updatedRows) && updatedRows.length > 0) {
-                                updated = true;
-                            }
-                        }
-
-                        if (!updated) {
-                            const postRes = await sendBatch(
-                                `${SUPABASE_URL}/rest/v1/${table}`,
-                                'POST',
-                                { ...row, updated_at: new Date().toISOString() },
-                                'resolution=merge-duplicates,return=minimal'
-                            );
-                            await checkRes(postRes, label + '_upsert');
-                        }
-                    }
+                    if (!rows || rows.length === 0) return;
+                    const nowIso = new Date().toISOString();
+                    const payload = rows.map(r => ({ ...r, updated_at: nowIso }));
+                    const postRes = await sendBatch(
+                        `${SUPABASE_URL}/rest/v1/${table}`,
+                        'POST',
+                        payload,
+                        'resolution=merge-duplicates,return=minimal'
+                    );
+                    await checkRes(postRes, label + '_upsert');
                 };
 
                 const reliableDelete = async (table, idsSet, label) => {
-                    for (const id of idsSet) {
-                        const delUrl = `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`;
-                        const delRes = await sendBatch(delUrl, 'DELETE', null);
-                        await checkRes(delRes, label + '_delete');
-                    }
+                    if (!idsSet || idsSet.size === 0) return;
+                    const idsArr = Array.from(idsSet).map(id => `"${String(id).replace(/"/g, '')}"`);
+                    const delUrl = `${SUPABASE_URL}/rest/v1/${table}?id=in.(${encodeURIComponent(idsArr.join(','))})`;
+                    const delRes = await sendBatch(delUrl, 'DELETE', null);
+                    await checkRes(delRes, label + '_delete');
                 };
+
 
                 if (markUpsertsMap.size > 0) {
                     await reliableUpsert('v2_marks', Array.from(markUpsertsMap.values()), 'v2_marks');
