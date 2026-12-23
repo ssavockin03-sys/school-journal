@@ -5,17 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Журнал — Дневник.ру</title>
 <link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
 * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; caret-color: transparent; }
 input, textarea, [contenteditable="true"] { caret-color: auto; }
 html { -webkit-font-smoothing: antialiased; height: 100%; }
 body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; font-size: 13px; line-height: 1.4; overflow: hidden; display: flex; flex-direction: column; }
 .top-nav, .header-bar, .period-tabs-wrapper { zoom: 0.99; }
-
-
-
 
 .loading-hidden { opacity: 0 !important; transition: opacity 0.25s ease; pointer-events: none; }
 .loading-fade-in { opacity: 1 !important; transition: opacity 0.25s ease; pointer-events: auto; }
@@ -37,7 +34,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .top-nav a:hover { color: #1D4ED8; text-decoration: underline; }
 .top-nav .sep { color: #CBD5E1; font-size: 12px; }
 .top-nav .current { color: #2563EB; font-weight: 500; }
-
 .top-nav-tools {
     display: inline-flex;
     align-items: center;
@@ -117,7 +113,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     font-family: inherit;
 }
 .top-nav-tools .week-btn:hover { color: #2563EB; }
-
 .header-bar {
     padding: 4px 30px 16px 30px;
     background: #F4F6F8;
@@ -138,8 +133,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
     margin-bottom: -4px;
 }
 
-
-
 .dropdown { position: relative; display: inline-block; }
 .dropdown-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 2px 0; background: transparent; border: none; font-size: 17.85px; font-weight: 700; color: #3B82F6; cursor: pointer; font-family: inherit; white-space: nowrap; letter-spacing: -0.4px; }
 .dropdown-trigger:hover { color: #2563EB; }
@@ -151,7 +144,6 @@ body { background: #F4F6F8; color: #1E293B; min-height: 100vh; height: 100vh; fo
 .dropdown-menu-item:hover { background: #EFF6FF; color: #2563EB; }
 .dropdown-menu-item.active { background: #DBEAFE; color: #1D4ED8; font-weight: 600; }
 .header-meta-item { font-size: 13px; color: #1E293B; }
-
 .period-tabs-wrapper {
     display: flex;
     align-items: center;
@@ -201,7 +193,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     order: -1;
 }
 
-
 .plan-empty-state {
     display: none;
     flex-direction: column;
@@ -235,20 +226,17 @@ body.plan-full-mode .plan-period-tabs-holder {
 .panel-right-wrapper:has(.panel-right.is-empty) {
     overflow: visible;
 }
-
 .plan-empty-state svg {
     width: 136px;
     height: 136px;
     margin-bottom: 14px;
 }
-
 .plan-empty-text {
     font-family: 'Inter', 'Open Sans', sans-serif;
     font-size: 14px;
     font-weight: 400;
     color: #475569;
 }
-
 .period-tabs-group { display: flex; font-family: "Open Sans", sans-serif; border: 1px solid #e0e7ed; border-radius: 8px; font-weight: 400; font-size: 14px; line-height: 19px; background-color: #fff; align-items: center; margin-right: auto; width: fit-content; }
 
 .tab-pill { margin: 6px 0; padding: 0 8px; border-style: solid; border-color: #e0e7ed; border-width: 0 1px 0 0; color: #0f3159; font-weight: 400; cursor: pointer; background: transparent; font-family: inherit; font-size: inherit; line-height: inherit; }
@@ -264,9 +252,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     flex-wrap: wrap;
     margin-left: auto;
 }
-
-
-
 
 .btn-import {
     display: inline-flex;
@@ -291,7 +276,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     background: #FFFFFF;
 }
 
-
 .btn-text-action {
     display: inline-flex;
     align-items: center;
@@ -309,16 +293,8 @@ body.plan-full-mode .plan-period-tabs-holder {
     font-family: inherit;
     transition: all 0.15s ease;
 }
-
-.btn-text-action:hover {
-    background: #EFF6FF;
-}
-.btn-text-action svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-}
-
+.btn-text-action:hover { background: #EFF6FF; }
+.btn-text-action svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 .btn-outlined-blue {
     display: inline-flex;
@@ -337,23 +313,10 @@ body.plan-full-mode .plan-period-tabs-holder {
     font-family: inherit;
     transition: all 0.15s ease;
 }
-.btn-outlined-blue:hover {
-    background: #236CD0;
-    border-color: #236CD0;
-}
-.btn-outlined-blue svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-}
+.btn-outlined-blue:hover { background: #236CD0; border-color: #236CD0; }
+.btn-outlined-blue svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-.icon-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border: none;
-    padding: 0;
-}
+.icon-actions { display: inline-flex; align-items: center; gap: 4px; border: none; padding: 0; }
 .icon-action-btn {
     display: inline-flex;
     align-items: center;
@@ -367,17 +330,8 @@ body.plan-full-mode .plan-period-tabs-holder {
     padding: 0;
     transition: transform 0.12s ease, background 0.15s ease;
 }
-.icon-action-btn:hover {
-    background: rgba(15, 23, 42, 0.05);
-    transform: translateY(-1px);
-}
-.icon-action-btn svg {
-    width: 31px;
-    height: 31px;
-    display: block;
-}
-
-
+.icon-action-btn:hover { background: rgba(15, 23, 42, 0.05); transform: translateY(-1px); }
+.icon-action-btn svg { width: 31px; height: 31px; display: block; }
 .mobile-view-tabs { display: none; }
 
 #mainContent { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #F4F6F8; }
@@ -395,7 +349,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     align-items: stretch;
     background: #FFFFFF;
 }
-
 
 .panel-left-wrapper, .panel-right-wrapper { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; overflow: hidden; height: 100%; }
 
@@ -440,7 +393,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     pointer-events: none;
 }
 
-
 .side-toggle-tab { position: absolute; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 130px; width: 27px; padding: 0; background: #3B82F6; color: #FFFFFF; border: 1px solid #3B82F6; font-size: 8.8px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s ease; writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; user-select: none; line-height: 1; letter-spacing: 0.2px; box-shadow: 0 1px 2px rgba(59, 130, 246, 0.25); z-index: 6; }
 .side-toggle-tab.tab-left { left: 100%; top: calc(47% - 130px); border-radius: 8px 0 0 8px; border-right: none; transform: rotate(180deg); }
 .side-toggle-tab.tab-left:hover { background: #2563EB; border-color: #2563EB; }
@@ -449,8 +401,6 @@ body.plan-full-mode .plan-period-tabs-holder {
 .side-toggle-tab svg { width: 9.8px; height: 9.8px; fill: #FFFFFF; flex-shrink: 0; transform: rotate(90deg); }
 .panels-container.right-collapsed .side-toggle-tab.tab-left { display: none; }
 .panels-container.left-collapsed .side-toggle-tab.tab-right { display: none; }
-
-
 .journal-scroll { width: 100%; height: 100%; overflow: auto; position: relative; scrollbar-gutter: stable; }
 .journal-tables-wrapper { display: flex; width: max-content; min-width: 100%; }
 
@@ -496,8 +446,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     display: block;
 }
 
-
-
 .marks-table-wrapper { flex-shrink: 0; background: #FFFFFF; }
 
 .marks-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; }
@@ -542,7 +490,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     z-index: 10;
     cursor: default;
 }
-
 
 .marks-table thead tr:first-child .col-date.clickable-date { cursor: pointer; user-select: none; }
 .marks-table thead tr:first-child .col-date.clickable-date:hover { background: #DBEAFE !important; color: #1D4ED8 !important; text-decoration: underline; }
@@ -609,9 +556,6 @@ body.plan-full-mode .plan-period-tabs-holder {
     border-bottom: 1px solid #1E40AF !important;
 }
 
-
-
-/* ИСПРАВЛЕНО: Высота шапки в режиме итогов 76px, чтобы совпадала с левой колонкой */
 .marks-table.period-mode thead tr#mRow th { height: 76px; }
 .marks-table.period-mode thead th.col-period-header { width: 46px; min-width: 46px; max-width: 46px; height: 76px; line-height: 16px; padding: 4px 2px; vertical-align: middle; font-weight: 600; font-size: 11px; color: #334155; background: #F1F2F4 !important; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; }
 .marks-table.period-mode thead th.col-final-header { width: 46px; min-width: 46px; max-width: 46px; height: 76px; line-height: 16px; padding: 4px 2px; vertical-align: middle; font-weight: 400; font-size: 12px; color: #475569; background: #F1F2F4 !important; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; }
@@ -622,7 +566,6 @@ body.plan-full-mode .plan-period-tabs-holder {
 .marks-table thead .col-avg { background: #F1F2F4 !important; color: #475569 !important; font-weight: 400 !important; font-size: 12px !important; vertical-align: middle !important; height: 76px; line-height: 1.25; }
 .col-qtr { width: 53px; min-width: 53px; max-width: 53px; background: #FFFFFF !important; font-size: 11px !important; color: #000000 !important; padding: 0 4px; }
 .marks-table thead .col-qtr { background: #F1F2F4 !important; color: #475569 !important; font-weight: 400 !important; font-size: 12px !important; vertical-align: middle !important; height: 76px; line-height: 74px; }
-
 
 .grade-cell { display: flex; justify-content: center; align-items: center; width: 100%; height: 36px; position: relative; }
 @font-face {
@@ -651,14 +594,11 @@ body.plan-full-mode .plan-period-tabs-holder {
     outline: none; 
 }
 
-
-
 .grade-cell input:focus { 
     background: #FFFFFF; 
     cursor: text; 
     color: #1E293B !important; 
 }
-
 
 .grade-cell input::selection { background: #BFDBFE; }
 
@@ -718,7 +658,6 @@ body.plan-full-mode .plan-period-tabs-holder {
 .grade-box.grade-wide { min-width: 23px; padding: 0 3px; font-size: 12px; }
 .double-grade-box.grade-wide { min-width: 17px; padding: 0 2px; font-size: 10px; }
 
-
 body.plain-grades .grade-box,
 body.plain-grades .double-grade-box {
     background: transparent !important;
@@ -733,9 +672,7 @@ body.plain-grades .status-letter {
     color: #000000 !important;
 }
 
-
 .status-letter { position: absolute; top: 0; left: 3px; color: #DC2626 !important; font-size: 13px !important; font-weight: 400 !important; pointer-events: none; z-index: 4; background: transparent !important; border: none !important; padding: 0 !important; line-height: 1; }
-
 
 .avg-trend-arrow {
     position: absolute;
@@ -755,10 +692,6 @@ body.plain-grades .status-letter {
     height: 13.4px;
     display: block;
 }
-
-
-
-
 .avg-trend-arrow.up { color: #16A34A; }
 .avg-trend-arrow.down { color: #DC2626; }
 
@@ -774,7 +707,6 @@ body.plain-grades .status-letter {
     align-items: center;
     justify-content: center;
 }
-
 .avg-neutral-plane svg {
     width: 14.9px;
     height: 14.9px;
@@ -785,11 +717,6 @@ body.plain-grades .status-letter {
 .marks-table td:focus-within .avg-neutral-plane {
     display: none !important;
 }
-
-
-
-
-
 
 .marks-table td.highlight-cross, .fio-table td.highlight-cross { background-color: #EFF6FF !important; }
 
@@ -834,8 +761,6 @@ body.plain-grades .status-letter {
 .marks-table tbody td.col-filler-body.highlight-cross {
     background-color: #EFF6FF !important;
 }
-
-
 
 .journal-scroll::-webkit-scrollbar { width: 20px; height: 20px; background: transparent; }
 .journal-scroll::-webkit-scrollbar-thumb { background: #CFD8E3; border-radius: 6px; border: 4px solid transparent; background-clip: padding-box; }
@@ -885,9 +810,7 @@ body.plain-grades .status-letter {
 .homework-cell { padding-right: 112px !important; }
 
 .cell-online-btn { position: absolute; top: 50%; transform: translateY(-50%); right: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 4.5px 7px; background: #FFFFFF; border: 0.5px solid #0EA5E9; border-radius: 4px; color: #0EA5E9; font-size: 11.35px; font-weight: 400; cursor: pointer; font-family: inherit; white-space: nowrap; line-height: 1.2; transition: all 0.15s ease; z-index: 2; }
-
 .cell-online-btn:hover { background: #EFF6FF; border-color: #3B82F6; color: #2563EB; }
-
 
 .hw-list { display: block; }
 .hw-list-item { display: block; padding: 2px 6px; margin: 0; border-radius: 6px; cursor: pointer; white-space: pre-wrap; word-wrap: break-word; transition: background 0.12s ease; }
@@ -947,7 +870,6 @@ body.plain-grades .status-letter {
 .empty-state h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
 .empty-state p { font-size: 13px; color: #64748B; max-width: 480px; margin: 0 auto 18px; line-height: 1.6; }
 
-/* Три точки в ячейке типа работы (в спокойном состоянии — на 2% темнее, при нажатии — белые, с шагом 4px) */
 .marks-table thead tr:nth-child(2) th.col-date {
     background-image:
         radial-gradient(circle, #C5CFD9 1.1px, transparent 1.2px),
@@ -958,8 +880,6 @@ body.plain-grades .status-letter {
     background-repeat: no-repeat !important;
 }
 
-
-/* Активная ячейка типа работы ПРИ НАЖАТИИ */
 .marks-table thead tr:nth-child(2) th.col-date.type-cell-open {
     background-color: #2B7DE9 !important;
     color: #FFFFFF !important;
@@ -970,10 +890,6 @@ body.plain-grades .status-letter {
         radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.2px) !important;
 }
 
-
-
-
-/* Выпадающее меню: Изменить / Добавить / Удалить */
 .lesson-type-popup {
     position: fixed;
     background: #FFFFFF;
@@ -1016,7 +932,6 @@ body.plain-grades .status-letter {
     flex-shrink: 0;
 }
 
-/* Модальное окно «Редактирование работы на уроке» */
 .work-edit-modal {
     width: 100%;
     max-width: 600px;
@@ -1224,7 +1139,7 @@ body.plain-grades .status-letter {
     .fio-table .student-name-text { font-size: 11px; }
     .marks-table thead th.col-filler-head, .marks-table tbody td.col-filler-body { min-width: 35px !important; }
 }
-/* ===================== ЧАТ (ВИДЖЕТ ДНЕВНИК.РУ) ===================== */
+
 #chatPanel {
     display: flex;
     flex-direction: column;
@@ -1337,7 +1252,6 @@ body.plain-grades .status-letter {
 .chat-send-btn { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #166a94, #1d82b5); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
 .chat-send-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-/* ===================== РЕЖИМ ИСТОРИИ ИЗМЕНЕНИЙ ===================== */
 .icon-action-btn.history-active {
     background: #DBEAFE !important;
     box-shadow: inset 0 0 0 1.5px #2563EB;
@@ -1479,48 +1393,15 @@ body.history-mode .history-banner {
     border-radius: 6px;
     padding: 0 6px;
 }
-.history-badge-slot .grade-display {
-    position: static;
-}
-.history-badge-slot .status-letter {
-    position: static;
-    margin-right: 2px;
-}
-.history-empty-val {
-    font-size: 11.5px;
-    color: #94A3B8;
-    font-style: italic;
-}
-.history-item-action {
-    font-size: 12.5px;
-    color: #1E293B;
-    font-weight: 500;
-}
-.history-item-author {
-    font-size: 11px;
-    color: #64748B;
-    margin-top: 1px;
-}
-.history-item-time {
-    text-align: right;
-    font-size: 11.5px;
-    color: #475569;
-    white-space: nowrap;
-    line-height: 1.35;
-}
-.history-item-time span {
-    display: block;
-    font-size: 10.5px;
-    color: #94A3B8;
-}
-.history-no-data {
-    text-align: center;
-    padding: 28px 12px;
-    color: #94A3B8;
-    font-size: 13px;
-}
+.history-badge-slot .grade-display { position: static; }
+.history-badge-slot .status-letter { position: static; margin-right: 2px; }
+.history-empty-val { font-size: 11.5px; color: #94A3B8; font-style: italic; }
+.history-item-action { font-size: 12.5px; color: #1E293B; font-weight: 500; }
+.history-item-author { font-size: 11px; color: #64748B; margin-top: 1px; }
+.history-item-time { text-align: right; font-size: 11.5px; color: #475569; white-space: nowrap; line-height: 1.35; }
+.history-item-time span { display: block; font-size: 10.5px; color: #94A3B8; }
+.history-no-data { text-align: center; padding: 28px 12px; color: #94A3B8; font-size: 13px; }
 
-/* ===================== МОДАЛЬНОЕ ОКНО «ВЫДАТЬ ОНЛАЙН» ===================== */
 .online-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -1531,9 +1412,7 @@ body.history-mode .history-banner {
     justify-content: center;
     padding: 16px;
 }
-.online-modal-backdrop.show {
-    display: flex;
-}
+.online-modal-backdrop.show { display: flex; }
 .online-modal {
     width: 100%;
     max-width: 440px;
@@ -1554,10 +1433,7 @@ body.history-mode .history-banner {
     color: #1E293B;
     border-bottom: 1px solid #E2E8F0;
 }
-.online-modal-title {
-    font-size: 14.5px;
-    font-weight: 600;
-}
+.online-modal-title { font-size: 14.5px; font-weight: 600; }
 .online-modal-close {
     width: 26px;
     height: 26px;
@@ -1571,38 +1447,12 @@ body.history-mode .history-banner {
     justify-content: center;
     transition: background 0.15s ease, color 0.15s ease;
 }
-.online-modal-close:hover {
-    background: #E2E8F0;
-    color: #1E293B;
-}
-
-.online-modal-body {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.online-modal-info {
-    font-size: 12.5px;
-    color: #475569;
-    background: #F8FAFC;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid #E2E8F0;
-}
-.online-modal-info strong {
-    color: #1E293B;
-}
-.online-field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-.online-field label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #334155;
-}
+.online-modal-close:hover { background: #E2E8F0; color: #1E293B; }
+.online-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.online-modal-info { font-size: 12.5px; color: #475569; background: #F8FAFC; padding: 8px 12px; border-radius: 8px; border: 1px solid #E2E8F0; }
+.online-modal-info strong { color: #1E293B; }
+.online-field { display: flex; flex-direction: column; gap: 5px; }
+.online-field label { font-size: 12px; font-weight: 600; color: #334155; }
 .online-field select,
 .online-field input,
 .online-field textarea {
@@ -1618,9 +1468,7 @@ body.history-mode .history-banner {
 }
 .online-field select:focus,
 .online-field input:focus,
-.online-field textarea:focus {
-    border-color: #0EA5E9;
-}
+.online-field textarea:focus { border-color: #0EA5E9; }
 .online-field textarea {
     min-height: 68px;
     max-height: 240px;
@@ -1628,15 +1476,7 @@ body.history-mode .history-banner {
     overflow-y: auto;
     line-height: 1.4;
 }
-
-.online-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 16px;
-    background: #F8FAFC;
-    border-top: 1px solid #E2E8F0;
-}
+.online-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: #F8FAFC; border-top: 1px solid #E2E8F0; }
 .online-btn-cancel {
     padding: 7px 14px;
     border: 1px solid #CBD5E1;
@@ -1648,9 +1488,7 @@ body.history-mode .history-banner {
     cursor: pointer;
     font-family: inherit;
 }
-.online-btn-cancel:hover {
-    background: #F1F5F9;
-}
+.online-btn-cancel:hover { background: #F1F5F9; }
 .online-btn-submit {
     padding: 7px 16px;
     border: none;
@@ -1662,9 +1500,8 @@ body.history-mode .history-banner {
     cursor: pointer;
     font-family: inherit;
 }
-.online-btn-submit:hover {
-    background: #0284C7;
-}
+.online-btn-submit:hover { background: #0284C7; }
+
 #importSubmitBtn {
     background: #FFFFFF !important;
     color: #000000 !important;
@@ -1679,7 +1516,6 @@ body.history-mode .history-banner {
     cursor: not-allowed;
 }
 
-/* ===================== КЛАССИЧЕСКИЙ СПИННЕР ЗАГРУЗКИ ===================== */
 @keyframes dnevnkStepSpin {
     0%   { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -1697,9 +1533,7 @@ body.history-mode .history-banner {
     color: #9CA3AF;
     user-select: none;
 }
-.import-loading-box.show {
-    display: flex;
-}
+.import-loading-box.show { display: flex; }
 .import-step-spinner {
     width: 18px;
     height: 18px;
@@ -1707,9 +1541,6 @@ body.history-mode .history-banner {
     animation: dnevnkStepSpin 0.85s steps(8, end) infinite;
 }
 
-
-
-/* ===================== МОДАЛЬНОЕ ОКНО ИМПОРТА ===================== */
 .import-dropzone {
     border: 1.5px dashed #93C5FD;
     border-radius: 8px;
@@ -1719,20 +1550,9 @@ body.history-mode .history-banner {
     cursor: pointer;
     transition: all 0.15s ease;
 }
-.import-dropzone:hover {
-    background: #EFF6FF;
-    border-color: #2563EB;
-}
-.import-dropzone-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #2563EB;
-    margin-bottom: 4px;
-}
-.import-dropzone-sub {
-    font-size: 11.5px;
-    color: #64748B;
-}
+.import-dropzone:hover { background: #EFF6FF; border-color: #2563EB; }
+.import-dropzone-title { font-size: 13px; font-weight: 600; color: #2563EB; margin-bottom: 4px; }
+.import-dropzone-sub { font-size: 11.5px; color: #64748B; }
 .import-template-btn {
     display: inline-flex;
     align-items: center;
@@ -1748,9 +1568,7 @@ body.history-mode .history-banner {
     font-family: inherit;
     width: fit-content;
 }
-.import-template-btn:hover {
-    background: #DBEAFE;
-}
+.import-template-btn:hover { background: #DBEAFE; }
 .import-preview {
     font-size: 12px;
     color: #334155;
@@ -1759,11 +1577,8 @@ body.history-mode .history-banner {
     border-radius: 6px;
     display: none;
 }
-.import-preview.show {
-    display: block;
-}
+.import-preview.show { display: block; }
 
-/* ===================== ЗАМЕЧАНИЯ (ДНЕВНИК.РУ 1 В 1) ===================== */
 .remark-create-modal {
     width: 100%;
     max-width: 560px;
@@ -1781,12 +1596,7 @@ body.history-mode .history-banner {
     padding: 20px 24px 16px 24px;
     border-bottom: 1px solid #E5E9F0;
 }
-.remark-create-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #0F2B46;
-    letter-spacing: -0.3px;
-}
+.remark-create-title { font-size: 20px; font-weight: 700; color: #0F2B46; letter-spacing: -0.3px; }
 .remark-create-close {
     width: 24px;
     height: 24px;
@@ -1801,37 +1611,13 @@ body.history-mode .history-banner {
     transition: background 0.15s ease;
     flex-shrink: 0;
 }
-.remark-create-close:hover {
-    background: #94A3B8;
-}
-.remark-create-body {
-    padding: 20px 24px 24px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-.remark-form-row {
-    display: grid;
-    grid-template-columns: 155px 1fr;
-    align-items: center;
-    gap: 12px;
-}
-.remark-form-row.align-top {
-    align-items: flex-start;
-}
-.remark-form-label {
-    font-size: 14px;
-    font-weight: 400;
-    color: #1E293B;
-}
-.remark-form-row.align-top .remark-form-label {
-    padding-top: 8px;
-}
-.remark-form-static {
-    font-size: 14px;
-    font-weight: 700;
-    color: #0F172A;
-}
+.remark-create-close:hover { background: #94A3B8; }
+.remark-create-body { padding: 20px 24px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.remark-form-row { display: grid; grid-template-columns: 155px 1fr; align-items: center; gap: 12px; }
+.remark-form-row.align-top { align-items: flex-start; }
+.remark-form-label { font-size: 14px; font-weight: 400; color: #1E293B; }
+.remark-form-row.align-top .remark-form-label { padding-top: 8px; }
+.remark-form-static { font-size: 14px; font-weight: 700; color: #0F172A; }
 .remark-form-select,
 .remark-form-textarea {
     width: 100%;
@@ -1844,26 +1630,11 @@ body.history-mode .history-banner {
     outline: none;
     transition: border-color 0.15s ease;
 }
-.remark-form-select {
-    height: 38px;
-    padding: 0 12px;
-    cursor: pointer;
-}
-.remark-form-textarea {
-    min-height: 92px;
-    padding: 10px 12px;
-    resize: vertical;
-    line-height: 1.4;
-}
+.remark-form-select { height: 38px; padding: 0 12px; cursor: pointer; }
+.remark-form-textarea { min-height: 92px; padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .remark-form-select:focus,
-.remark-form-textarea:focus {
-    border-color: #2B7DE9;
-}
-.remark-create-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 4px;
-}
+.remark-form-textarea:focus { border-color: #2B7DE9; }
+.remark-create-footer { display: flex; justify-content: flex-end; margin-top: 4px; }
 .remark-submit-btn {
     padding: 9px 26px;
     background: #2B7DE9;
@@ -1876,12 +1647,8 @@ body.history-mode .history-banner {
     cursor: pointer;
     transition: background 0.15s ease;
 }
-.remark-submit-btn:hover {
-    background: #1D6AD6;
-}
+.remark-submit-btn:hover { background: #1D6AD6; }
 
-
-/* ===================== НИЖНИЙ ВИДЖЕТ «ЗАМЕЧАНИЯ» У ЧАТА ===================== */
 .remarks-dock-tab {
     position: fixed;
     right: 388px;
@@ -1903,12 +1670,8 @@ body.history-mode .history-banner {
     box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.16);
     user-select: none;
 }
-.remarks-dock-tab.show {
-    display: inline-flex;
-}
-.remarks-dock-tab:hover {
-    background: linear-gradient(180deg, #2376D8 0%, #1962C0 100%);
-}
+.remarks-dock-tab.show { display: inline-flex; }
+.remarks-dock-tab:hover { background: linear-gradient(180deg, #2376D8 0%, #1962C0 100%); }
 .remarks-dock-badge {
     position: absolute;
     top: -8px;
@@ -1942,9 +1705,7 @@ body.history-mode .history-banner {
     overflow: hidden;
     font-family: "Open Sans", 'Inter', Arial, sans-serif;
 }
-.remarks-dock-panel.show {
-    display: flex;
-}
+.remarks-dock-panel.show { display: flex; }
 .remarks-dock-header {
     display: flex;
     align-items: center;
@@ -1956,10 +1717,7 @@ body.history-mode .history-banner {
     color: #FFFFFF;
     user-select: none;
 }
-.remarks-dock-title {
-    font-size: 15px;
-    font-weight: 600;
-}
+.remarks-dock-title { font-size: 15px; font-weight: 600; }
 .remarks-dock-close {
     width: 24px;
     height: 24px;
@@ -1973,13 +1731,8 @@ body.history-mode .history-banner {
     cursor: pointer;
     transition: opacity 0.15s ease;
 }
-.remarks-dock-close:hover {
-    opacity: 0.88;
-}
-.remarks-dock-body {
-    overflow-y: auto;
-    max-height: calc(75vh - 44px);
-}
+.remarks-dock-close:hover { opacity: 0.88; }
+.remarks-dock-body { overflow-y: auto; max-height: calc(75vh - 44px); }
 .remark-dock-item {
     padding: 14px 16px;
     border-bottom: 1px solid #E2E8F0;
@@ -1988,34 +1741,11 @@ body.history-mode .history-banner {
     gap: 8px;
     background: #FFFFFF;
 }
-.remark-dock-item:last-child {
-    border-bottom: none;
-}
-.remark-dock-item-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-}
-.remark-dock-teacher {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #2B7DE9;
-    line-height: 1.3;
-}
-.remark-dock-date {
-    font-size: 12px;
-    color: #94A3B8;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-.remark-dock-text {
-    font-size: 13.5px;
-    color: #1E293B;
-    line-height: 1.4;
-    white-space: pre-wrap;
-    word-break: break-word;
-}
+.remark-dock-item:last-child { border-bottom: none; }
+.remark-dock-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.remark-dock-teacher { font-size: 13.5px; font-weight: 600; color: #2B7DE9; line-height: 1.3; }
+.remark-dock-date { font-size: 12px; color: #94A3B8; white-space: nowrap; flex-shrink: 0; }
+.remark-dock-text { font-size: 13.5px; color: #1E293B; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
 .remark-fix-label {
     display: inline-flex;
     align-items: center;
@@ -2038,17 +1768,9 @@ body.history-mode .history-banner {
     flex-shrink: 0;
     transition: all 0.15s ease;
 }
-.remark-fix-label:hover .remark-fix-circle {
-    border-color: #2B7DE9;
-    background: #EFF6FF;
-}
-.remark-fix-label.checked .remark-fix-circle {
-    background: #2B7DE9;
-    border-color: #2B7DE9;
-    color: #FFFFFF;
-}
+.remark-fix-label:hover .remark-fix-circle { border-color: #2B7DE9; background: #EFF6FF; }
+.remark-fix-label.checked .remark-fix-circle { background: #2B7DE9; border-color: #2B7DE9; color: #FFFFFF; }
 
-/* ===================== МОДАЛЬНОЕ ОКНО «ЗАПИСЬ КЛАССА» (ДНЕВНИК.РУ 1 В 1) ===================== */
 .cr-modal {
     width: 100%;
     max-width: 560px;
@@ -2066,19 +1788,8 @@ body.history-mode .history-banner {
     padding: 15px 18px 13px 22px;
     border-bottom: 1px solid #EAECEF;
 }
-.cr-title {
-    font-size: 18px;
-    font-weight: 400;
-    color: #333333;
-    letter-spacing: -0.2px;
-}
-.cr-header-icons {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    align-self: flex-start;
-    margin-top: -4px;
-}
+.cr-title { font-size: 18px; font-weight: 400; color: #333333; letter-spacing: -0.2px; }
+.cr-header-icons { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; margin-top: -4px; }
 .cr-help-btn,
 .cr-close-btn {
     width: 22px;
@@ -2095,25 +1806,10 @@ body.history-mode .history-banner {
     flex-shrink: 0;
 }
 .cr-help-btn:hover,
-.cr-close-btn:hover {
-    color: #888888;
-}
-.cr-body {
-    padding: 16px 20px 18px 20px;
-}
-.cr-post-box {
-    border: 1px solid #DCDFE4;
-    border-radius: 2px;
-    background: #FFFFFF;
-    position: relative;
-}
-.cr-post-top {
-    display: flex;
-    align-items: flex-start;
-    padding: 12px 14px 10px 12px;
-    min-height: 112px;
-    gap: 10px;
-}
+.cr-close-btn:hover { color: #888888; }
+.cr-body { padding: 16px 20px 18px 20px; }
+.cr-post-box { border: 1px solid #DCDFE4; border-radius: 2px; background: #FFFFFF; position: relative; }
+.cr-post-top { display: flex; align-items: flex-start; padding: 12px 14px 10px 12px; min-height: 112px; gap: 10px; }
 .cr-post-avatar {
     width: 30px;
     height: 30px;
@@ -2126,12 +1822,7 @@ body.history-mode .history-banner {
     overflow: hidden;
     user-select: none;
 }
-.cr-post-avatar svg {
-    width: 20px;
-    height: 20px;
-    color: #d6dae0;
-}
-
+.cr-post-avatar svg { width: 20px; height: 20px; color: #d6dae0; }
 .cr-post-textarea {
     flex: 1 1 auto;
     min-height: 88px;
@@ -2145,10 +1836,7 @@ body.history-mode .history-banner {
     padding: 2px 4px;
     background: transparent;
 }
-.cr-emoji-wrap {
-    position: relative;
-    flex-shrink: 0;
-}
+.cr-emoji-wrap { position: relative; flex-shrink: 0; }
 .cr-emoji-btn {
     width: 24px;
     height: 24px;
@@ -2163,9 +1851,7 @@ body.history-mode .history-banner {
     margin-top: 2px;
     transition: color 0.15s ease;
 }
-.cr-emoji-btn:hover {
-    color: #6B7280;
-}
+.cr-emoji-btn:hover { color: #6B7280; }
 .cr-emoji-popover {
     position: absolute;
     right: 0;
@@ -2182,24 +1868,9 @@ body.history-mode .history-banner {
     overflow-y: auto;
     z-index: 45;
 }
-.cr-emoji-popover.show {
-    display: grid;
-}
-.cr-emoji-item {
-    width: 30px;
-    height: 30px;
-    border: none;
-    background: transparent;
-    border-radius: 3px;
-    font-size: 17px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.cr-emoji-item:hover {
-    background: #F1F5F9;
-}
+.cr-emoji-popover.show { display: grid; }
+.cr-emoji-item { width: 30px; height: 30px; border: none; background: transparent; border-radius: 3px; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cr-emoji-item:hover { background: #F1F5F9; }
 .cr-attached-file {
     display: none;
     align-items: center;
@@ -2212,56 +1883,15 @@ body.history-mode .history-banner {
     font-size: 12.5px;
     color: #334155;
 }
-.cr-attached-file.show {
-    display: flex;
-}
-.cr-attached-remove {
-    border: none;
-    background: transparent;
-    color: #94A3B8;
-    cursor: pointer;
-    font-size: 13px;
-    padding: 0 2px;
-}
-.cr-attached-remove:hover {
-    color: #E11D48;
-}
-.cr-post-footer {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-    border-top: 1px solid #EAECEF;
-    height: 44px;
-    background: #FFFFFF;
-}
-.cr-attach-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 14px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 13.5px;
-    color: #666666;
-}
-.cr-attach-btn:hover .cr-attach-link {
-    text-decoration: underline;
-}
-.cr-attach-link {
-    color: #5C88B8;
-    font-weight: 400;
-}
-.cr-attach-size {
-    color: #999999;
-    font-size: 13px;
-}
-.cr-footer-right {
-    display: inline-flex;
-    align-items: stretch;
-    position: relative;
-}
+.cr-attached-file.show { display: flex; }
+.cr-attached-remove { border: none; background: transparent; color: #94A3B8; cursor: pointer; font-size: 13px; padding: 0 2px; }
+.cr-attached-remove:hover { color: #E11D48; }
+.cr-post-footer { display: flex; align-items: stretch; justify-content: space-between; border-top: 1px solid #EAECEF; height: 44px; background: #FFFFFF; }
+.cr-attach-btn { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 13.5px; color: #666666; }
+.cr-attach-btn:hover .cr-attach-link { text-decoration: underline; }
+.cr-attach-link { color: #5C88B8; font-weight: 400; }
+.cr-attach-size { color: #999999; font-size: 13px; }
+.cr-footer-right { display: inline-flex; align-items: stretch; position: relative; }
 .cr-comment-btn {
     width: 44px;
     height: 100%;
@@ -2276,9 +1906,7 @@ body.history-mode .history-banner {
     transition: background 0.15s ease;
 }
 .cr-comment-btn:hover,
-.cr-comment-btn.open {
-    background: #F5FAFE;
-}
+.cr-comment-btn.open { background: #F5FAFE; }
 .cr-comment-popover {
     position: absolute;
     bottom: calc(100% + 9px);
@@ -2294,9 +1922,7 @@ body.history-mode .history-banner {
     flex-direction: column;
     gap: 9px;
 }
-.cr-comment-popover.show {
-    display: flex;
-}
+.cr-comment-popover.show { display: flex; }
 .cr-comment-popover::before {
     content: '';
     position: absolute;
@@ -2309,21 +1935,8 @@ body.history-mode .history-banner {
     border-bottom: 1px solid #C8D1D9;
     transform: rotate(45deg);
 }
-.cr-comment-pop-title {
-    font-size: 12.5px;
-    line-height: 1.25;
-    color: #8C959E;
-    margin-bottom: 1px;
-}
-.cr-radio-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 13.5px;
-    color: #333333;
-    cursor: pointer;
-    user-select: none;
-}
+.cr-comment-pop-title { font-size: 12.5px; line-height: 1.25; color: #8C959E; margin-bottom: 1px; }
+.cr-radio-option { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: #333333; cursor: pointer; user-select: none; }
 .cr-radio-circle {
     width: 18px;
     height: 18px;
@@ -2336,17 +1949,8 @@ body.history-mode .history-banner {
     flex-shrink: 0;
     box-sizing: border-box;
 }
-.cr-radio-option.selected .cr-radio-circle {
-    border-color: #0099E5;
-    background: #0099E5;
-}
-.cr-radio-option.selected .cr-radio-circle::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #FFFFFF;
-}
+.cr-radio-option.selected .cr-radio-circle { border-color: #0099E5; background: #0099E5; }
+.cr-radio-option.selected .cr-radio-circle::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; }
 .cr-cancel-btn {
     height: 100%;
     padding: 0 18px;
@@ -2359,10 +1963,7 @@ body.history-mode .history-banner {
     cursor: pointer;
     transition: background 0.15s ease;
 }
-
-.cr-cancel-btn:hover {
-    background: #F5F7F9;
-}
+.cr-cancel-btn:hover { background: #F5F7F9; }
 .cr-submit-btn {
     height: 100%;
     padding: 0 22px;
@@ -2378,77 +1979,18 @@ body.history-mode .history-banner {
     cursor: pointer;
     transition: background 0.15s ease;
 }
-.cr-submit-btn:hover {
-    background: linear-gradient(180deg, #12AFE8 0%, #0094CE 100%);
-}
-
-.class-record-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 165px;
-    overflow-y: auto;
-    margin-top: 14px;
-}
-.class-record-list:empty {
-    display: none;
-}
-.class-record-item {
-    padding: 9px 12px;
-    border-radius: 4px;
-    border: 1px solid #E2E8F0;
-    background: #F8FAFC;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.class-record-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-.class-record-target {
-    font-size: 13px;
-    font-weight: 600;
-    color: #0099E5;
-}
-.class-record-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-.class-record-date {
-    font-size: 12px;
-    color: #94A3B8;
-}
-.class-record-del {
-    border: none;
-    background: transparent;
-    color: #94A3B8;
-    font-size: 12px;
-    cursor: pointer;
-    padding: 0 3px;
-    line-height: 1;
-}
-.class-record-del:hover {
-    color: #E11D48;
-}
-.class-record-text {
-    font-size: 13.5px;
-    color: #1E293B;
-    line-height: 1.4;
-    white-space: pre-wrap;
-    word-break: break-word;
-}
-
-
+.cr-submit-btn:hover { background: linear-gradient(180deg, #12AFE8 0%, #0094CE 100%); }
+.class-record-list { display: flex; flex-direction: column; gap: 8px; max-height: 165px; overflow-y: auto; margin-top: 14px; }
+.class-record-list:empty { display: none; }
+.class-record-item { padding: 9px 12px; border-radius: 4px; border: 1px solid #E2E8F0; background: #F8FAFC; display: flex; flex-direction: column; gap: 4px; }
+.class-record-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.class-record-target { font-size: 13px; font-weight: 600; color: #0099E5; }
+.class-record-right { display: inline-flex; align-items: center; gap: 8px; }
+.class-record-date { font-size: 12px; color: #94A3B8; }
+.class-record-del { border: none; background: transparent; color: #94A3B8; font-size: 12px; cursor: pointer; padding: 0 3px; line-height: 1; }
+.class-record-del:hover { color: #E11D48; }
+.class-record-text { font-size: 13.5px; color: #1E293B; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
 </style>
-
-
-
-
-
 </head>
 <body>
 
@@ -2477,7 +2019,7 @@ body.history-mode .history-banner {
                     <line x1="2.5" y1="6" x2="9.5" y2="6"/>
                 </svg>
             </button>
-<span class="zoom-value" id="journalZoomValue">100 %</span>
+            <span class="zoom-value" id="journalZoomValue">100 %</span>
             <button type="button" class="zoom-btn" onclick="changeJournalZoom(10)" title="Увеличить масштаб">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
                     <line x1="6" y1="2.5" x2="6" y2="9.5"/>
@@ -2498,7 +2040,6 @@ body.history-mode .history-banner {
         </button>
     </div>
 </div>
-
 
 <div class="header-bar loading-hidden" id="loadHeaderBar">
     <div class="header-grid">
@@ -2543,7 +2084,6 @@ body.history-mode .history-banner {
         </button>
 
         <div class="icon-actions loading-hidden" id="loadIconActions">
-            <!-- 1. Режим истории просмотра -->
             <button type="button" class="icon-action-btn" id="btnHistoryMode" onclick="toggleHistoryMode()" title="Режим истории просмотра">
                 <svg viewBox="0 0 28 28">
                     <path d="M6 3h11l5 5v16a1.5 1.5 0 0 1-1.5 1.5h-14.5A1.5 1.5 0 0 1 4.5 24V4.5A1.5 1.5 0 0 1 6 3z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
@@ -2555,7 +2095,6 @@ body.history-mode .history-banner {
                 </svg>
             </button>
 
-            <!-- 2. Ведро с краской -->
             <button type="button" class="icon-action-btn" id="btnPlainGrades" onclick="togglePlainGrades()" title="Убрать цветную заливку оценок">
                 <svg viewBox="0 0 28 28">
                     <defs>
@@ -2565,20 +2104,15 @@ body.history-mode .history-banner {
                         </linearGradient>
                     </defs>
                     <g transform="translate(-3.4 -2.2) scale(1.24)">
-                        <!-- Ручка ведра -->
                         <path d="M14 6.5c4.2-2.2 8.2 0.2 8.4 4.2" fill="none" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/>
-                        <!-- Корпус наклоненного ведра -->
                         <path d="M11.2 7.2l9.3 6.2-4.6 8.3a2.2 2.2 0 0 1-3 .8l-5.3-3.5a2.2 2.2 0 0 1-.8-3l4.4-8.8z" fill="url(#bucketGrad)"/>
-                        <!-- Горловина -->
                         <ellipse cx="15.8" cy="10.3" rx="5.5" ry="2.2" transform="rotate(34 15.8 10.3)" fill="#1F2937" stroke="#6B7280" stroke-width="0.9"/>
-                        <!-- Выливающаяся серая краска и капля -->
                         <path d="M12.5 9.2C9.2 8.8 6.4 10.5 6.2 13.8c-.1 1.4.8 2.2 1.6 1.5.7-.6.5-2.1 1.8-2.6 1.4-.5 3.2.2 4.6-.9z" fill="#9CA3AF"/>
                         <circle cx="6.2" cy="16.8" r="1.1" fill="#6B7280"/>
                     </g>
                 </svg>
             </button>
 
-            <!-- 3. Иконка Excel -->
             <button type="button" class="icon-action-btn" onclick="exportJournalToExcel()" title="Экспорт в Excel">
                 <svg viewBox="0 0 28 28">
                     <defs>
@@ -2591,9 +2125,7 @@ body.history-mode .history-banner {
                             <stop offset="100%" stop-color="#0E5C2F"/>
                         </linearGradient>
                     </defs>
-                    <!-- Правая часть таблицы -->
                     <rect x="9" y="4" width="15" height="20" rx="2" fill="url(#xlRight)"/>
-                    <!-- Сетка ячеек -->
                     <rect x="16.5" y="4" width="7.5" height="5" fill="#33C481" opacity="0.6"/>
                     <rect x="16.5" y="14" width="7.5" height="5" fill="#185C37" opacity="0.45"/>
                     <rect x="9" y="19" width="15" height="5" rx="1" fill="#107C41" opacity="0.7"/>
@@ -2601,13 +2133,11 @@ body.history-mode .history-banner {
                     <line x1="9" y1="9" x2="24" y2="9" stroke="#0B532B" stroke-width="0.6" opacity="0.5"/>
                     <line x1="9" y1="14" x2="24" y2="14" stroke="#0B532B" stroke-width="0.6" opacity="0.5"/>
                     <line x1="9" y1="19" x2="24" y2="19" stroke="#0B532B" stroke-width="0.6" opacity="0.5"/>
-                    <!-- Передний квадрат с X -->
                     <rect x="3.5" y="8" width="12" height="12" rx="1.8" fill="url(#xlBadge)"/>
                     <path d="M6.8 11.2l2.7 2.8-2.7 2.8h1.8l1.8-2 1.8 2h1.8l-2.7-2.8 2.7-2.8h-1.8l-1.8 2-1.8-2H6.8z" fill="#FFFFFF"/>
                 </svg>
             </button>
 
-            <!-- 4. Принтер -->
             <button type="button" class="icon-action-btn" onclick="window.print()" title="Печать">
                 <svg viewBox="0 0 28 28">
                     <defs>
@@ -2620,17 +2150,13 @@ body.history-mode .history-banner {
                             <stop offset="100%" stop-color="#059669"/>
                         </linearGradient>
                     </defs>
-                    <!-- Верхний лоток с бумагой -->
                     <rect x="8" y="3.5" width="12" height="6.5" rx="1" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
                     <rect x="9.5" y="5" width="4" height="3" rx="0.5" fill="#94A3B8"/>
                     <line x1="15" y1="5.6" x2="18.5" y2="5.6" stroke="#CBD5E1" stroke-width="1"/>
                     <line x1="15" y1="7.4" x2="18.5" y2="7.4" stroke="#CBD5E1" stroke-width="1"/>
-                    <!-- Корпус принтера -->
                     <rect x="3.5" y="9.5" width="21" height="10.5" rx="2.2" fill="url(#printerBody)"/>
-                    <!-- Индикаторы -->
                     <circle cx="21" cy="12" r="0.9" fill="#38BDF8"/>
                     <circle cx="18.8" cy="12" r="0.9" fill="#94A3B8"/>
-                    <!-- Нижний лоток и зелёный лист -->
                     <rect x="7" y="15.5" width="14" height="9" rx="1.2" fill="#E2E8F0" stroke="#64748B" stroke-width="0.9"/>
                     <rect x="8.5" y="16.5" width="11" height="6.8" rx="0.6" fill="url(#printerScreen)"/>
                     <line x1="10" y1="18.5" x2="17" y2="18.5" stroke="#ECFDF5" stroke-width="0.9" opacity="0.85"/>
@@ -2638,7 +2164,6 @@ body.history-mode .history-banner {
                 </svg>
             </button>
         </div>
-
     </div>
 </div>
 
@@ -2649,16 +2174,12 @@ body.history-mode .history-banner {
         Режим истории: нажмите на ячейку с оценкой
     </div>
     <div class="header-actions" id="loadHeaderActions">
-
         <button type="button" class="btn-import loading-hidden" id="loadBtnImport" onclick="openImportModal()">импорт</button>
     </div>
     <div class="plan-period-tabs-holder" id="planPeriodTabsHolder">
         <div class="period-tabs-group" id="planPeriodTabs"></div>
     </div>
 </div>
-
-
-
 <div class="mobile-view-tabs loading-hidden" id="loadMobileTabs">
     <button type="button" class="mobile-view-tab active" id="mobileTabJournal" onclick="switchMobileView('journal')">Журнал</button>
     <button type="button" class="mobile-view-tab" id="mobileTabPlan" onclick="switchMobileView('plan')">Поурочное планирование</button>
@@ -2734,8 +2255,6 @@ body.history-mode .history-banner {
                 </div>
             </div>
         </div>
-
-
     </div>
 </div>
 
@@ -2755,7 +2274,6 @@ body.history-mode .history-banner {
         </svg>
         <span>Изменить</span>
     </button>
-
     <button type="button" class="lesson-menu-item" onclick="addLessonColumn()">
         <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="4"/>
@@ -2774,7 +2292,6 @@ body.history-mode .history-banner {
         <span>Удалить</span>
     </button>
 </div>
-
 <div class="online-modal-backdrop" id="workEditModalBackdrop" onclick="if(event.target===this) closeWorkEditModal()">
     <div class="work-edit-modal" role="dialog" aria-modal="true">
         <div class="work-edit-header">
@@ -2809,7 +2326,6 @@ body.history-mode .history-banner {
         </div>
     </div>
 </div>
-
 
 <div class="history-modal-backdrop" id="historyModalBackdrop" onclick="if(event.target===this) closeHistoryModal()">
     <div class="history-modal" role="dialog" aria-modal="true">
@@ -2891,8 +2407,6 @@ body.history-mode .history-banner {
             </div>
             <div class="import-preview" id="importPreviewBox"></div>
         </div>
-
-
         <div class="online-modal-footer" id="importModalFooter">
             <div class="import-loading-box" id="importLoadingBox">
                 <svg class="import-step-spinner" viewBox="0 0 24 24">
@@ -2912,7 +2426,6 @@ body.history-mode .history-banner {
                 <button type="button" class="online-btn-submit" id="importSubmitBtn" onclick="applyImportedGrades()" disabled>Загрузить в журнал</button>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -2951,9 +2464,6 @@ body.history-mode .history-banner {
         </div>
     </div>
 </div>
-
-
-
 <div class="online-modal-backdrop" id="classRecordModalBackdrop" onclick="if(event.target===this) closeClassRecordModal()">
     <div class="cr-modal" role="dialog" aria-modal="true" onclick="closeCrPopoversOnOutsideClick(event)">
         <div class="cr-header">
@@ -2974,18 +2484,17 @@ body.history-mode .history-banner {
                 </button>
             </div>
         </div>
-
         <div class="cr-body">
             <div class="cr-post-box">
                 <div class="cr-post-top">
-<div class="cr-post-avatar" id="crAuthorAvatar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9.5"></circle>
-        <circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
-        <circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
-        <path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"></path>
-    </svg>
-</div>
+                    <div class="cr-post-avatar" id="crAuthorAvatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5"></circle>
+                            <circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"></path>
+                        </svg>
+                    </div>
                     <textarea class="cr-post-textarea" id="classRecordTextInput" placeholder=""></textarea>
                     <div class="cr-emoji-wrap" id="crEmojiWrap">
                         <button type="button" class="cr-emoji-btn" onclick="toggleCrEmojiPopover(event)" title="Добавить смайл">
@@ -2999,12 +2508,10 @@ body.history-mode .history-banner {
                         <div class="cr-emoji-popover" id="crEmojiPopover"></div>
                     </div>
                 </div>
-
                 <div class="cr-attached-file" id="crAttachedFileBox">
                     <span id="crAttachedFileName"></span>
                     <button type="button" class="cr-attached-remove" onclick="clearCrAttachment()" title="Удалить файл">✕</button>
                 </div>
-
                 <div class="cr-post-footer">
                     <button type="button" class="cr-attach-btn" onclick="document.getElementById('crFileInput').click()">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8C959E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -3013,7 +2520,6 @@ body.history-mode .history-banner {
                         <span><span class="cr-attach-link">Добавить файл</span> <span class="cr-attach-size">(до 20 МБ)</span></span>
                     </button>
                     <input type="file" id="crFileInput" style="display:none" onchange="handleCrFileSelect(event)">
-
                     <div class="cr-footer-right" id="crCommentWrap">
                         <div class="cr-comment-popover" id="crCommentPopover">
                             <div class="cr-comment-pop-title">Разрешить<br>комментирование:</div>
@@ -3026,7 +2532,6 @@ body.history-mode .history-banner {
                                 <span>Никому</span>
                             </div>
                         </div>
-
                         <button type="button" class="cr-comment-btn" id="crCommentToggleBtn" onclick="toggleCrCommentPopover(event)" title="Настройки комментирования">
                             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#59B2E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
@@ -3038,16 +2543,12 @@ body.history-mode .history-banner {
                     </div>
                 </div>
             </div>
-
             <div class="class-record-list" id="classRecordListBox"></div>
         </div>
     </div>
 </div>
 
-
-<div id="toast"
-
-style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.3s ease;z-index:10000;pointer-events:none;font-family:'Inter',sans-serif;"></div>
 
 <button type="button" class="remarks-dock-tab" id="remarksDockTab" onclick="openRemarksDockPanel()">
     <span>Замечания</span>
@@ -3066,22 +2567,17 @@ style="position:fixed;bottom:24px;right:24px;background:#1E293B;color:#fff;paddi
 
 <div id="chatPanel"></div>
 
-
 <script src="supabase-config.js"></script>
-
 <script>
 const DAYS_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DAYS_JS_INDEX = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
-
-
-
 const EDIT_DELAY_MS = 190;
 
-const PERIOD_NAMES = { 
-    'Четверти': 'четверть', 
-    'Семестры': 'семестр', 
-    'Триместры': 'триместр', 
-    'Полугодия': 'полугодие' 
+const PERIOD_NAMES = {
+    'Четверти': 'четверть',
+    'Семестры': 'семестр',
+    'Триместры': 'триместр',
+    'Полугодия': 'полугодие'
 };
 
 const LESSON_TYPES = [
@@ -3149,11 +2645,7 @@ function runLoadingSequence() {
         reveal(mCont);
     }), 150);
 
-
-
-
     setTimeout(() => safeCall(() => {
-
         requestAnimationFrame(() => safeCall(() => {
             if (typeof fillFillers === 'function') fillFillers();
             if (typeof fillPlanFillers === 'function') fillPlanFillers();
@@ -3299,7 +2791,6 @@ function togglePlainGrades() {
         btn.style.background = PLAIN_GRADES_MODE ? 'rgba(37, 99, 235, 0.12)' : '';
     }
 }
-
 function exportJournalToExcel() {
     if (!CLASS_OBJ || !SUBJECT_NAME || STUDENTS.length === 0) {
         showToast('Нет данных для экспорта');
@@ -3408,8 +2899,6 @@ function exportJournalToExcel() {
     URL.revokeObjectURL(url);
 }
 
-
-
 let JOURNAL_ZOOM = 100;
 function changeJournalZoom(delta) {
     JOURNAL_ZOOM = Math.min(150, Math.max(70, JOURNAL_ZOOM + delta));
@@ -3417,23 +2906,15 @@ function changeJournalZoom(delta) {
     if (label) label.textContent = JOURNAL_ZOOM + ' %';
     const actualZoom = (JOURNAL_ZOOM / 100) * 0.99;
     document.querySelectorAll('.top-nav, .header-bar, .period-tabs-wrapper').forEach(el => {
-
         el.style.zoom = actualZoom;
     });
     safeCall(() => {
         if (SUMMARY_MODE) { fillStudentFillers(); fillFillersSummary(); }
         else { fillStudentFillers(); fillFillers(); fillPlanFillers(); }
     });
-
-
 }
 
-
-
-
-
 function isMobileView() {
-
     return window.matchMedia('(max-width: 1100px)').matches;
 }
 
@@ -3460,7 +2941,6 @@ function switchMobileView(view) {
         safeCall(centerOnToday);
     }, 250);
 }
-
 function collectSubjectsFromSchedule(schedules, classId) {
     const map = new Map();
     schedules
@@ -3523,25 +3003,18 @@ function normalizeLessonsMap(lessons) {
     });
     return out;
 }
-
 function normalizeClassRecordsList(lessons) {
     const src = toPlainObject(lessons);
     return Array.isArray(src.__classRecords) ? src.__classRecords : [];
 }
-
-
 function normalizeWorkDescMap(lessons) {
     const src = toPlainObject(lessons);
     return toPlainObject(src.__workDesc);
 }
-
-
 function normalizeRemarksList(lessons) {
     const src = toPlainObject(lessons);
     return Array.isArray(src.__remarks) ? src.__remarks : [];
 }
-
-
 function normalizeHistoryMap(lessons) {
     const src = toPlainObject(lessons);
     const raw = toPlainObject(src.__history);
@@ -3557,8 +3030,6 @@ function normalizeHistoryMap(lessons) {
     });
     return out;
 }
-
-
 function normalizeQtrMap(qtr) {
     const src = toPlainObject(qtr);
     const out = {};
@@ -3605,12 +3076,9 @@ async function loadJournalNormalized() {
         workDescriptions: normalizeWorkDescMap(rec.lessons),
         classRecords: normalizeClassRecordsList(rec.lessons)
     };
-
-
 }
 
 let HISTORY_MODE = false;
-
 function toggleHistoryMode() {
     HISTORY_MODE = !HISTORY_MODE;
     document.body.classList.toggle('history-mode', HISTORY_MODE);
@@ -3636,19 +3104,9 @@ function recordGradeHistory(studentId, cellKey, prevVal, newVal) {
         const oldTs = (JOURNAL.gradeTimestamps && JOURNAL.gradeTimestamps[studentId])
             ? JOURNAL.gradeTimestamps[studentId][cellKey]
             : null;
-        list.push({
-            val: oldStr,
-            prev: '',
-            ts: oldTs || null,
-            author: TEACHER_NAME || 'Учитель'
-        });
+        list.push({ val: oldStr, prev: '', ts: oldTs || null, author: TEACHER_NAME || 'Учитель' });
     }
-    list.push({
-        val: newStr,
-        prev: oldStr,
-        ts: Date.now(),
-        author: TEACHER_NAME || 'Учитель'
-    });
+    list.push({ val: newStr, prev: oldStr, ts: Date.now(), author: TEACHER_NAME || 'Учитель' });
 }
 
 function formatHistoryDateTime(ts) {
@@ -3690,12 +3148,7 @@ function openCellHistoryModal(studentId, cellKey, contextTitle) {
         const fallbackTs = (JOURNAL.gradeTimestamps && JOURNAL.gradeTimestamps[studentId])
             ? JOURNAL.gradeTimestamps[studentId][cellKey]
             : null;
-        entries.push({
-            val: currentVal,
-            prev: '',
-            ts: fallbackTs || null,
-            author: TEACHER_NAME || 'Учитель'
-        });
+        entries.push({ val: currentVal, prev: '', ts: fallbackTs || null, author: TEACHER_NAME || 'Учитель' });
     }
 
     if (entries.length === 0) {
@@ -3712,9 +3165,7 @@ function openCellHistoryModal(studentId, cellKey, contextTitle) {
             } else {
                 actionLabel = idx === entries.length - 1 ? 'Выставлено значение' : 'Установлено значение';
             }
-            const badgeHtml = item.val
-                ? makeGradeDisplay(item.val)
-                : '<span class="history-empty-val">пусто</span>';
+            const badgeHtml = item.val ? makeGradeDisplay(item.val) : '<span class="history-empty-val">пусто</span>';
 
             return '<div class="history-item">' +
                 '<div class="history-item-left">' +
@@ -3724,15 +3175,11 @@ function openCellHistoryModal(studentId, cellKey, contextTitle) {
                         '<div class="history-item-author">' + escapeHtml(item.author || 'Учитель') + '</div>' +
                     '</div>' +
                 '</div>' +
-                '<div class="history-item-time">' +
-                    escapeHtml(dt.date) +
-                    '<span>' + escapeHtml(dt.time) + '</span>' +
-                '</div>' +
+                '<div class="history-item-time">' + escapeHtml(dt.date) + '<span>' + escapeHtml(dt.time) + '</span></div>' +
             '</div>';
         }).join('');
         bodyEl.innerHTML = '<div class="history-timeline">' + html + '</div>';
     }
-
     backdrop.classList.add('show');
 }
 
@@ -3740,9 +3187,6 @@ function closeHistoryModal() {
     const backdrop = document.getElementById('historyModalBackdrop');
     if (backdrop) backdrop.classList.remove('show');
 }
-
-
-
 let activeEditor = null;
 
 function commitActiveEditor() {
@@ -3842,7 +3286,6 @@ async function init() {
     });
 
     setupObservers();
-
     document.title = CLASS_OBJ.name + ' · ' + SUBJECT_NAME + ' — Журнал';
 
     setTimeout(() => {
@@ -3869,7 +3312,6 @@ function setupObservers() {
         journalObserver.observe(journalScroll);
     }
 }
-
 function findActivePeriodIndex() {
     if (PERIODS.length === 0) return 0;
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -3938,7 +3380,6 @@ async function buildDatesForPeriod(periodIndex) {
     });
     return finalDates;
 }
-
 function formatIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function formatDateNoYear(d) { return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); }
 function formatDateFull(d) { return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
@@ -3958,7 +3399,6 @@ function renderHeader() {
     renderSubjectDropdownMenu();
     updateRemarkBadge();
 }
-
 
 function renderClassDropdownMenu() {
     const menu = document.getElementById('classDropdownMenu');
@@ -4022,7 +3462,6 @@ function closeAllDropdowns() {
     document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
 }
 document.addEventListener('click', closeAllDropdowns);
-
 function renderPeriodTabs() {
     const container = document.getElementById('periodTabs');
     if (!container) return;
@@ -4165,14 +3604,6 @@ function renderPlanPeriodTabs() {
     });
     container.appendChild(yearTab);
 }
-
-
-
-/* ============================================================
-   ИТОГОВАЯ ТАБЛИЦА — ИСПРАВЛЕНА
-   Шапка — одна строка (sRow скрыт). Все th имеют rowspan="2",
-   чтобы высота шапки была ровно 76px (как у левой таблицы).
-   ============================================================ */
 function renderSummaryTable() {
     const mRow = document.getElementById('mRow');
     const sRow = document.getElementById('sRow');
@@ -4191,10 +3622,8 @@ function renderSummaryTable() {
     fioBody.innerHTML = '';
     pBody.innerHTML = '';
 
-    // Вторая строка шапки скрыта, но заголовки растянуты на 2 строки
     sRow.style.display = 'none';
 
-    /* ---- Шапка: одна визуальная строка, rowspan=2 для 76px ---- */
     PERIODS.forEach((p, idx) => {
         const th = document.createElement('th');
         th.className = 'col-period col-period-header';
@@ -4214,7 +3643,6 @@ function renderSummaryTable() {
     thFinal.textContent = 'Итог';
     mRow.appendChild(thFinal);
 
-    /* ---- Тело ---- */
     STUDENTS.forEach((student, sIdx) => {
         const fioTr = document.createElement('tr');
         const fioTd = document.createElement('td');
@@ -4228,7 +3656,6 @@ function renderSummaryTable() {
         });
         fioTr.appendChild(fioTd);
         fioBody.appendChild(fioTr);
-
 
         const tr = document.createElement('tr');
         const qtrs = JOURNAL.qtrGrades[student.id] || {};
@@ -4279,7 +3706,6 @@ function renderSummaryTable() {
     });
 }
 
-
 function hlSum(input, active) {
     const td = input.closest('td');
     const tr = input.closest('tr');
@@ -4327,14 +3753,12 @@ async function upqtrSummary(studentId, periodIdx, inputElement) {
         if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
         else JOURNAL.gradeTimestamps[studentId][qKey] = getSafeNow();
 
-
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
         DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(periodIdx), up, TEACHER_NAME || 'Учитель')
             .catch(e => console.warn('setFinalMarkV2 summary error:', e));
     }, EDIT_DELAY_MS);
 }
-
 
 async function upFinal(studentId, inputElement) {
     const v = inputElement.value.trim();
@@ -4361,15 +3785,12 @@ async function upFinal(studentId, inputElement) {
         if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
         else JOURNAL.gradeTimestamps[studentId][qKey] = getSafeNow();
 
-
         if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
         if (cellTd) cellTd.classList.remove('saving-outline');
         DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, 'final', up, TEACHER_NAME || 'Учитель')
             .catch(e => console.warn('setFinalMarkV2 final error:', e));
     }, EDIT_DELAY_MS);
 }
-
-
 function isAddedLessonKey(gradeKey) {
     return typeof gradeKey === 'string' && /_[1-9]\d*$/.test(gradeKey);
 }
@@ -4385,7 +3806,6 @@ function renderMainTable() {
     const pBody = document.getElementById('pBody');
     if (!mRow || !sRow || !jBody || !fioBody || !pBody) return;
 
-    /* В обычном режиме вторая строка шапки обязательна — возвращаем её */
     sRow.style.display = '';
 
     mRow.innerHTML = ''; sRow.innerHTML = ''; jBody.innerHTML = ''; fioBody.innerHTML = ''; pBody.innerHTML = '';
@@ -4404,7 +3824,6 @@ function renderMainTable() {
         fioBody.appendChild(tr);
     });
 
-
     DATES.forEach((d) => {
         const th = document.createElement('th');
         th.className = 'col-date clickable-date';
@@ -4422,7 +3841,6 @@ function renderMainTable() {
         th.addEventListener('click', (e) => { e.stopPropagation(); openLessonPage(d); });
         mRow.appendChild(th);
     });
-
 
     const thAvg = document.createElement('th');
     thAvg.className = 'col-avg';
@@ -4562,7 +3980,6 @@ async function renderLessonPlanRows() {
     const planAllDates = await getActivePlanDates();
     const baseDates = planAllDates.filter(d => !isAddedLessonKey(d.gradeKey));
 
-
     if (baseDates.length === 0) {
         if (planTable) planTable.style.display = 'none';
         if (emptyState) emptyState.classList.add('show');
@@ -4574,9 +3991,7 @@ async function renderLessonPlanRows() {
     if (emptyState) emptyState.classList.remove('show');
     if (panelRight) panelRight.classList.remove('is-empty');
 
-
     baseDates.forEach((d, dIdx) => {
-
         const l = JOURNAL.lessons[d.gradeKey] || { t: '', h: [] };
         const isToday = d.iso === todayIsoStr;
 
@@ -4777,7 +4192,6 @@ document.addEventListener('DOMContentLoaded', () => {
             openHwItemEdit(cell, gradeKey, idx, hwItem.dataset.value || '');
             return;
         }
-
         const addHwBtn = e.target.closest('.add-hw-btn');
         if (addHwBtn) {
             e.stopPropagation();
@@ -4816,7 +4230,6 @@ document.addEventListener('DOMContentLoaded', () => {
 let currentOnlineContext = { cell: null, gradeKey: null };
 
 async function openOnlineModal(cell, gradeKey) {
-
     commitActiveEditor();
     const backdrop = document.getElementById('onlineModalBackdrop');
     const infoEl = document.getElementById('onlineModalInfo');
@@ -4843,7 +4256,6 @@ async function openOnlineModal(cell, gradeKey) {
     setTimeout(() => taskEl.focus(), 50);
 }
 
-
 function closeOnlineModal() {
     const backdrop = document.getElementById('onlineModalBackdrop');
     if (backdrop) backdrop.classList.remove('show');
@@ -4853,7 +4265,6 @@ function closeOnlineModal() {
 function formatShortTeacherName(fullName) {
     const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
     if (parts.length >= 3) {
-        // Формат как в Дневник.ру: Имя Отчество Фамилия
         return parts[1] + ' ' + parts[2] + ' ' + parts[0];
     }
     return fullName || '';
@@ -4944,7 +4355,6 @@ async function openRemarkModal() {
     classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
     dateEl.textContent = formatDateFull(new Date());
 
-    // Собираем всех учителей по этому предмету и классу (с пустым пунктом по умолчанию)
     const teacherNames = new Set();
     if (TEACHER_NAME) teacherNames.add(TEACHER_NAME);
     ALL_SCHEDULES
@@ -5005,8 +4415,6 @@ async function submitAdminRemark() {
     await saveJournal();
     showToast('Замечание создано');
 }
-
-
 
 async function markRemarkFixed(remarkId, labelEl) {
     if (!Array.isArray(JOURNAL.remarks)) return;
@@ -5160,15 +4568,13 @@ function openClassRecordModal() {
     commitActiveEditor();
     const backdrop = document.getElementById('classRecordModalBackdrop');
     const classEl = document.getElementById('classRecordClassVal');
-    const avatarEl = document.getElementById('crAuthorAvatar');
     const ta = document.getElementById('classRecordTextInput');
     if (!backdrop || !classEl || !ta) return;
 
     classEl.textContent = CLASS_OBJ ? CLASS_OBJ.name : '—';
-
     clearCrAttachment();
-
     setCrCommentAccess('all');
+
     const pop = document.getElementById('crCommentPopover');
     const popBtn = document.getElementById('crCommentToggleBtn');
     const emojiPop = document.getElementById('crEmojiPopover');
@@ -5230,16 +4636,12 @@ async function submitClassRecord() {
     showToast('Запись класса опубликована');
 }
 
-
 async function deleteClassRecord(recordId) {
     if (!Array.isArray(JOURNAL.classRecords)) return;
     JOURNAL.classRecords = JOURNAL.classRecords.filter(r => r.id !== recordId);
     renderClassRecordsList();
     await saveJournal();
 }
-
-
-
 
 function submitOnlineHomework() {
     const { cell, gradeKey } = currentOnlineContext;
@@ -5264,7 +4666,9 @@ function submitOnlineHomework() {
     JOURNAL.lessons[gradeKey].h = arr;
 
     renderHwContent(cell, gradeKey, arr);
-    saveJournal();
+    const baseKey = gradeKey.replace(/_\d+$/, '');
+    DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { homework: arr })
+        .catch(e => console.warn('saveLessonMetaV2 online hw error:', e));
     refillPlan();
     closeOnlineModal();
     showToast('Онлайн-задание выдано и добавлено в ДЗ');
@@ -5297,7 +4701,6 @@ function openImportModal() {
     const backdrop = document.getElementById('importModalBackdrop');
     if (backdrop) backdrop.classList.add('show');
 }
-
 
 function closeImportModal() {
     const backdrop = document.getElementById('importModalBackdrop');
@@ -5491,8 +4894,8 @@ ${planColsXml}
 <fills count="4">
   <fill><patternFill patternType="none"/></fill>
   <fill><patternFill patternType="gray125"/></fill>
-  <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
-  <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></fill></fill>
+  <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></fill></fill>
 </fills>
 <borders count="2">
   <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -5553,7 +4956,6 @@ ${planColsXml}
         { name: 'xl/worksheets/sheet1.xml', data: sheetXml },
         { name: 'xl/worksheets/sheet2.xml', data: planSheetXml }
     ]);
-
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -5710,7 +5112,6 @@ async function handleImportFileSelect(event) {
         parseImportCsv(text, file.name);
     }
 }
-
 function parseAllImportedMatrices(matrices, fileName) {
     const preview = document.getElementById('importPreviewBox');
     const btn = document.getElementById('importSubmitBtn');
@@ -5725,7 +5126,6 @@ function parseAllImportedMatrices(matrices, fileName) {
     matrices.forEach(rows => {
         if (!Array.isArray(rows) || rows.length < 2) return;
 
-        // 1. Проверяем, лист ли это с оценками (есть колонка «ФИО»)
         const fioHeaderIdx = rows.findIndex(r => Array.isArray(r) && r.some(cell => String(cell).trim() === 'ФИО'));
         if (fioHeaderIdx !== -1) {
             const headerRow = rows[fioHeaderIdx];
@@ -5766,7 +5166,6 @@ function parseAllImportedMatrices(matrices, fileName) {
             return;
         }
 
-        // 2. Проверяем, лист ли это с поурочным планированием (есть «Дата» и «Тема урока»)
         const planHeaderIdx = rows.findIndex(r => Array.isArray(r) &&
             r.some(cell => String(cell).trim() === 'Дата') &&
             r.some(cell => String(cell).trim().toLowerCase().includes('тема')));
@@ -5819,8 +5218,6 @@ function parseAllImportedMatrices(matrices, fileName) {
     if (btn) btn.disabled = totalCount === 0;
 }
 
-
-
 function normalizeImportedDateHeader(raw) {
     const s = String(raw || '').trim();
     if (/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
@@ -5829,7 +5226,6 @@ function normalizeImportedDateHeader(raw) {
     if (isoMatch) return isoMatch[3] + '.' + isoMatch[2] + '.' + isoMatch[1];
     return s;
 }
-
 function parseImportHtmlTable(htmlText, fileName) {
     const preview = document.getElementById('importPreviewBox');
     const btn = document.getElementById('importSubmitBtn');
@@ -5961,7 +5357,6 @@ function parseImportCsv(text, fileName) {
     if (btn) btn.disabled = updates.length === 0;
 }
 
-
 async function applyImportedGrades() {
     if (!PARSED_IMPORT_DATA) return;
     const gradesList = Array.isArray(PARSED_IMPORT_DATA) ? PARSED_IMPORT_DATA : (PARSED_IMPORT_DATA.grades || []);
@@ -6024,9 +5419,6 @@ async function applyImportedGrades() {
     });
     showToast(`Импортировано: оценок — ${gCount}, уроков — ${lCount}`);
 }
-
-
-
 function renderThemeContent(cell, gradeKey, value) {
     cell.innerHTML = '';
     if (!value) {
@@ -6148,7 +5540,6 @@ function renderHwContent(cell, gradeKey, hwList) {
     cell.appendChild(listWrap);
 }
 
-
 function findHwItemByIndex(listWrap, idx) {
     const items = listWrap.querySelectorAll('.hw-list-item');
     return items[idx] || null;
@@ -6193,7 +5584,6 @@ function openHwItemEdit(cell, gradeKey, idx, value) {
             const baseKey = gradeKey.replace(/_\d+$/, '');
             DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { homework: arr })
                 .catch(e => console.warn('saveLessonMetaV2 hw error:', e));
-
         } else {
             const arr = normalizeHwList(JOURNAL.lessons[gradeKey] ? JOURNAL.lessons[gradeKey].h : []);
             renderHwContent(cell, gradeKey, arr);
@@ -6337,7 +5727,6 @@ function fillStudentFillers() {
     const totalNewRows = fullRows + (remainder >= 2 ? 1 : 0);
     if (totalNewRows <= 0) return;
 
-
     const todayIsoStr = todayIso();
     const IMPORTANT_LESSON_TYPES = new Set([
         'АК/Р', 'ВКР', 'ВКД', 'ГИА', 'Д', 'ЗЧТ', 'ИПР', 'ИК/Р', 'ИКД',
@@ -6366,7 +5755,6 @@ function fillStudentFillers() {
             tr.style.minHeight = customH;
             tr.style.maxHeight = customH;
         }
-
 
         if (SUMMARY_MODE) {
             PERIODS.forEach((p, idx) => {
@@ -6412,7 +5800,6 @@ function fillStudentFillers() {
     fioBody.appendChild(fioFrag);
     jBody.appendChild(marksFrag);
 }
-
 function fillFillers() {
     fillStudentFillers();
     document.querySelectorAll('.marks-table .col-filler-head').forEach(el => el.remove());
@@ -6428,7 +5815,6 @@ function fillFillers() {
     if (!marksWrapper) return;
     const marksWidth = Math.ceil(marksWrapper.getBoundingClientRect().width);
 
-    // Выравниваем правый край кнопки «импорт» строго слева от синей линии, а вкладки поурочки — справа от неё
     const headerActions = document.getElementById('loadHeaderActions');
     const planHolder = document.getElementById('planPeriodTabsHolder');
     if (headerActions) {
@@ -6444,11 +5830,6 @@ function fillFillers() {
             planHolder.style.flex = leftCollapsed ? '1 1 100%' : '0 0 calc(50% - 10px)';
         }
     }
-
-
-
-
-
 
     const freeSpace = scrollWidth - fioWidth - marksWidth - 2;
     if (freeSpace <= 0) {
@@ -6526,10 +5907,8 @@ function fillFillersSummary() {
     const journalScroll = document.getElementById('journalScroll');
     if (!mRow || !jBody || !journalScroll) return;
 
-
     const headerActions = document.getElementById('loadHeaderActions');
     if (headerActions) headerActions.style.marginRight = '0px';
-
 
     mRow.querySelectorAll('.col-filler-head').forEach(el => el.remove());
     jBody.querySelectorAll('td.col-filler-body').forEach(el => el.remove());
@@ -6595,7 +5974,6 @@ function fillFillersSummary() {
 }
 
 let resizeTimer = null;
-
 window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
@@ -6612,7 +5990,6 @@ window.addEventListener('resize', () => {
         }
     }, 100);
 });
-
 function getGradeClass(value) {
     if (!value || typeof value !== 'string') return '';
     const t = value.trim().toUpperCase();
@@ -6645,8 +6022,6 @@ function makeGradeDisplay(v) {
     return letterPart + '<div class="grade-display"><div class="grade-box ' + getGradeClass(gradePart) + '">' + gradePart + '</div></div>';
 }
 
-
-
 function hl(input, colIdx, active) {
     if (active) {
         const currentTd = input.closest('td');
@@ -6656,7 +6031,6 @@ function hl(input, colIdx, active) {
     }
     const tr = input.closest('tr');
     if (tr) {
-
         tr.querySelectorAll('td').forEach(td => td.classList.toggle('highlight-cross', active));
         const trIndex = Array.from(tr.parentNode.children).indexOf(tr);
         const fioRows = document.querySelectorAll('#fioBody tr');
@@ -6732,343 +6106,6 @@ function getSafeNow() {
     return MAX_GRADE_TS;
 }
 
-
-
-let _saveInProgress = false;
-let _savePending = false;
-function enqueueSaveJournal() {
-    if (_saveInProgress) {
-        _savePending = true;
-        return;
-    }
-    _saveInProgress = true;
-    saveJournal()
-        .catch(e => console.warn('enqueueSaveJournal error:', e))
-        .finally(() => {
-            _saveInProgress = false;
-            if (_savePending) {
-                _savePending = false;
-                enqueueSaveJournal();
-            }
-        });
-}
-
-function extractAttendancePrefix(val) {
-    if (!val) return '';
-    const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
-    return m ? m[0] : '';
-}
-
-function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
-    const targetDateObj = DATES.find(d => d.gradeKey === changedGradeKey);
-    if (!targetDateObj) return;
-
-    const baseKey = targetDateObj.baseGradeKey;
-    const studentIdx = STUDENTS.findIndex(s => s.id === studentId);
-    const jBody = document.getElementById('jBody');
-    const rowTr = (studentIdx !== -1 && jBody) ? jBody.querySelectorAll('tr')[studentIdx] : null;
-
-    if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
-    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
-    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
-
-    DATES.forEach((sib, colIdx) => {
-        if (sib.baseGradeKey !== baseKey || sib.gradeKey === changedGradeKey) return;
-
-        const key = sib.gradeKey;
-        const oldVal = String(JOURNAL.grades[studentId][key] || '').toUpperCase().trim();
-        const gradeOnly = oldVal.replace(/^(СП|Н|Б|П|О)\s*/, '').trim();
-        const updatedVal = newPrefix ? (gradeOnly ? newPrefix + gradeOnly : newPrefix) : gradeOnly;
-
-        if (oldVal === updatedVal) return;
-
-        recordGradeHistory(studentId, key, oldVal, updatedVal);
-        JOURNAL.grades[studentId][key] = updatedVal;
-
-        if (!updatedVal) {
-            delete JOURNAL.gradeTimestamps[studentId][key];
-        } else {
-            JOURNAL.gradeTimestamps[studentId][key] = getSafeNow();
-        }
-
-        if (rowTr) {
-            const td = rowTr.querySelector('td[data-col="' + colIdx + '"]');
-            if (td) {
-                const inp = td.querySelector('input');
-                const disp = td.querySelector('.display-layer');
-                if (inp) inp.value = updatedVal;
-                if (disp) disp.innerHTML = makeGradeDisplay(updatedVal);
-            }
-        }
-    });
-}
-
-
-function updateNoGradesDot(th, d) {
-    if (!th || !d) return;
-    const existingDot = th.querySelector('.no-grades-dot');
-    if (existingDot) existingDot.remove();
-
-    if (d.iso >= todayIso()) return;
-
-    const hasAnyGrade = STUDENTS.some(st => {
-        const val = (JOURNAL.grades[st.id] || {})[d.gradeKey];
-        return val && String(val).trim() !== '';
-    });
-
-    if (!hasAnyGrade) {
-        const dot = document.createElement('span');
-        dot.className = 'no-grades-dot';
-        dot.title = 'Выставите оценки за урок';
-        dot.addEventListener('click', (e) => e.stopPropagation());
-        th.appendChild(dot);
-    }
-}
-
-function calcStudentAvg(studentId) {
-    let sum = 0, count = 0;
-    const sg = JOURNAL.grades[studentId] || {};
-    DATES.forEach(d => {
-        const v = (sg[d.gradeKey] || '').toUpperCase().trim();
-        if (!v) return;
-        const gp = v.replace(/[НОБП]|СП/g, '').trim();
-        if (!gp) return;
-        if (gp.includes('/')) {
-            gp.split('/').forEach(p => {
-                const n = parseInt(p, 10);
-                if (!isNaN(n)) { sum += n; count++; }
-            });
-        } else {
-            const n = parseInt(gp, 10);
-            if (!isNaN(n)) { sum += n; count++; }
-        }
-    });
-    return count === 0 ? null : (sum / count);
-}
-
-let GRADE_UPDATE_SEQ = 0;
-
-async function upg(studentId, gradeKey, inputElement) {
-    const v = inputElement.value.trim();
-    const up = v.toUpperCase();
-    const validRegex = /^((СП|Н(?!З)|О|Б|П)\s*)?(([1-5][+-]?|НЗ|ЗЧ)(\/([1-5][+-]?|НЗ|ЗЧ)?)?)?$/i;
-    if (!validRegex.test(up)) {
-        alert('Используйте оценки от 1 до 5 (можно с + или -), НЗ, ЗЧ (двойные через /), буквы отсутствия (Н, О, Б, П, СП)');
-        inputElement.value = (JOURNAL.grades[studentId] || {})[gradeKey] || '';
-        return;
-    }
-
-
-    const currentSeq = ++GRADE_UPDATE_SEQ;
-    const oldAvg = calcStudentAvg(studentId);
-
-    // Данные записываются в JOURNAL сразу, чтобы ни одна оценка не пропала
-    if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
-    const prevGradeVal = JOURNAL.grades[studentId][gradeKey] || '';
-    recordGradeHistory(studentId, gradeKey, prevGradeVal, up);
-    JOURNAL.grades[studentId][gradeKey] = up;
-
-
-    const newAvg = calcStudentAvg(studentId);
-
-    const th = document.querySelector('#mRow th.col-date[data-grade-key="' + gradeKey + '"]');
-    const dateObj = DATES.find(d => d.gradeKey === gradeKey);
-    if (th && dateObj) updateNoGradesDot(th, dateObj);
-
-    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
-    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
-    if (!up) {
-        delete JOURNAL.gradeTimestamps[studentId][gradeKey];
-    } else {
-        JOURNAL.gradeTimestamps[studentId][gradeKey] = getSafeNow();
-    }
-
-    // Автоматически проставляем/снимаем пропуск во всех столбцах этого урока
-    const attendancePrefix = extractAttendancePrefix(up);
-    syncAttendanceAcrossLesson(studentId, gradeKey, attendancePrefix);
-
-    // Оригинальная визуальная задержка (серый текст + рамка на 150 мс -> цветной квадратик)
-    const displayLayer = inputElement.previousElementSibling;
-    const cellTd = inputElement.closest('td');
-    document.querySelectorAll('#jBody .avg-trend-arrow, #jBody .avg-neutral-plane').forEach(el => el.remove());
-    if (cellTd) cellTd.classList.add('saving-outline');
-    if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569; font-weight:400; font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
-
-    DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, up, TEACHER_NAME || 'Учитель')
-        .catch(e => console.warn('setMarkV2 error:', e));
-    if (String(prevGradeVal || '').trim().toUpperCase() !== up) {
-        DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, prevGradeVal, up, TEACHER_NAME || 'Учитель')
-            .catch(() => {});
-    }
-
-    setTimeout(() => {
-
-        if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
-        if (cellTd) cellTd.classList.remove('saving-outline');
-
-        if (currentSeq !== GRADE_UPDATE_SEQ || !up) return;
-
-        const avgChanged = cellTd && oldAvg !== null && newAvg !== null && Math.abs(newAvg - oldAvg) > 0.0001;
-        const showTrendArrow = avgChanged && (Math.random() < 0.2);
-
-        if (showTrendArrow) {
-
-            const isUp = newAvg > oldAvg;
-
-            const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
-            let isFemale = false;
-            if (stObj) {
-                const g = String(stObj.gender || stObj.sex || '').toLowerCase().trim();
-                if (g === 'f' || g === 'female' || g === 'ж' || g === 'жен' || g === 'женский') {
-                    isFemale = true;
-                } else {
-                    const parts = String(stObj.full_name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-                    const patronymic = parts[2] || '';
-                    const firstName = parts[1] || '';
-                    if (patronymic.endsWith('вна') || patronymic.endsWith('чна') || patronymic.endsWith('шна')) {
-                        isFemale = true;
-                    } else if (!patronymic && (firstName.endsWith('а') || firstName.endsWith('я')) &&
-                               !['никита', 'илья', 'данила', 'лука', 'кузьма', 'савва', 'фома'].includes(firstName)) {
-                        isFemale = true;
-                    }
-                }
-            }
-            const arrow = document.createElement('span');
-            arrow.className = 'avg-trend-arrow ' + (isUp ? 'up' : 'down');
-            arrow.title = isFemale
-                ? 'Прокомментируйте работу ученицы на уроке'
-                : 'Прокомментируйте работу ученика на уроке';
-
-            arrow.innerHTML = isUp
-                ? '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5V2.5"/><path d="M3 5.5L6 2.5L9 5.5"/></svg>'
-                : '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V9.5"/><path d="M3 6.5L6 9.5L9 6.5"/></svg>';
-            arrow.addEventListener('mousedown', (e) => {
-                e.stopPropagation();
-                e.preventDefault();
-            });
-            arrow.addEventListener('click', (e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                if (typeof window.openChatWithStudent === 'function') {
-                    window.openChatWithStudent(studentId);
-                }
-            });
-            const gradeCell = cellTd.querySelector('.grade-cell');
-            if (gradeCell) gradeCell.appendChild(arrow);
-        } else if (cellTd && up && !/^(Б|П|СП|О)$/.test(up)) {
-            const plane = document.createElement('span');
-
-            plane.className = 'avg-neutral-plane';
-
-            if (/([1-5]|НЗ|ЗЧ)/.test(up)) {
-                const stObj = STUDENTS.find(s => String(s.id) === String(studentId));
-                let isFemale = false;
-                if (stObj) {
-                    const g = String(stObj.gender || stObj.sex || '').toLowerCase().trim();
-                    if (g === 'f' || g === 'female' || g === 'ж' || g === 'жен' || g === 'женский') {
-                        isFemale = true;
-                    } else {
-                        const parts = String(stObj.full_name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-                        const patronymic = parts[2] || '';
-                        const firstName = parts[1] || '';
-                        if (patronymic.endsWith('вна') || patronymic.endsWith('чна') || patronymic.endsWith('шна')) {
-                            isFemale = true;
-                        } else if (!patronymic && (firstName.endsWith('а') || firstName.endsWith('я')) &&
-                                   !['никита', 'илья', 'данила', 'лука', 'кузьма', 'савва', 'фома'].includes(firstName)) {
-                            isFemale = true;
-                        }
-                    }
-                }
-                plane.style.cursor = 'pointer';
-                plane.title = isFemale
-                    ? 'Прокомментируйте работу ученицы на уроке'
-                    : 'Прокомментируйте работу ученика на уроке';
-                plane.addEventListener('mousedown', (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                });
-                plane.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    if (typeof window.openChatWithStudent === 'function') {
-                        window.openChatWithStudent(studentId);
-                    }
-                });
-            } else if (up === 'Н') {
-                plane.style.cursor = 'pointer';
-                plane.title = 'Узнайте причину отсутствия';
-                plane.addEventListener('mousedown', (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                });
-                plane.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    if (typeof window.openChatWithStudent === 'function') {
-                        window.openChatWithStudent(studentId);
-                    }
-                });
-            }
-
-
-            plane.innerHTML = '<svg viewBox="0 0 24 24" fill="none">' +
-                '<defs>' +
-                    '<linearGradient id="paperPlaneGrad" x1="2" y1="12" x2="22" y2="3" gradientUnits="userSpaceOnUse">' +
-                        '<stop offset="0%" stop-color="#8FAEC9"/>' +
-                        '<stop offset="65%" stop-color="#4A90B8"/>' +
-                        '<stop offset="100%" stop-color="#1E6F9F"/>' +
-                    '</linearGradient>' +
-                '</defs>' +
-                '<path d="M21.5 3.5L2.5 11.2L9.2 13.8L18.2 6.2L11.4 14.8L17.2 18.8L21.5 3.5Z" fill="#EBF6FC" stroke="url(#paperPlaneGrad)" stroke-width="1.6" stroke-linejoin="round"/>' +
-                '<path d="M9.2 13.8L9.6 19.5L12.6 15.6" fill="#CBE7F6" stroke="#5D98BD" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '</svg>';
-            const gradeCell = cellTd.querySelector('.grade-cell');
-            if (gradeCell) gradeCell.appendChild(plane);
-        }
-
-    }, EDIT_DELAY_MS);
-}
-
-
-async function upqtr(studentId, inputElement) {
-    const v = inputElement.value.trim();
-    const up = v.toUpperCase();
-    if (!/^([1-5][+-]?|НЗ|ЗЧ)?$/.test(up)) {
-        alert('Для итоговой оценки используйте баллы от 1 до 5');
-        inputElement.value = (JOURNAL.qtrGrades[studentId] || {})[ACTIVE_PERIOD_INDEX] || '';
-        return;
-    }
-
-    if (!JOURNAL.qtrGrades[studentId]) JOURNAL.qtrGrades[studentId] = {};
-    const qKey = 'qtr:' + ACTIVE_PERIOD_INDEX;
-    const prevQtrVal = JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] || '';
-    recordGradeHistory(studentId, qKey, prevQtrVal, up);
-    JOURNAL.qtrGrades[studentId][ACTIVE_PERIOD_INDEX] = up;
-
-    if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
-    if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
-    if (!up) delete JOURNAL.gradeTimestamps[studentId][qKey];
-    else JOURNAL.gradeTimestamps[studentId][qKey] = getSafeNow();
-
-    const displayLayer = inputElement.previousElementSibling;
-    const cellTd = inputElement.closest('td');
-    if (cellTd) cellTd.classList.add('saving-outline');
-    if (displayLayer) displayLayer.innerHTML = !up ? '' : '<div class="grade-display"><div style="color:#475569;font-weight:400;font-size:13.5px;">' + escapeHtml(up) + '</div></div>';
-
-    DB.setFinalMarkV2(CLASS_ID, SUBJECT_ID, studentId, String(ACTIVE_PERIOD_INDEX), up, TEACHER_NAME || 'Учитель')
-        .catch(e => console.warn('setFinalMarkV2 error:', e));
-    if (String(prevQtrVal || '').trim().toUpperCase() !== up) {
-        DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, qKey, prevQtrVal, up, TEACHER_NAME || 'Учитель')
-            .catch(() => {});
-    }
-
-    setTimeout(() => {
-        if (displayLayer) displayLayer.innerHTML = makeGradeDisplay(up);
-        if (cellTd) cellTd.classList.remove('saving-outline');
-    }, EDIT_DELAY_MS);
-}
-
-
 async function saveJournal() {
     const cleanGrades = {};
     Object.keys(JOURNAL.grades || {}).forEach(sid => {
@@ -7112,10 +6149,6 @@ async function saveJournal() {
         cleanLessons.__classRecords = JOURNAL.classRecords;
     }
 
-
-
-
-
     const cleanTypes = {};
     Object.keys(JOURNAL.lessonTypes || {}).forEach(k => {
         if (JOURNAL.lessonTypes[k]) cleanTypes[k] = JOURNAL.lessonTypes[k];
@@ -7145,9 +6178,6 @@ async function saveJournal() {
         grade_timestamps: cleanTs
     });
 }
-
-
-
 let currentLessonTypeContext = { gradeKey: null, baseGradeKey: null, date: null, anchorEl: null };
 let popupJustOpened = false;
 
@@ -7255,7 +6285,6 @@ async function saveWorkFromModal() {
         description: desc
     });
 
-
     const th = document.querySelector('th.type-lesson-col[data-grade-key="' + gradeKey + '"]');
     if (th) {
         th.textContent = abbr;
@@ -7279,9 +6308,6 @@ async function deleteWorkFromModal() {
     closeWorkEditModal();
     await deleteLessonColumn();
 }
-
-
-
 async function addLessonColumn() {
     const { baseGradeKey } = currentLessonTypeContext;
     if (!baseGradeKey) return;
@@ -7293,7 +6319,8 @@ async function addLessonColumn() {
     if (!JOURNAL.lessonTypes) JOURNAL.lessonTypes = {};
     JOURNAL.lessonTypes[newKey] = 'ОТВ';
 
-    // Подтягиваем пропуск из любого уже существующего столбца этого урока (_0, _1, _2...)
+    await DB.ensureLessonAndWork(CLASS_ID, SUBJECT_ID, newKey, { workType: 'ОТВ', description: '' });
+
     const existingKeys = DATES.filter(d => d.baseGradeKey === baseGradeKey).map(d => d.gradeKey);
     STUDENTS.forEach(student => {
         const sg = JOURNAL.grades[student.id] || {};
@@ -7312,7 +6339,6 @@ async function addLessonColumn() {
     });
 
     DATES = await buildDatesForPeriod(ACTIVE_PERIOD_INDEX);
-    await saveJournal();
     closeLessonTypePopup();
     renderMainTable();
     safeCall(fillFillers);
@@ -7322,7 +6348,6 @@ async function addLessonColumn() {
         safeCall(centerOnToday);
     });
 }
-
 
 async function deleteLessonColumn() {
     const { gradeKey, baseGradeKey } = currentLessonTypeContext;
@@ -7335,16 +6360,16 @@ async function deleteLessonColumn() {
     const deletedIdx = match ? parseInt(match[1], 10) : -1;
     const prefix = baseGradeKey || gradeKey.replace(/_\d+$/, '');
 
-    // Помечаем слот как удалённый и затираем оценки пустой строкой, чтобы deep-merge в БД не воскресил старые данные
     JOURNAL.lessons[gradeKey] = { deleted: true };
     if (!JOURNAL.lessonTypes) JOURNAL.lessonTypes = {};
     JOURNAL.lessonTypes[gradeKey] = '';
 
-    Object.keys(JOURNAL.grades || {}).forEach(studentId => {
+    for (const studentId of Object.keys(JOURNAL.grades || {})) {
         if (JOURNAL.grades[studentId] && Object.prototype.hasOwnProperty.call(JOURNAL.grades[studentId], gradeKey)) {
             JOURNAL.grades[studentId][gradeKey] = '';
+            await DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, gradeKey, '', TEACHER_NAME || 'Учитель');
         }
-    });
+    }
 
     Object.keys(JOURNAL.gradeTimestamps || {}).forEach(studentId => {
         if (JOURNAL.gradeTimestamps[studentId] && Object.prototype.hasOwnProperty.call(JOURNAL.gradeTimestamps[studentId], gradeKey)) {
@@ -7352,7 +6377,8 @@ async function deleteLessonColumn() {
         }
     });
 
-    // Если удалили колонку в середине (например, _1 при наличии _2), сдвигаем последующие живые слоты вниз (_2 -> _1)
+    await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, gradeKey, { is_deleted: true });
+
     if (deletedIdx >= 1) {
         let nextIdx = deletedIdx + 1;
         while (JOURNAL.lessons[prefix + '_' + nextIdx] && !JOURNAL.lessons[prefix + '_' + nextIdx].deleted) {
@@ -7362,15 +6388,23 @@ async function deleteLessonColumn() {
             JOURNAL.lessons[toKey] = JOURNAL.lessons[fromKey];
             JOURNAL.lessons[fromKey] = { deleted: true };
 
-            JOURNAL.lessonTypes[toKey] = JOURNAL.lessonTypes[fromKey] || 'ОТВ';
+            const movedType = JOURNAL.lessonTypes[fromKey] || 'ОТВ';
+            const movedDesc = (JOURNAL.workDescriptions && JOURNAL.workDescriptions[fromKey]) || '';
+            JOURNAL.lessonTypes[toKey] = movedType;
             JOURNAL.lessonTypes[fromKey] = '';
 
-            Object.keys(JOURNAL.grades || {}).forEach(studentId => {
+            await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, toKey, { work_type: movedType, description: movedDesc, is_deleted: false });
+            await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, fromKey, { is_deleted: true });
+
+            for (const studentId of Object.keys(JOURNAL.grades || {})) {
                 if (JOURNAL.grades[studentId]) {
-                    JOURNAL.grades[studentId][toKey] = JOURNAL.grades[studentId][fromKey] || '';
+                    const movedVal = JOURNAL.grades[studentId][fromKey] || '';
+                    JOURNAL.grades[studentId][toKey] = movedVal;
                     JOURNAL.grades[studentId][fromKey] = '';
+                    await DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, toKey, movedVal, TEACHER_NAME || 'Учитель');
+                    await DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, fromKey, '', TEACHER_NAME || 'Учитель');
                 }
-            });
+            }
 
             Object.keys(JOURNAL.gradeTimestamps || {}).forEach(studentId => {
                 if (JOURNAL.gradeTimestamps[studentId]) {
@@ -7383,14 +6417,6 @@ async function deleteLessonColumn() {
         }
     }
 
-    await DB.upsertJournal(CLASS_ID, SUBJECT_ID, {
-        grades: JOURNAL.grades,
-        lessons: JOURNAL.lessons,
-        qtr_grades: JOURNAL.qtrGrades,
-        lesson_types: JOURNAL.lessonTypes,
-        grade_timestamps: JOURNAL.gradeTimestamps || {}
-    });
-
     DATES = await buildDatesForPeriod(ACTIVE_PERIOD_INDEX);
 
     closeLessonTypePopup();
@@ -7402,15 +6428,11 @@ async function deleteLessonColumn() {
         safeCall(centerOnToday);
     });
 }
-
-
-
 function closeLessonTypePopup() {
     const popup = document.getElementById('lessonTypePopup');
     if (popup) popup.classList.remove('show');
     document.querySelectorAll('th.type-cell-open').forEach(el => el.classList.remove('type-cell-open'));
 }
-
 
 document.addEventListener('click', (e) => {
     const popup = document.getElementById('lessonTypePopup');
@@ -7431,7 +6453,6 @@ document.addEventListener('keydown', (e) => {
         closeImportModal();
         closeRemarkModal();
         closeClassRecordModal();
-
     }
 });
 
@@ -7479,15 +6500,12 @@ document.addEventListener('mousedown', (e) => {
     }
 }, true);
 
-
 function syncImportBtnPosition() {
     const headerActions = document.getElementById('loadHeaderActions');
     if (!headerActions) return;
     headerActions.style.marginLeft = 'auto';
     headerActions.style.marginRight = (!isMobileView() && !leftCollapsed && !SUMMARY_MODE) ? '16px' : '0px';
 }
-
-
 
 function applyInstantPanelResize(container, journalScroll, panelRight, savedScrollLeft, savedScrollTop, savedPlanTop) {
     if (toggleRestoreTimer) {
@@ -7549,7 +6567,6 @@ function handlePanelTabClick(target) {
     tabLeft.classList.remove('active');
     tabRight.classList.remove('active');
 
-
     syncImportBtnPosition();
     updateTabIcons();
     applyInstantPanelResize(container, journalScroll, panelRight, savedScrollLeft, savedScrollTop, savedPlanTop);
@@ -7558,9 +6575,7 @@ function handlePanelTabClick(target) {
 function toggleLeftPanel() { handlePanelTabClick('plan'); }
 function toggleRightPanel() { handlePanelTabClick('journal'); }
 
-
 function updateTabIcons() {
-
     const tabLeft = document.getElementById('tabLeft');
     const tabRight = document.getElementById('tabRight');
     if (!tabLeft || !tabRight) return;
@@ -7594,8 +6609,8 @@ init().catch(err => {
 });
 updateTabIcons();
 
-window.addEventListener('pageshow', () => {
-    if (!CLASS_ID || !SUBJECT_ID) return;
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !CLASS_ID || !SUBJECT_ID) return;
     (async () => {
         try {
             JOURNAL = await loadJournalNormalized();
@@ -7606,7 +6621,7 @@ window.addEventListener('pageshow', () => {
                 safeCall(SUMMARY_MODE ? fillFillersSummary : fillFillers);
                 safeCall(fillPlanFillers);
             });
-        } catch (e) { console.warn(e); }
+        } catch (err) { console.warn(err); }
     })();
 });
 /* ЧАТ УЧИТЕЛЯ */
@@ -7771,7 +6786,6 @@ window.addEventListener('pageshow', () => {
             e.stopPropagation(); panelOpen = false; activeContact = null; panel.classList.remove('show'); panel.style.display = 'none';
         });
 
-
         const body = document.getElementById('chatContactsBody');
         if (!contactsLoaded || contacts.length === 0) {
             body.innerHTML = `<div class="chat-empty-msg">Контакты не найдены</div>`;
@@ -7922,18 +6936,6 @@ window.addEventListener('pageshow', () => {
 
     initJournalChat();
 })();
-
-
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
