@@ -4411,19 +4411,23 @@ async function submitAdminRemark() {
     }
 
     const now = Date.now();
-    if (!Array.isArray(JOURNAL.remarks)) JOURNAL.remarks = [];
-    JOURNAL.remarks.push({
+    const newRemark = {
         id: 'rem_' + now + '_' + Math.floor(Math.random() * 10000),
+        class_id: String(CLASS_ID),
+        subject_id: String(SUBJECT_ID),
         teacher: selectEl.value || '',
         dateStr: formatDateFull(new Date(now)),
         text,
         ts: now,
         resolved: false
-    });
+    };
+
+    if (!Array.isArray(JOURNAL.remarks)) JOURNAL.remarks = [];
+    JOURNAL.remarks.push(newRemark);
 
     closeRemarkModal();
     updateRemarkBadge();
-    await saveJournal();
+    await DB.insert('remarks', newRemark);
     showToast('Замечание создано');
 }
 
@@ -4441,13 +4445,14 @@ async function markRemarkFixed(remarkId, labelEl) {
     }
 
     item.resolved = true;
-    await saveJournal();
+    await DB.update('remarks', remarkId, { resolved: true });
 
     setTimeout(() => {
         updateRemarkBadge();
         showToast('Замечание отмечено как исправленное');
     }, 280);
 }
+
 
 function renderClassRecordsList() {
     const box = document.getElementById('classRecordListBox');
