@@ -230,22 +230,22 @@ const DB = {
             if (r1 && (r1.ok || r1.status === 409)) this._ensuredLessons.add(lessonId);
         }
 
-        if (!this._ensuredWorks.has(workId)) {
-            const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
-                method: 'POST',
-                headers: { ...SB_HEADERS, 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
-                body: JSON.stringify({
-                    id: workId,
-                    lesson_id: lessonId,
-                    class_id: classId,
-                    subject_id: subjectId,
-                    work_index: workIdx,
-                    work_type: opts.workType || 'ОТВ',
-                    description: opts.description || ''
-                })
-            });
-            if (r2 && (r2.ok || r2.status === 409)) this._ensuredWorks.add(workId);
-        }
+        const r2 = await sbFetch(`${SUPABASE_URL}/rest/v1/v2_lesson_works`, {
+            method: 'POST',
+            headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({
+                id: workId,
+                lesson_id: lessonId,
+                class_id: classId,
+                subject_id: subjectId,
+                work_index: workIdx,
+                work_type: opts.workType || 'ОТВ',
+                description: opts.description || '',
+                is_deleted: false
+            })
+        });
+        if (r2 && (r2.ok || r2.status === 409)) this._ensuredWorks.add(workId);
+
 
         return { lessonId, workId, dateStr, lessonNum, workIdx };
     },
