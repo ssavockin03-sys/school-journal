@@ -608,7 +608,8 @@ function renderPage() {
     });
     const isConducted = Boolean(lessonRec.conducted || hasAnyGrade);
 
-    const pencilSvg = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M9.8 2.2l4 4L6.4 13.6 2 14.2l.6-4.4L9.8 2.2z" fill="#D5E6F3" stroke="#536E88" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 9.8c1.1-.2 2.1.2 2.8.9.7.7 1.1 1.7.9 2.8" fill="#F2F8FC" stroke="#536E88" stroke-width="1.1"/><path d="M8.5 3.5l-4.6 4.6" stroke="#536E88" stroke-width="1.05"/><path d="M11.1 6.1l-4.6 4.6" stroke="#536E88" stroke-width="1.05"/><path d="M2 14.2l1.8-.3-1.5-1.5-.3 1.8z" fill="#536E88"/></svg>';
+    const pencilSvg = '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M10 1h2v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H2v-4h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1V1z" fill="#5D748A"/><path d="M10 2h2v1h1v2h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H3V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2z" fill="#DCE9F5"/><path d="M9 3h1v1H9V3zM8 4h1v1H8V4zM7 5h1v1H7V5zM6 6h1v1H6V6zM5 7h1v1H5V7z" fill="#F6FAFE"/><path d="M11 5h1v1h-1V5zM10 6h1v1h-1V6zM9 7h1v1H9V7zM8 8h1v1H8V8zM7 9h1v1H7V9z" fill="#9BB6CE"/><path d="M3 9h2v1h1v2H3V9z" fill="#FFFDF5"/><path d="M2 11h2v2H2v-2z" fill="#4A6075"/></svg>';
+
 
     const hwBlockHtml = hwList.length === 0
         ? `<div class="presence-empty-box">На этот урок не задано ни одного домашнего задания.</div>`
