@@ -488,6 +488,17 @@ function goDayJournal() {
 function goWeekJournal() {
     window.location.href = 'journal-week.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
 }
+function goCreateWorkPage() {
+    const q = new URLSearchParams({
+        class: CLASS_ID,
+        subject: SUBJECT_ID,
+        date: DATE_ISO,
+        lesson: String(LESSON_NUM),
+        key: PRIMARY_KEY
+    });
+    window.location.href = 'lesson-work-create.html?' + q.toString();
+}
+
 async function init() {
     const params = new URLSearchParams(window.location.search);
     CLASS_ID = params.get('class');
