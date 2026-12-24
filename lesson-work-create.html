@@ -552,7 +552,13 @@ async function createWorkOnLesson() {
             workType,
             description
         });
+        await DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, newWorkKey, {
+            work_type: workType,
+            description,
+            is_deleted: false
+        });
         goBackToLesson();
+
     } catch (e) {
         console.error('Ошибка создания работы:', e);
         showToast('Ошибка при создании работы');
