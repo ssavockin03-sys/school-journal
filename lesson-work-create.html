@@ -1,1 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание работы на уроке — Дневник.ру</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; caret-color: transparent; }
+        input, textarea, select, [contenteditable="true"] { caret-color: auto; }
+        html, body { background: #ffffff; min-height: 100vh; }
+        body {
+            font-family: "Open Sans", Arial, sans-serif;
+            font-size: 14px;
+            color: #333333;
+            min-width: 990px;
+            display: flex;
+            flex-direction: column;
+        }
 
+        .app-shell { width: 968px; margin: 0 auto; position: relative; }
+        .header-inner-wrap { width: 940px; margin: 0 auto; position: relative; }
+
+        .header {
+            background: #fff;
+            width: 968px;
+            height: 193px;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            z-index: 15;
+            flex-shrink: 0;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 940px;
+            margin: 0 auto;
+            padding: 17px 0 0 0;
+            height: 93px;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            width: 169px;
+            height: 59px;
+            min-width: 169px;
+            text-decoration: none;
+            user-select: none;
+            cursor: pointer;
+        }
+        .logo img, .logo svg { width: 169px; height: 59px; object-fit: contain; display: block; }
+
+        .user-zone { display: flex; align-items: center; gap: 18px; position: relative; margin-top: 10px; }
+        .user-profile-box { display: flex; align-items: center; max-width: 240px; position: relative; cursor: pointer; user-select: none; }
+        .user-profile-box__avatar { width: 38px; height: 38px; border-radius: 3px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .user-profile-box__avatar svg { width: 24px; height: 24px; color: #d6dae0; }
+        .user-profile-box__info { display: inline-block; padding: 5px 10px; line-height: 1.35; }
+        .user-profile-box__row { display: flex; align-items: center; gap: 6px; }
+        .user-name { font-weight: 400; font-size: 14px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
+        .user-profile-box__caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #757575; margin-top: 2px; }
+        .user-profile-box__category { display: block; color: rgba(117, 117, 117, .7); font-size: 12px; margin-top: 1px; }
+        .user-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; line-height: 1.35; }
+        .user-actions a { color: #666; text-decoration: none; cursor: pointer; }
+        .user-actions a:hover { color: #0273b2; text-decoration: underline; }
+
+        .header-menu {
+            box-sizing: border-box; height: 52px; width: 940px; background-color: #0273b2;
+            border-radius: 5px 5px 0 0; margin: 0; display: block; padding-left: 0;
+            list-style: none; position: relative;
+        }
+        .header-menu > li { display: inline-block; height: 52px; line-height: 52px; float: left; }
+        .header-menu > li > a { display: block; height: 100%; padding: 0 20px; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; }
+        .header-menu > li:first-child > a { border-radius: 5px 0 0 0; }
+        .header-menu > li > a:hover { background: #0168a2; }
+        .header-menu > li > a.active { background-color: #006196; }
+
+        .header-submenu {
+            position: absolute; top: 52px; left: 0; width: 940px; height: 48px; background-color: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.11); display: flex; align-items: center;
+            font-size: 14px; overflow: hidden; padding-left: 0; list-style: none; margin: 0; border-radius: 0 0 5px 5px;
+        }
+        .header-submenu__item { margin: 0 0 0 18px; height: 48px; list-style-type: none; display: flex; align-items: center; }
+        .header-submenu__link { text-decoration: none; color: #000; padding: 13px 0; display: block; font-size: 16px; line-height: 20px; border-bottom: 2px solid transparent; cursor: pointer; }
+        .header-submenu__link:hover { color: #0273b2; }
+        .header-submenu__item_active .header-submenu__link { color: #0273b2; border-bottom-color: #0273b2; }
+        .create-work-wrap {
+            width: 940px;
+            margin: 18px auto 70px;
+            font-family: "Open Sans", Arial, sans-serif;
+            color: #333333;
+        }
+        .lesson-subtitle {
+            font-size: 12.5px;
+            color: #5b8ab8;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .create-work-title {
+            font-size: 27px;
+            font-weight: 400;
+            color: #9e6b9c;
+            margin-bottom: 18px;
+            line-height: 1.25;
+            letter-spacing: -0.3px;
+        }
+
+        .create-work-grid {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 28px;
+        }
+        .create-work-main {
+            width: 670px;
+            flex-shrink: 0;
+        }
+        .create-work-card {
+            background: #f9fafb;
+            border: 1px solid #e3e6ea;
+            border-radius: 6px;
+            padding: 18px 22px 22px 22px;
+        }
+        .cw-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .cw-label {
+            width: 145px;
+            flex-shrink: 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #333333;
+        }
+        .cw-control {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cw-select {
+            width: 100%;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #cfd6de;
+            border-radius: 2px;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #222222;
+            outline: none;
+            cursor: pointer;
+        }
+        .cw-select:focus { border-color: #0273b2; }
+
+        .cw-radio-label, .cw-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #333333;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cw-radio-label input[type="radio"] {
+            accent-color: #333333;
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        .cw-check-label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #cfd6de;
+            cursor: pointer;
+        }
+
+        .cw-desc-block {
+            margin-top: 6px;
+        }
+        .cw-desc-title {
+            font-size: 13px;
+            color: #555555;
+            margin-bottom: 8px;
+        }
+        .cw-textarea {
+            width: 100%;
+            height: 135px;
+            padding: 8px 10px;
+            border: 1px solid #cfd6de;
+            border-radius: 2px;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #222222;
+            resize: vertical;
+            outline: none;
+        }
+        .cw-textarea:focus { border-color: #0273b2; }
+
+        .cw-actions {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #333333;
+        }
+        .btn-cw-create {
+            height: 31px;
+            padding: 0 18px;
+            background: linear-gradient(180deg, #83c3eb 0%, #6cb3e0 100%);
+            border: 1px solid #5ca5d4;
+            border-radius: 2px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-cw-create:hover {
+            background: linear-gradient(180deg, #6eb7e5 0%, #56a5d8 100%);
+        }
+        .btn-cw-create:disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+        .cw-back-link {
+            color: #4678c8;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .cw-back-link:hover { text-decoration: underline; }
+
+        .create-work-side {
+            flex: 1;
+            padding-top: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #666666;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .cw-help-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #d5dbe2;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .cw-help-text p { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="header">
+        <div class="header-top">
+            <a onclick="goBackToLesson()" class="logo" title="Дневник.ру">
+                <img src="https://dnevnik.ru"
+                     alt="Дневник"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg style="display:none" viewBox="0 0 286 100" width="169" height="59" xmlns="http://w3.org">
+                    <rect x="7" y="54" width="11" height="32" rx="5.5" transform="rotate(-33 12 70)" fill="#b86cb4"/>
+                    <rect x="25" y="7" width="12" height="36" rx="6" transform="rotate(-7 31 25)" fill="#f3921f"/>
+                    <rect x="44" y="2" width="12" height="40" rx="6" transform="rotate(4 50 22)" fill="#f8d218"/>
+                    <rect x="62" y="10" width="12" height="36" rx="6" transform="rotate(18 68 28)" fill="#b3d335"/>
+                    <rect x="75" y="29" width="11" height="30" rx="5.5" transform="rotate(33 80 44)" fill="#4dc3e8"/>
+                    <path d="M23 50 C37 44, 67 48, 72 68 C77 87, 58 97, 37 96 C22 95, 19 88, 21 72 C22 61, 26 55, 34 55 L30 78 C29 84, 34 87, 42 86 C55 85, 62 77, 59 66 C56 56, 39 52, 24 55 Z" fill="#006eb3"/>
+                    <text x="77" y="93" font-family="'Open Sans', 'Comic Sans MS', Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#006eb3">невник</text>
+                </svg>
+            </a>
+
+            <div class="user-zone">
+                <div class="user-profile-box">
+                    <div class="user-profile-box__avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5"></circle>
+                            <circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"></path>
+                        </svg>
+                    </div>
+                    <div class="user-profile-box__info">
+                        <div class="user-profile-box__row">
+                            <span class="user-name" id="topTeacherName">Учитель</span>
+                            <span class="user-profile-box__caret"></span>
+                        </div>
+                        <span class="user-profile-box__category">Учитель</span>
+                    </div>
+                </div>
+
+                <div class="user-actions">
+                    <a onclick="showToast('Справка — в разработке')">Помощь</a>
+                    <a onclick="logout()">Выход</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-inner-wrap">
+            <ul class="header-menu">
+                <li><a class="active" onclick="goJournal()">ОБРАЗОВАНИЕ</a></li>
+                <li><a onclick="showToast('Общение — в разработке')">ОБЩЕНИЕ</a></li>
+                <li><a onclick="showToast('Приложения — в разработке')">ПРИЛОЖЕНИЯ</a></li>
+
+                <ul class="header-submenu">
+                    <li class="header-submenu__item"><a onclick="goJournal()" class="header-submenu__link">Журнал предмета</a></li>
+                    <li class="header-submenu__item"><a onclick="goDayJournal()" class="header-submenu__link">Журнал за день</a></li>
+                    <li class="header-submenu__item"><a onclick="goWeekJournal()" class="header-submenu__link">Журнал за неделю</a></li>
+                    <li class="header-submenu__item header-submenu__item_active"><a onclick="goBackToLesson()" class="header-submenu__link">Страница урока</a></li>
+                </ul>
+            </ul>
+        </div>
+    </header>
+</div>
+
+<main class="create-work-wrap">
+    <div class="lesson-subtitle" id="lessonMetaSubtitle">Загрузка урока...</div>
+    <h1 class="create-work-title">Создание работы на уроке</h1>
+
+    <div class="create-work-grid">
+        <div class="create-work-main">
+            <div class="create-work-card">
+                <div class="cw-row">
+                    <div class="cw-label">Тип работы</div>
+                    <div class="cw-control">
+                        <select class="cw-select" id="workTypeSelect"></select>
+                    </div>
+                </div>
+
+                <div class="cw-row">
+                    <div class="cw-label">Вид оценки</div>
+                    <div class="cw-control">
+                        <label class="cw-radio-label">
+                            <input type="radio" name="gradeMode" value="5" checked>
+                            <span>5-балльная оценка</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="cw-row">
+                    <div class="cw-label">Тестирование</div>
+                    <div class="cw-control">
+                        <label class="cw-check-label">
+                            <input type="checkbox" id="addTestCheckbox" onchange="if(this.checked) showToast('Конструктор тестов — в разработке')">
+                            <span>Добавить тест</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="cw-desc-block">
+                    <div class="cw-desc-title">Описание работы</div>
+                    <textarea class="cw-textarea" id="workDescInput"></textarea>
+                </div>
+            </div>
+
+            <div class="cw-actions">
+                <button type="button" class="btn-cw-create" id="btnCreateWork" onclick="createWorkOnLesson()">Создать</button>
+                <span>или</span>
+                <a class="cw-back-link" onclick="goBackToLesson()">вернуться на страницу урока</a>
+            </div>
+        </div>
+
+        <aside class="create-work-side">
+            <div class="cw-help-icon">?</div>
+            <div class="cw-help-text">
+                <p>Выберите соответствующий тип работы.</p>
+                <p>При необходимости детально опишите эту работу на уроке.</p>
+                <p>После создания работы на уроке в его журнале появится соответствующая колонка для оценок.</p>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<div id="toast" style="position:fixed;bottom:24px;left:24px;background:#1E293B;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.25s ease;z-index:10000;pointer-events:none;"></div>
+
+<script src="supabase-config.js"></script>
+<script>
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const JS_DAY_MAP = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun' };
+
+const LESSON_TYPES = [
+    { abbr: 'АК/Р', full: 'Административная контрольная работа' }, { abbr: 'АД', full: 'Арифметический диктант' },
+    { abbr: 'АУД', full: 'Аудирование' }, { abbr: 'ВКР', full: 'Входная контрольная работа' },
+    { abbr: 'ВКД', full: 'Входной контрольный диктант' }, { abbr: 'ГОВОР', full: 'Говорение' },
+    { abbr: 'ГИА', full: 'Государственная итоговая аттестация' }, { abbr: 'ГЗ', full: 'Грамматическое задание' },
+    { abbr: 'ДИАЛ', full: 'Диалогическая речь' }, { abbr: 'Д', full: 'Диктант' }, { abbr: 'ДУ', full: 'Дистанционный урок' },
+    { abbr: 'ДОК', full: 'Доклад' }, { abbr: 'Д/Р', full: 'Домашняя работа' }, { abbr: 'ЗЧТ', full: 'Зачет' },
+    { abbr: 'И', full: 'Изложение' }, { abbr: 'ИПР', full: 'Индивидуальный проект' },
+    { abbr: 'ИК/Р', full: 'Итоговая контрольная работа' }, { abbr: 'ИКД', full: 'Итоговый контрольный диктант' },
+    { abbr: 'КПР', full: 'Коллективный проект' }, { abbr: 'ККР', full: 'Комплексная контрольная работа' },
+    { abbr: 'КАТ', full: 'Комплексный анализ текста' }, { abbr: 'КОНС', full: 'Консультация' },
+    { abbr: 'К/Р', full: 'Контрольная работа' }, { abbr: 'КС', full: 'Контрольное списывание' },
+    { abbr: 'КД', full: 'Контрольный диктант' }, { abbr: 'КОРР', full: 'Корректированная' },
+    { abbr: 'КП', full: 'Курсовая работа' }, { abbr: 'Л/Р', full: 'Лабораторная работа' },
+    { abbr: 'ЛЗ', full: 'Лабораторное занятие' }, { abbr: 'ЛЕК', full: 'Лекция' },
+    { abbr: 'М/Д', full: 'Математический диктант' }, { abbr: 'МЗ', full: 'Модульный зачет' },
+    { abbr: 'МИУД', full: 'Мониторинг индивидуальных учебных достижений' }, { abbr: 'НАИЗ', full: 'Наизусть' },
+    { abbr: 'Н/З', full: 'Недельное задание' }, { abbr: 'ОЗ', full: 'Обзорное занятие' },
+    { abbr: 'ОИ', full: 'Обучающее изложение' }, { abbr: 'ОИКП', full: 'Обучающее изложение по коллективно составленному плану' },
+    { abbr: 'ОС', full: 'Обучающее сочинение' }, { abbr: 'О', full: 'Опрос' }, { abbr: 'ОР', full: 'Орфографическая работа' },
+    { abbr: 'ОТВ', full: 'Ответ на уроке' }, { abbr: 'ПРЗ', full: 'Практическое занятие' },
+    { abbr: 'ПР', full: 'Проверочная работа' }, { abbr: 'ПРЗД', full: 'Продуктивные задания' },
+    { abbr: 'ПР-Т', full: 'Проект' }, { abbr: 'ПА', full: 'Промежуточная аттестация' },
+    { abbr: 'Р/У', full: 'Работа на уроке' }, { abbr: 'РНО', full: 'Работа над ошибками' },
+    { abbr: 'К/К', full: 'Работа с контурными картами' }, { abbr: 'РСТ', full: 'Работа с таблицами' },
+    { abbr: 'Р/Т', full: 'Рабочая тетрадь' }, { abbr: 'РЕФ', full: 'Реферат' }, { abbr: 'С/Р', full: 'Самостоятельная работа' },
+    { abbr: 'СЕМ', full: 'Семинар' }, { abbr: 'СД', full: 'Словарный диктант' }, { abbr: 'СОЧ', full: 'Сочинение' },
+    { abbr: 'СК', full: 'Сочинение по картине' }, { abbr: 'СПИС', full: 'Списывание' }, { abbr: 'ТР', full: 'Творческая работа' },
+    { abbr: 'ТЕСТ', full: 'Тест' }, { abbr: 'ТЧ', full: 'Техника чтения' }, { abbr: 'УР', full: 'Урок' },
+    { abbr: 'У/И', full: 'Устное изложение' }, { abbr: 'У/С', full: 'Устное сочинение' }, { abbr: 'УС', full: 'Устный счет' },
+    { abbr: 'ФВ', full: 'Факультатив' }, { abbr: 'ЧИТ', full: 'Чтение' }, { abbr: 'ЧТ/В', full: 'Чтение вслух' },
+    { abbr: 'ЧТ/М', full: 'Чтение молча' }, { abbr: 'ЭКС', full: 'Экскурсия' }, { abbr: 'Я/Т', full: 'Языковая тема' }
+];
+LESSON_TYPES.sort((a, b) => a.full.localeCompare(b.full, 'ru'));
+
+const params = new URLSearchParams(window.location.search);
+const CLASS_ID = params.get('class') || '';
+const SUBJECT_ID = params.get('subject') || '';
+const DATE_ISO = params.get('date') || new Date().toISOString().slice(0, 10);
+const LESSON_NUM = parseInt(params.get('lesson') || '1', 10) || 1;
+const BASE_KEY = DATE_ISO + '_' + LESSON_NUM;
+const PRIMARY_KEY = params.get('key') || (BASE_KEY + '_0');
+
+let toastTimer = null;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateY(0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; }, 2400);
+}
+
+function formatShortFio(fullName) {
+    const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 3) return parts[0] + ' ' + parts[1].charAt(0) + '.' + parts[2].charAt(0) + '.';
+    if (parts.length === 2) return parts[0] + ' ' + parts[1].charAt(0) + '.';
+    return fullName || '';
+}
+
+function formatSubtitle(dateStr, lessonNum, subjName) {
+    const d = new Date(dateStr + 'T00:00:00');
+    let dayPart = dateStr;
+    if (!isNaN(d.getTime())) {
+        dayPart = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return `${lessonNum} урок, ${dayPart}, ${subjName}`;
+}
+
+function goBackToLesson() {
+    const q = new URLSearchParams({
+        class: CLASS_ID,
+        subject: SUBJECT_ID,
+        date: DATE_ISO,
+        lesson: String(LESSON_NUM),
+        key: PRIMARY_KEY
+    });
+    window.location.href = 'lesson-view.html?' + q.toString();
+}
+
+function goJournal() {
+    window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(SUBJECT_ID);
+}
+function goDayJournal() {
+    window.location.href = 'journal-day.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
+}
+function goWeekJournal() {
+    window.location.href = 'journal-week.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
+}
+
+async function logout() {
+    if (!confirm('Выйти из кабинета?')) return;
+    try { const fb = await window._fbReady; await fb.signOut(fb.auth); } catch (e) {}
+    try { localStorage.removeItem('sj_session'); } catch (e) {}
+    window.location.replace('index.html');
+}
+
+function populateWorkTypes() {
+    const sel = document.getElementById('workTypeSelect');
+    if (!sel) return;
+    sel.innerHTML = LESSON_TYPES.map(t =>
+        `<option value="${t.abbr}" ${t.abbr === 'С/Р' ? 'selected' : ''}>${t.abbr} - ${t.full}</option>`
+    ).join('');
+}
+
+async function initCreatePage() {
+    populateWorkTypes();
+    if (!CLASS_ID || !SUBJECT_ID) {
+        document.getElementById('lessonMetaSubtitle').textContent = 'Не указан класс или предмет';
+        return;
+    }
+
+    const [subjects, teachers, schedules] = await Promise.all([
+        DB.getAll('subjects').catch(() => []),
+        DB.getAll('teachers').catch(() => []),
+        DB.getAll('class_schedules').catch(() => [])
+    ]);
+
+    const subjObj = subjects.find(s => String(s.id) === String(SUBJECT_ID));
+    const subjName = subjObj ? subjObj.name : 'Предмет';
+    document.getElementById('lessonMetaSubtitle').textContent = formatSubtitle(DATE_ISO, LESSON_NUM, subjName);
+
+    const dObj = new Date(DATE_ISO + 'T00:00:00');
+    const dowKey = !isNaN(dObj.getTime()) ? JS_DAY_MAP[dObj.getDay()] : null;
+    const classSch = schedules.find(s => String(s.class_id) === String(CLASS_ID));
+    const slot = (classSch && classSch.grid && dowKey && (classSch.grid[dowKey][LESSON_NUM] || classSch.grid[dowKey][String(LESSON_NUM)])) || {};
+    let teacherObj = teachers.find(t => String(t.id) === String(slot.teacherId));
+    if (!teacherObj && slot.teacherName) {
+        teacherObj = teachers.find(t => String(t.full_name || t.name || '').trim() === String(slot.teacherName).trim());
+    }
+    const tName = (teacherObj && (teacherObj.full_name || teacherObj.name)) || slot.teacherName || 'Учитель';
+    document.getElementById('topTeacherName').textContent = formatShortFio(tName);
+}
+
+async function createWorkOnLesson() {
+    if (!CLASS_ID || !SUBJECT_ID) return;
+    const btn = document.getElementById('btnCreateWork');
+    const workType = document.getElementById('workTypeSelect').value || 'ОТВ';
+    const description = document.getElementById('workDescInput').value.trim();
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Создание...'; }
+
+    try {
+        const journalRec = await DB.getJournal(CLASS_ID, SUBJECT_ID);
+        const lessons = (journalRec && journalRec.lessons) || {};
+        let idx = 1;
+        while (lessons[BASE_KEY + '_' + idx] && !lessons[BASE_KEY + '_' + idx].deleted) {
+            idx++;
+        }
+        if (idx >= 5) {
+            showToast('Нельзя добавить больше 5 работ на один урок');
+            if (btn) { btn.disabled = false; btn.textContent = 'Создать'; }
+            return;
+        }
+
+        const newWorkKey = BASE_KEY + '_' + idx;
+        await DB.ensureLessonAndWork(CLASS_ID, SUBJECT_ID, newWorkKey, {
+            workType,
+            description
+        });
+        goBackToLesson();
+    } catch (e) {
+        console.error('Ошибка создания работы:', e);
+        showToast('Ошибка при создании работы');
+        if (btn) { btn.disabled = false; btn.textContent = 'Создать'; }
+    }
+}
+
+initCreatePage();
+</script>
+</body>
+</html>
