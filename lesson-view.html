@@ -903,8 +903,12 @@ function startEditPresence(td, studentId) {
         td.innerHTML = '';
         openQueuedNextCell();
         setTimeout(() => {
-            if (!document.querySelector('.lj-inline-input')) renderPage();
+            const pLower = val.toLowerCase();
+            td.innerHTML = val ? `<span class="lj-pres-badge p-${escapeHtml(pLower)}">${escapeHtml(val)}</span>` : '';
+            const cb = document.getElementById('lessonHeldCb');
+            if (cb && val) cb.checked = true;
         }, 20);
+
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
