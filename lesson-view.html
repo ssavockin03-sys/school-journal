@@ -740,7 +740,7 @@ function renderPage() {
                 <div class="lesson-details-col">
                     <div class="section-head-row">
                         <div class="section-heading">Детали урока</div>
-                        <a class="section-action-link" onclick="openTopicModal()">Редактировать</a>
+                        <a class="section-action-link" onclick="goEditPage('topic', '', -1)">Редактировать</a>
                     </div>
                     <div class="details-card">
                         <table class="details-table">
@@ -754,7 +754,7 @@ function renderPage() {
 
                     <div class="section-head-row">
                         <div class="section-heading">Домашние задания</div>
-                        <a class="section-action-link" onclick="openHwModal(-1)">Добавить ДЗ</a>
+                        <a class="section-action-link" onclick="goEditPage('hw', '', -1)">Добавить ДЗ</a>
                     </div>
                     ${hwBlockHtml}
                 </div>
@@ -770,7 +770,8 @@ function renderPage() {
                         </div>
                     </div>
                     <div class="side-nav-box">
-                        <a onclick="openHwModal(-1)">ДЗ к следующему уроку</a>
+                        <a onclick="goEditPage('hw', '', -1)">ДЗ к следующему уроку</a>
+
                         <a onclick="goDayJournal()">Журнал уроков за день</a>
                         <a onclick="goWeekJournal()">Журнал уроков за неделю</a>
                         <a onclick="goJournal()">Журнал предмета</a>
