@@ -956,7 +956,16 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
         td.innerHTML = '';
         openQueuedNextCell();
         setTimeout(() => {
-            if (!document.querySelector('.lj-inline-input')) renderPage();
+            if (!val) {
+                td.innerHTML = '';
+            } else {
+                const parts = val.split('/');
+                td.innerHTML = `<span style="display:inline-flex;align-items:center;gap:3px;">${parts.map(p =>
+                    `<span class="lesson-grade-square ${gradeClass(p)}">${escapeHtml(p)}</span>`
+                ).join('')}</span>`;
+            }
+            const cb = document.getElementById('lessonHeldCb');
+            if (cb && val) cb.checked = true;
         }, 20);
     };
     inp.addEventListener('keydown', e => {
