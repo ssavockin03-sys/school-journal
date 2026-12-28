@@ -498,6 +498,20 @@ function goCreateWorkPage() {
     });
     window.location.href = 'lesson-work-create.html?' + q.toString();
 }
+function goEditPage(mode, workKey, hwIndex) {
+    const q = new URLSearchParams({
+        mode,
+        class: CLASS_ID,
+        subject: SUBJECT_ID,
+        date: DATE_ISO,
+        lesson: String(LESSON_NUM),
+        key: PRIMARY_KEY,
+        workKey: workKey || PRIMARY_KEY,
+        hwIndex: String(hwIndex)
+    });
+    window.location.href = 'lesson-item-edit.html?' + q.toString();
+}
+
 
 async function init() {
     const params = new URLSearchParams(window.location.search);
