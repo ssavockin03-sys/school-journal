@@ -640,7 +640,7 @@ function renderPage() {
                     <td><span class="hw-task-link">${escapeHtml(hwText)}</span></td>
                     <td class="hw-status-cell issued">Выдано</td>
                     <td style="text-align:center;">
-                        <button type="button" class="row-icon-btn" title="Изменить ДЗ" onclick="openHwModal(${idx})">${pencilSvg}</button>
+                        <button type="button" class="row-icon-btn" title="Изменить ДЗ" onclick="goEditPage('hw', '', ${idx})">${pencilSvg}</button>
                         <button type="button" class="row-icon-btn del" title="Удалить ДЗ" onclick="deleteHwItem(${idx})">✕</button>
                     </td>
                 </tr>`).join('')}</tbody>
@@ -664,11 +664,12 @@ function renderPage() {
                     <td><div class="lesson-work-light"><strong>${escapeHtml(abbr)}</strong> — ${escapeHtml(fullName)}</div></td>
                     <td>${escapeHtml(desc || '—')}</td>
                     <td style="text-align:center;">
-                        <button type="button" class="row-icon-btn" title="Изменить работу" onclick="openWorkModal('${escapeHtml(wk)}')">${pencilSvg}</button>
+                        <button type="button" class="row-icon-btn" title="Изменить работу" onclick="goEditPage('work', '${escapeHtml(wk)}', -1)">${pencilSvg}</button>
                         ${wIdx > 0 ? `<button type="button" class="row-icon-btn del" title="Удалить работу" onclick="deleteWorkColumn('${escapeHtml(wk)}')">✕</button>` : ''}
                     </td>
                 </tr>`;
             }).join('')}</tbody>
+
         </table>
     </div>`;
 
