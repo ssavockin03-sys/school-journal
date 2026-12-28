@@ -900,8 +900,11 @@ function startEditPresence(td, studentId) {
         if (val) {
             JOURNAL.lessons[PRIMARY_KEY].conducted = true;
         }
-        renderPage();
+        td.innerHTML = '';
         openQueuedNextCell();
+        setTimeout(() => {
+            if (!document.querySelector('.lj-inline-input')) renderPage();
+        }, 20);
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
@@ -946,8 +949,11 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
             DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
         }
         if (val) JOURNAL.lessons[PRIMARY_KEY].conducted = true;
-        renderPage();
+        td.innerHTML = '';
         openQueuedNextCell();
+        setTimeout(() => {
+            if (!document.querySelector('.lj-inline-input')) renderPage();
+        }, 20);
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
@@ -955,6 +961,7 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
     });
     inp.addEventListener('blur', commit);
 }
+
 
 function openDnModal(title, bodyHtml, onSubmit) {
 
