@@ -921,7 +921,7 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
     if (td.querySelector('input')) return;
     const sg = JOURNAL.grades[studentId] || {};
     const parsed = parseCell(sg[cellKey] || '');
-    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="5" value="${escapeHtml(parsed.grade)}">`;
+    td.innerHTML = `<input type="text" class="lj-inline-input" autocomplete="new-password" name="grade_${Date.now()}" maxlength="5" value="${escapeHtml(parsed.grade)}">`;
     const inp = td.querySelector('input');
     inp.focus();
     inp.select();
