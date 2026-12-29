@@ -3826,7 +3826,7 @@ function renderMainTable() {
         td.style.cursor = 'pointer';
         td.innerHTML = '<span class="student-number-text">' + (sIdx + 1) + '</span><span class="student-name-text">' + escapeHtml(shortName) + '</span>';
         td.appendChild(createStudentChatBtn(student));
-        td.addEventListener('click', () => { window.location.href = 'student-view.html?id=' + encodeURIComponent(student.id); });
+        td.addEventListener('click', () => { window.open('student-view.html?id=' + encodeURIComponent(student.id), '_blank'); });
         tr.appendChild(td);
         fioBody.appendChild(tr);
     });
