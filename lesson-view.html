@@ -804,10 +804,10 @@ function renderPage() {
                                     <th style="width:36px;">№</th>
                                     <th style="width:210px;">Список учеников</th>
                                     <th style="width:115px;">Присутствие</th>
-                                    ${HW_KEYS.map((_, i) => `<th style="min-width:145px;">Дом. задания<span class="sub">ДЗ-${i + 1}</span></th>`).join('')}
+                                    ${HW_KEYS.map((_, i) => `<th style="min-width:145px;">Дом. задания<br><span class="sub" onclick="goEditPage('hw', '', ${i})">ДЗ-${i + 1}</span></th>`).join('')}
                                     ${WORK_KEYS.map(wk => {
                                         const abbr = JOURNAL.lesson_types[wk] || DEFAULT_LESSON_TYPE;
-                                        return `<th style="min-width:165px;">Работа на уроке<span class="sub">${escapeHtml(abbr)}</span></th>`;
+                                        return `<th style="min-width:165px;">Работа на уроке<br><span class="sub" onclick="goEditPage('work', '${escapeHtml(wk)}', -1)">${escapeHtml(abbr)}</span></th>`;
                                     }).join('')}
                                     <th style="width:175px;">Комментарии к уроку</th>
                                 </tr>
