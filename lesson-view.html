@@ -871,7 +871,7 @@ function startEditPresence(td, studentId) {
         const p = parseCell(sg[wk] || '').presence;
         if (p) { curPres = p; break; }
     }
-    td.innerHTML = `<input type="text" class="lj-inline-input" maxlength="2" value="${escapeHtml(curPres)}">`;
+    td.innerHTML = `<input type="text" class="lj-inline-input" autocomplete="new-password" name="pres_${Date.now()}" maxlength="2" value="${escapeHtml(curPres)}">`;
     const inp = td.querySelector('input');
     inp.focus();
     inp.select();
