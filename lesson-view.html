@@ -997,7 +997,7 @@ function startEditComment(td, studentId) {
     if (!JOURNAL.lessons.__comments[BASE_KEY]) JOURNAL.lessons.__comments[BASE_KEY] = {};
     const curComment = JOURNAL.lessons.__comments[BASE_KEY][studentId] || '';
 
-    td.innerHTML = `<input type="text" class="lj-inline-input" style="width:94%;text-transform:none;" value="${escapeHtml(curComment)}">`;
+    td.innerHTML = `<input type="text" class="lj-inline-input" autocomplete="new-password" name="comm_${Date.now()}" style="width:94%;text-transform:none;" value="${escapeHtml(curComment)}">`;
     const inp = td.querySelector('input');
     inp.focus();
     inp.select();
