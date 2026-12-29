@@ -991,6 +991,7 @@
     }
     function getScheduleSubjects() {
         const set = new Set();
+        ALL_SUBJECTS.forEach(s => { if (s && s.name) set.add(s.name); });
         CURRENT_SCHEDULES.forEach(s => { if (s.grid) Object.values(s.grid).forEach(g => Object.values(g || {}).forEach(l => { if (l && l.subject) set.add(l.subject); })); });
         return Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'));
     }
