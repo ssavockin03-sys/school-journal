@@ -1,55 +1,1246 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>Тест цвета</title>
-<style>
-body { font-family: Arial, sans-serif; padding: 40px; background: #f0f4f9; }
-h2 { color: #1a2b4a; margin-bottom: 20px; }
-.box {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 60px; height: 60px; border-radius: 12px;
-    color: #fff; font-size: 26px; font-weight: 600;
-    margin: 6px;
-}
-.test-row { margin-bottom: 10px; }
-.test-row b { display: inline-block; width: 80px; color: #333; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Успеваемость ученика — Дневник.ру</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; caret-color: transparent; }
+        input, textarea, [contenteditable="true"] { caret-color: auto; }
+        html, body { background: #ffffff; min-height: 100vh; }
+        body { font-family: "Open Sans", Arial, sans-serif; font-size: 15px; color: #0f3159; min-width: 990px; min-height: 100vh; display: flex; flex-direction: column; }
+
+        .app-shell { width: 968px; margin: 0 auto; position: relative; }
+        .header-inner-wrap { width: 940px; margin: 0 auto; position: relative; }
+
+        .header { background: #fff; width: 968px; height: 193px; margin: 0 auto; padding: 0; border-bottom: none; position: relative; z-index: 15; flex-shrink: 0; }
+        .header-top { display: flex; align-items: center; justify-content: space-between; width: 940px; margin: 0 auto; padding: 17px 0 0 0; height: 93px; }
+        .logo {
+            display: inline-flex; align-items: center; width: 169px; height: 59px; min-width: 169px;
+            margin-right: 15px; text-decoration: none; user-select: none; cursor: pointer;
+        }
+        .logo img, .logo svg { width: 169px; height: 59px; object-fit: contain; display: block; }
+
+        .user-zone { display: flex; align-items: center; gap: 18px; position: relative; margin-top: 10px; }
+        .user-profile-box { display: flex; align-items: center; max-width: 240px; position: relative; cursor: pointer; user-select: none; }
+        .user-profile-box__avatar { width: 38px; height: 38px; border-radius: 3px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+        .user-profile-box__avatar svg { width: 24px; height: 24px; color: #d6dae0; }
+        .user-profile-box__info { display: inline-block; position: relative; z-index: 90; margin: 1px; padding: 5px 10px; line-height: 1.35; }
+        .user-profile-box__row { display: flex; align-items: center; gap: 6px; }
+        .user-name { font-weight: 400; font-size: 14px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
+        .user-profile-box:hover .user-name { color: #0273b2; }
+        .user-profile-box__caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #757575; margin-top: 2px; flex-shrink: 0; transition: transform 0.15s ease; }
+        .user-profile-box.open .user-profile-box__caret { transform: rotate(180deg); }
+        .user-profile-box__category { display: block; color: rgba(117, 117, 177, .7); font-size: 12px; max-width: 160px; margin-top: 1px; }
+        .top-profile-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 190px; background: #fff; border: 1px solid #e2e5e8; border-radius: 3px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); z-index: 250; padding: 4px 0; }
+        .user-profile-box.open .top-profile-menu { display: block; }
+        .top-profile-menu a { display: block; padding: 8px 14px; font-size: 13px; color: #444; text-decoration: none; cursor: pointer; }
+        .top-profile-menu a:hover { background: #f5f7f9; color: #0273b2; }
+        .user-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; line-height: 1.35; }
+        .user-actions a { color: #666; text-decoration: none; cursor: pointer; background: none; border: none; font-family: inherit; }
+        .user-actions a:hover { color: #0273b2; text-decoration: underline; }
+
+        .header-menu { box-sizing: border-box; height: 52px; width: 940px; background-color: #0273b2; border-radius: 5px 5px 0 0; margin: 0; display: block; padding-left: 0; list-style: none; position: relative; flex-shrink: 0; }
+        .header-menu > li { display: inline-block; height: 52px; line-height: 52px; float: left; }
+        .header-menu > li > a { display: block; height: 100%; padding: 0 20px; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; }
+        .header-menu > li:first-child > a { border-radius: 5px 0 0 0; }
+        .header-menu > li > a:hover { background: #0168a2; }
+        .header-menu > li > a.active { background-color: #006196; font-weight: 600; }
+
+        .header-submenu { position: absolute; top: 52px; left: 0; width: 940px; height: 48px; background-color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.11); display: flex; align-items: center; font-size: 14px; overflow: hidden; padding-left: 0; list-style: none; margin: 0; border-radius: 0 0 5px 5px; }
+        .header-submenu__item { margin: 0 0 0 18px; height: 48px; list-style-type: none; display: flex; align-items: center; }
+        .header-submenu__link { text-decoration: none; color: #000; padding: 13px 0; display: block; font-size: 16px; line-height: 20px; border-bottom: 2px solid transparent; cursor: pointer; }
+        .header-submenu__link:hover { color: #0273b2; }
+        .header-submenu__item_active .header-submenu__link { color: #0273b2; border-bottom-color: #0273b2; }
+
+        .content-wrap { padding: 10px 0 60px; width: 100%; margin: 0 auto; zoom: 1.1; }
+        .toolbar-outer { width: 854px; margin: 0 auto 14px; }
+        .feedback-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .back-journal-link { color: #0273b2; font-size: 13px; text-decoration: none; cursor: pointer; font-weight: 600; }
+        .back-journal-link:hover { text-decoration: underline; }
+        .feedback-link { color: #2f80ed; font-size: 13px; text-decoration: none; }
+        .feedback-link:hover { text-decoration: underline; }
+
+        .top-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .student-name { font-size: 14px; font-weight: 700; color: #0f3159; flex-shrink: 0; }
+        .toolbar-center { display: flex; align-items: center; gap: 14px; margin: 0 auto; }
+        .toolbar-right-tools { position: relative; display: flex; align-items: center; gap: 12px; color: #2f80ed; }
+
+        .view-switch { display: flex; font-family: "Open Sans", sans-serif; border-radius: 8px; font-weight: 600; font-size: 14px; background-color: #fff; padding: 1px; box-shadow: 0 3.11111px 6.22222px rgba(0,0,0,0.06); border: 1px solid #e5eaf0; }
+        .view-btn { margin: 1px; padding: 5px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; text-decoration: none; color: #0f3159; background: transparent; border: none; font-family: inherit; font-size: inherit; font-weight: inherit; }
+        .view-btn.active { background: #2f80ed; color: #fff; }
+
+        .zoom-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #0f3159; user-select: none; }
+        .zoom-btn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #dce3ec; background: #fff; color: #94a3b8; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .zoom-btn:hover { border-color: #2f80ed; color: #2f80ed; }
+        .calendar-icon-btn { background: none; border: none; color: #2f80ed; cursor: pointer; display: inline-flex; align-items: center; padding: 4px; border-radius: 6px; }
+        .calendar-icon-btn:hover { background: #eff6ff; }
+        .diary-calendar-popover {
+            display: none; position: absolute; top: calc(100% + 10px); right: 0; width: 310px;
+            background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 49, 89, 0.16);
+            border: 1px solid #e6ecf5; padding: 18px 18px 16px; z-index: 300; color: #0f3159;
+            font-family: "Open Sans", Arial, sans-serif; user-select: none;
+        }
+        .diary-calendar-popover.open { display: block; }
+        .cal-pop-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px; }
+        .cal-pop-title { font-size: 16px; font-weight: 700; color: #0f3159; }
+        .cal-pop-nav { display: flex; align-items: center; gap: 8px; }
+        .cal-pop-nav button { background: none; border: none; width: 28px; height: 28px; border-radius: 50%; color: #0f3159; font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .cal-pop-nav button:hover { background: #f1f5f9; color: #2f80ed; }
+        .cal-pop-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 13px; font-weight: 700; color: #0f3159; margin-bottom: 10px; }
+        .cal-pop-days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; }
+        .cal-pop-day { width: 34px; height: 34px; margin: 0 auto; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 400; color: #0f3159; cursor: pointer; border: 1px solid transparent; background: transparent; }
+        .cal-pop-day:hover { background: #eff6ff; color: #2f80ed; }
+        .cal-pop-day.is-today { border-color: #2f80ed; font-weight: 600; }
+        .cal-pop-day.is-selected { background: #2f80ed; color: #fff; font-weight: 600; }
+        .cal-pop-day.empty { cursor: default; pointer-events: none; }
+
+        .view-pane { display: none; }
+        .view-pane.active { display: block; }
+        #pane-rating { width: 940px; margin: 0 auto; }
+        #pane-semesters { width: 100%; background: #eff6ff; padding: 20px 0 70px; min-height: calc(100vh - 260px); }
+        .semesters-inner-wrap { width: 854px; margin: 0 auto; }
+
+        .diary-container { background-color: #eff6ff; padding: 0; position: relative; width: 100%; overflow: hidden; }
+        .week-grid-wrapper { position: relative; width: 100%; }
+        .week-grid { display: flex; justify-content: flex-start; align-items: stretch; padding: 0; width: 100%; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; }
+        .week-grid::-webkit-scrollbar { display: none; }
+        .week-band { display: flex; flex-direction: row; align-items: stretch; padding: 18px 6px 22px; flex-shrink: 0; }
+        .week-band.even { background-color: #cbd9f3; }
+        .week-band.odd  { background-color: #eff6ff; }
+
+        .day-column { flex: 0 0 222px; width: 222px; min-height: 560px; margin: 0 6px; padding: 0 0 8px; background: #fff; box-shadow: 0 3.11111px 6.22222px rgba(0, 0, 0, 0.06); border-radius: 8px; border: 1px solid #61a5e3; overflow: hidden; display: flex; flex-direction: column; }
+        .day-column.weekend { border-color: #c4d0e0; }
+        .day-column.today { border-color: #2f80ed; }
+
+        .day-header { height: 43px; padding: 10px 12px; margin: 0 0 4px; font-weight: 600; font-size: 14px; color: #fff; background-color: #61a5e3; text-align: left; display: flex; align-items: center; }
+        .day-column.weekend .day-header { background-color: #c4d0e0; }
+        .day-header.today { background-color: #2f80ed; }
+
+        .day-body { padding: 8px 12px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .lesson-card { display: flex; flex-direction: column; border-bottom: 1px solid #f0f3f7; padding-bottom: 8px; position: relative; }
+        .lesson-card:last-child { border-bottom: none; }
+        .lesson-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .lesson-info-col { flex: 1 1 auto; min-width: 0; }
+        .lesson-title { display: block; font-family: "Open Sans", Arial, sans-serif; font-size: 13.3px; font-weight: 600; color: #0f3159; line-height: 17px; margin-bottom: 2px; word-wrap: break-word; overflow-wrap: break-word; text-decoration: none; }
+        .lesson-title b { font-weight: 600; color: #0f3159; margin-right: 4px; flex-shrink: 0; }
+        .lesson-meta { font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+        .lesson-hw { display: flex; flex-direction: row; align-items: flex-start; gap: 6px; background: #eff6ff; border-radius: 8px; padding: 5px; font-family: "Open Sans", Arial, sans-serif; font-size: 13.3px; color: #0f3159; line-height: 1.36; margin-top: 4px; overflow: hidden; }
+        .lesson-hw span { flex: 1; min-width: 0; word-break: break-word; }
+
+        .lesson-grades-wrap { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px; max-width: 52px; flex-shrink: 0; }
+        .dnevnik-grade-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 6px; box-sizing: border-box; text-align: center; text-transform: uppercase; color: #fff; font-family: "Open Sans", Arial, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+        #gradeTooltip { position: fixed; z-index: 9999; background: #0f3159; color: #fff; font-family: "Open Sans", Arial, sans-serif; font-size: 13px; font-weight: 400; line-height: 1.3; padding: 8px 14px; border-radius: 10px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(15, 49, 89, 0.22); transform: translate(-50%, -100%); opacity: 0; transition: opacity 0.12s ease; }
+        #gradeTooltip.show { opacity: 1; }
+        #gradeTooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 6px 6px 0 6px; border-style: solid; border-color: #0f3159 transparent transparent transparent; }
+
+        .dnevnik-grade-tile.g5, .dnevnik-grade-tile.g4, .dnevnik-grade-tile-table.g5, .dnevnik-grade-tile-table.g4 { background-color: #4b9a25; }
+        .dnevnik-grade-tile.g3, .dnevnik-grade-tile-table.g3 { background-color: #ff8f00; }
+        .dnevnik-grade-tile.g2, .dnevnik-grade-tile.g1, .dnevnik-grade-tile-table.g2, .dnevnik-grade-tile-table.g1 { background-color: #cf3838; }
+        .dnevnik-grade-tile.gn, .dnevnik-grade-tile-table.gn { background-color: #94acc8; }
+
+        .weekend-text { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 24px; }
+        .scroll-arrow { position: absolute; top: 298px; transform: translateY(-50%); width: 32px; height: 32px; background-color: rgba(36, 98, 168, 0.55); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; padding-bottom: 2px; color: #fff; cursor: pointer; z-index: 10; user-select: none; transition: background-color 0.15s; }
+        .scroll-arrow:hover { background-color: rgba(36, 98, 168, 0.8); }
+        .scroll-arrow.left { left: 18px; }
+        .scroll-arrow.right { right: 18px; }
+        .semesters-card { width: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 3.11111px 6.22222px rgba(0, 0, 0, 0.06); overflow: hidden; }
+        .semesters-top-bar { width: 100%; min-height: 73.44px; padding: 20px 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #eef2f7; box-sizing: border-box; }
+        .semesters-left-controls { display: flex; align-items: center; gap: 14px; }
+        .year-class-switcher { display: inline-flex; align-items: center; gap: 6px; font-family: "Open Sans", Arial, sans-serif; font-size: 20px; font-weight: 400; color: #0f3159; user-select: none; line-height: 1.2; }
+        .year-class-arrow { background: none; border: none; color: #94a3b8; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; display: inline-flex; align-items: center; justify-content: center; }
+        .year-class-arrow:hover { color: #2f80ed; }
+        .rating-hint-pill { display: inline-flex; align-items: center; gap: 7px; background: #f1f5f9; border-radius: 16px; padding: 6px 14px 6px 10px; font-family: "Open Sans", Arial, sans-serif; font-size: 12px; font-weight: 400; color: #0f3159; white-space: nowrap; }
+        .rating-hint-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
+
+        .period-tabs-wrapper { margin-bottom: 0; }
+        .period-tabs-group { display: flex; font-family: "Open Sans", sans-serif; border: 1px solid #e0e7ed; border-radius: 8px; font-weight: 400; font-size: 14px; line-height: 19px; background-color: #fff; align-items: center; width: fit-content; }
+        .tab-pill { margin: 6px 0; padding: 0 9px; border-style: solid; border-color: #e0e7ed; border-width: 0 1px 0 0; color: #0f3159; font-weight: 400; cursor: pointer; background: transparent; font-family: inherit; font-size: inherit; line-height: inherit; }
+        .tab-pill:first-child { border-radius: 8px 0 0 8px; }
+        .tab-pill:last-child { border-radius: 0 8px 8px 0; border-width: 0; }
+        .tab-pill.active { padding: 6px 10px; margin: -1px; border: 1px solid #2f80ed; border-radius: 8px; color: #2f80ed; z-index: 1; background: #fff; }
+
+        .dnevnik-marks-wrapper { background: #ffffff; padding: 0 14px 10px; }
+        .dnevnik-marks-table { width: 100%; border-collapse: collapse; font-family: "Open Sans", Arial, sans-serif; table-layout: auto; }
+        .dnevnik-marks-table th { background: #ffffff; font-weight: 400; font-size: 11px; color: #000000; text-transform: none; height: 35.17px; padding: 8px; border-bottom: 1px solid #eef2f7; text-align: left; box-sizing: border-box; }
+        .dnevnik-marks-table th.th-subj-col { padding: 8px 8px 8px 12px; }
+        .dnevnik-marks-table th.center { text-align: center; }
+        .dnevnik-marks-table tbody tr { min-height: 45.07px; border-bottom: 1px solid #eef2f7; }
+        .dnevnik-marks-table tbody tr:last-child { border-bottom: none; }
+        .dnevnik-marks-table td { vertical-align: middle; padding: 1px; font-size: 14px; line-height: 1.35; box-sizing: border-box; }
+        .dnevnik-marks-table td.subject-name { font-weight: 400; color: #0f3159; font-size: 14px; padding: 1px 8px 1px 12px; height: 45.07px; }
+        .grades-strip-wrap { margin: 8px 0; min-height: 23.09px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .dnevnik-marks-table td.avg-cell { text-align: center; padding: 1px 8px; }
+        .dnevnik-marks-table td.qtr-cell { text-align: center; padding: 1px 8px; }
+        .dnevnik-marks-table.summary-grid-table th:not(:last-child),
+        .dnevnik-marks-table.summary-grid-table td:not(:last-child) { border-right: 1px solid #eef2f7; }
+
+        .dnevnik-grade-tile-table { display: inline-flex; align-items: center; justify-content: center; height: 18.7px; min-width: 16.49px; box-sizing: border-box; color: #FFFFFF; padding: 0 4px; font-family: "Open Sans", Arial, sans-serif; font-weight: 400; font-size: 14px; line-height: 1; border-radius: 2px; cursor: pointer; margin: 0; text-align: center; vertical-align: middle; transition: transform 0.1s; }
+        .dnevnik-grade-tile-table:hover { transform: scale(1.1); }
+        .dnevnik-grade-tile-table.g5, .dnevnik-grade-tile-table.g4 { background-color: #4B9A25; }
+        .dnevnik-grade-tile-table.g3 { background-color: #FF8F00; }
+        .dnevnik-grade-tile-table.g2, .dnevnik-grade-tile-table.g1 { background-color: #CF3838; }
+        .dnevnik-grade-tile-table.gn { background-color: #94ACC8; }
+
+        .dnevnik-avg-tile { display: inline-flex; align-items: center; justify-content: center; height: 18.7px; min-width: 16.49px; box-sizing: border-box; color: #FFFFFF; padding: 0 5px; font-family: "Open Sans", Arial, sans-serif; font-weight: 400; font-size: 14px; line-height: 1; border-radius: 2px; text-align: center; vertical-align: middle; }
+        .dnevnik-avg-tile.avg-green { background-color: #4B9A25; }
+        .dnevnik-avg-tile.avg-orange { background-color: #FF8F00; }
+        .dnevnik-avg-tile.avg-red { background-color: #CF3838; }
+
+        .dnevnik-qtr-tile { display: inline-flex; align-items: center; justify-content: center; height: 18.7px; min-width: 16.49px; box-sizing: border-box; padding: 0 4px; border-radius: 2px; font-family: "Open Sans", Arial, sans-serif; font-weight: 400; font-size: 14px; color: #FFFFFF; line-height: 1; vertical-align: middle; }
+        .dnevnik-qtr-tile.g5, .dnevnik-qtr-tile.g4 { background-color: #4B9A25; }
+        .dnevnik-qtr-tile.g3 { background-color: #FF8F00; }
+        .dnevnik-qtr-tile.g2, .dnevnik-qtr-tile.g1 { background-color: #CF3838; }
+        .dnevnik-qtr-tile.gn { background-color: #94ACC8; }
+        #gradeStatModal { display: none; position: fixed; inset: 0; background: rgba(26,43,74,0.45); backdrop-filter: blur(2px); z-index: 1100; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity 0.2s ease; }
+        #gradeStatModal.show { display: flex; opacity: 1; }
+        .stat-modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); padding: 22px 22px 26px; position: relative; transform: translateY(10px); transition: transform 0.2s ease; }
+        #gradeStatModal.show .stat-modal-box { transform: translateY(0); }
+        .stat-modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; background: #e2e8f0; border: none; border-radius: 50%; color: #64748b; font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+        .stat-modal-close:hover { background: #cbd5e1; color: #334155; }
+        .stat-modal-subject { font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1.2; margin-bottom: 4px; padding-right: 30px; }
+        .stat-modal-meta { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+        .stat-modal-divider { height: 1px; background: #e2e8f0; margin: 0 -22px 16px; }
+        .stat-modal-teacher { font-size: 14px; color: #64748b; margin-bottom: 18px; }
+        .stat-modal-teacher b { color: #1e293b; font-weight: 400; }
+        .stat-card { background: #f1f5f9; border-radius: 16px; padding: 18px 20px; display: flex; gap: 20px; align-items: stretch; }
+        .stat-left { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .stat-title { font-size: 14px; font-weight: 700; color: #1e293b; text-align: center; }
+        .stat-circle { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .stat-circle::before { content: ''; position: absolute; inset: 8px; background: #f1f5f9; border-radius: 50%; }
+        .stat-circle-value { position: relative; z-index: 1; font-size: 32px; font-weight: 400; color: #475569; line-height: 1; }
+        .stat-avg { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 6px; }
+        .stat-avg-pill { background: #65A30D; color: #fff; padding: 2px 10px; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+        .stat-avg-pill.orange { background: #FB923C; }
+        .stat-avg-pill.red { background: #DC2626; }
+        .stat-avg-pill.up::after { content: '↑'; font-size: 14px; }
+        .stat-right { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+        .stat-right-title { font-size: 14px; font-weight: 700; color: #1e293b; text-align: center; margin-bottom: 4px; }
+        .stat-row { display: flex; align-items: center; gap: 8px; }
+        .stat-row-badge { width: 22px; height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+        .stat-row-badge.g5, .stat-row-badge.g4 { background: #65A30D; }
+        .stat-row-badge.g3 { background: #FB923C; }
+        .stat-row-badge.g2, .stat-row-badge.g1 { background: #DC2626; }
+        .stat-row-text { font-size: 14px; color: #1e293b; white-space: nowrap; }
+        .stat-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat-dual-col { background: #f1f5f9; border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .stat-dual-col-title { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
+        .stat-dual-circle { width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .stat-dual-circle::before { content: ''; position: absolute; inset: 7px; background: #f1f5f9; border-radius: 50%; }
+        .stat-dual-value { position: relative; z-index: 1; font-size: 28px; font-weight: 400; color: #475569; line-height: 1; }
+        .stat-dual-legend { display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
+        .stat-dual-legend .stat-row-text { font-size: 13px; }
+        .stat-dual-legend .stat-row-badge { width: 20px; height: 20px; font-size: 11px; }
+    </style>
 </head>
 <body>
-<h2>Тест: цвета оценок с плюсами и минусами</h2>
-<div id="out"></div>
 
+<div class="app-shell">
+    <header class="header">
+        <div class="header-top">
+            <a href="admin.html" class="logo" title="Дневник.ру">
+                <img src="https://dnevnik.ru"
+                     alt="Дневник"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg style="display:none" viewBox="0 0 286 100" width="169" height="59" xmlns="http://w3.org">
+                    <rect x="7" y="54" width="11" height="32" rx="5.5" transform="rotate(-33 12 70)" fill="#b86cb4"/>
+                    <rect x="25" y="7" width="12" height="36" rx="6" transform="rotate(-7 31 25)" fill="#f3921f"/>
+                    <rect x="44" y="2" width="12" height="40" rx="6" transform="rotate(4 50 22)" fill="#f8d218"/>
+                    <rect x="62" y="10" width="12" height="36" rx="6" transform="rotate(18 68 28)" fill="#b3d335"/>
+                    <rect x="75" y="29" width="11" height="30" rx="5.5" transform="rotate(33 80 44)" fill="#4dc3e8"/>
+                    <path d="M23 50 C37 44, 67 48, 72 68 C77 87, 58 97, 37 96 C22 95, 19 88, 21 72 C22 61, 26 55, 34 55 L30 78 C29 84, 34 87, 42 86 C55 85, 62 77, 59 66 C56 56, 39 52, 24 55 Z" fill="#006eb3"/>
+                    <text x="77" y="93" font-family="'Open Sans', 'Comic Sans MS', Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#006eb3">невник</text>
+                </svg>
+            </a>
+
+            <div class="user-zone">
+                <div class="user-profile-box" id="topUserProfileBox" onclick="toggleTopUserMenu(event)">
+                    <div class="user-profile-box__avatar" id="topUserAvatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5"></circle>
+                            <circle cx="9" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <circle cx="15" cy="9.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                            <path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"></path>
+                        </svg>
+                    </div>
+                    <div class="user-profile-box__info">
+                        <div class="user-profile-box__row">
+                            <span class="user-name" id="userName">&nbsp;</span>
+                            <span class="user-profile-box__caret"></span>
+                        </div>
+                        <span class="user-profile-box__category" id="userRoleLabel">Учитель</span>
+                    </div>
+
+                    <div class="top-profile-menu" onclick="event.stopPropagation()">
+                        <a href="admin.html">Стартовая</a>
+                        <a href="#" onclick="event.preventDefault(); goBackToJournal();">Вернуться в журнал</a>
+                        <a href="#" onclick="event.preventDefault(); logout()">Выход</a>
+                    </div>
+                </div>
+
+                <div class="user-actions">
+                    <a href="#" onclick="event.preventDefault();">Помощь</a>
+                    <a href="#" class="logout" onclick="event.preventDefault(); logout()">Выход</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header-inner-wrap">
+            <ul class="header-menu">
+                <li><a href="admin.html" class="active">ОБРАЗОВАНИЕ</a></li>
+                <li><a href="#" onclick="return false">ОБЩЕНИЕ</a></li>
+                <li><a href="#" onclick="return false">ПРИЛОЖЕНИЯ</a></li>
+                
+                <ul class="header-submenu">
+                    <li class="header-submenu__item"><a href="admin.html?tab=classes" class="header-submenu__link">Классы и ученики</a></li>
+                    <li class="header-submenu__item"><a href="admin.html?tab=schedule" class="header-submenu__link">Расписание</a></li>
+                    <li class="header-submenu__item header-submenu__item_active"><a href="admin.html?tab=journals" class="header-submenu__link">Журналы</a></li>
+                    <li class="header-submenu__item"><a href="admin.html?tab=teachers" class="header-submenu__link">Учителя</a></li>
+                    <li class="header-submenu__item"><a href="admin.html?tab=subjects" class="header-submenu__link">Предметы</a></li>
+                </ul>
+            </ul>
+        </div>
+    </header>
+</div>
+<div class="content-wrap">
+    <div class="toolbar-outer">
+        <div class="feedback-row">
+            <a class="back-journal-link" onclick="goBackToJournal()">← Вернуться в журнал</a>
+            <a href="#" class="feedback-link" onclick="event.preventDefault()">Поделиться мнением о странице</a>
+        </div>
+        <div class="top-toolbar">
+            <div class="student-name" id="studentName">Загрузка...</div>
+            <div class="toolbar-center">
+                <div class="view-switch" id="viewSwitch">
+                    <button class="view-btn active" data-view="current" type="button">Текущая</button>
+                    <button class="view-btn" data-view="semesters" id="btnSemesters" type="button">По периодам</button>
+                    <button class="view-btn" data-view="rating" type="button">Рейтинг</button>
+                </div>
+                <div class="zoom-pill">
+                    <button type="button" class="zoom-btn" onclick="changeDiaryZoom(-10)">−</button>
+                    <span id="diaryZoomLabel">100 %</span>
+                    <button type="button" class="zoom-btn" onclick="changeDiaryZoom(10)">+</button>
+                </div>
+            </div>
+            <div class="toolbar-right-tools" id="diaryCalendarWrap">
+                <button type="button" class="calendar-icon-btn" id="diaryCalendarBtn" title="Выбрать дату" onclick="toggleDiaryCalendar(event)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </button>
+                <div class="diary-calendar-popover" id="diaryCalendarPopover" onclick="event.stopPropagation()"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="view-pane active" id="pane-current">
+        <div id="diaryContent"></div>
+    </div>
+
+    <div class="view-pane" id="pane-semesters">
+        <div class="semesters-inner-wrap">
+            <div class="semesters-card">
+                <div class="semesters-top-bar">
+                    <div class="semesters-left-controls">
+                        <div class="year-class-switcher" id="yearClassSwitcher">
+                            <button type="button" class="year-class-arrow" onclick="shiftSchoolYear(-1)" title="Предыдущий учебный год">‹</button>
+                            <span id="yearClassLabel">2026/2027</span>
+                            <button type="button" class="year-class-arrow" onclick="shiftSchoolYear(1)" title="Следующий учебный год">›</button>
+                        </div>
+                        <div class="period-tabs-wrapper"><div class="period-tabs-group" id="periodTabs"></div></div>
+                    </div>
+                    <div class="rating-hint-pill">
+                        <span class="rating-hint-icon">👆</span>
+                        <span>При нажатии на оценку покажется рейтинг</span>
+                    </div>
+                </div>
+                <div id="gradesTableContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="view-pane" id="pane-rating">
+        <div id="ratingContent"></div>
+    </div>
+</div>
+
+<div id="gradeStatModal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="stat-modal-box" onclick="event.stopPropagation()" id="statModalContent"></div>
+</div>
+<div id="gradeTooltip"></div>
+
+<script src="supabase-config.js"></script>
 <script>
-function bgColor(value) {
-    var s = String(value == null ? '' : value);
-    for (var i = 0; i < s.length; i++) {
-        var c = s.charCodeAt(i);
-        if (c >= 49 && c <= 53) { // символы '1'..'5'
-            var d = c - 48;
-            if (d === 5 || d === 4) return '#65A30D'; // зелёный
-            if (d === 3)            return '#FB923C'; // оранжевый
-            if (d === 2 || d === 1) return '#DC2626'; // красный
+    const DAYS_KEYS   = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    const DAYS_RU     = { mon: 'Пн', tue: 'Вт', wed: 'Ср', thu: 'Чт', fri: 'Пт', sat: 'Сб', sun: 'Вс' };
+    const JS_DAY_MAP  = { 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun' };
+    const MONTHS_GEN  = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const MONTHS_NOM  = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const PERIOD_NAMES = { 'Четверти': 'четверть', 'Семестры': 'семестр', 'Триместры': 'триместр', 'Полугодия': 'полугодие' };
+    const DEFAULT_LESSON_TYPE = 'ОТВ';
+
+    const params = new URLSearchParams(window.location.search);
+    const TARGET_STUDENT_ID = params.get('id');
+    const RETURN_CLASS_ID = params.get('class') || '';
+    const RETURN_SUBJECT_ID = params.get('subject') || '';
+
+    let CURRENT_STUDENT = null;
+    let CURRENT_CLASS = null;
+    let ALL_SUBJECTS = [];
+    let ALL_TEACHERS = [];
+    let ALL_JOURNALS = [];
+    let ALL_ROOMS = [];
+    let ALL_STUDENTS = [];
+    let CURRENT_SCHEDULES = [];
+    let PERIODS = [];
+    let PERIOD_SYSTEM = '';
+    let ACTIVE_PERIOD_INDEX = 0;
+    let CURRENT_WEEK_START = null;
+    let SUMMARY_TAB_ACTIVE = false;
+    let SCHOOL_YEAR_OFFSET = 0;
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        const div = document.createElement('div');
+        div.textContent = String(text);
+        return div.innerHTML;
+    }
+    function formatDateRu(d) { return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`; }
+    function formatDateShort(d) { return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`; }
+    function formatDateHuman(d) { return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; }
+    function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function parseKey(key) {
+        const p = String(key).split('_');
+        const d = new Date(p[0] + 'T00:00:00');
+        return { date: isNaN(d.getTime()) ? null : d, dateRu: isNaN(d.getTime()) ? p[0] : formatDateRu(d), lesson: p[1] || '' };
+    }
+    function parseCell(raw) {
+        if (raw === null || raw === undefined || raw === '') return { grade: '', presence: '' };
+        const s = String(raw).toUpperCase().trim();
+        const m = s.match(/^(СП|Н(?!З)|О|Б|П)/);
+        const presence = m ? m[0] : '';
+        const grade = presence ? s.slice(presence.length).trim() : s;
+        return { grade, presence };
+    }
+    function gradeClass(grade) {
+        const s = String(grade == null ? '' : grade);
+        for (let i = 0; i < s.length; i++) {
+            const d = s.charCodeAt(i) - 48;
+            if (d === 5 || d === 4) return 'g5';
+            if (d === 3) return 'g3';
+            if (d === 2 || d === 1) return 'g2';
+        }
+        return 'gn';
+    }
+    function firstDigit(v) {
+        const s = String(v == null ? '' : v);
+        for (let i = 0; i < s.length; i++) {
+            const d = s.charCodeAt(i) - 48;
+            if (d >= 1 && d <= 5) return d;
+        }
+        return null;
+    }
+    function getMondayOfCurrentWeek() {
+        const t = new Date(); t.setHours(0,0,0,0);
+        const dow = t.getDay();
+        const m = new Date(t);
+        m.setDate(t.getDate() + (dow === 0 ? -6 : 1 - dow));
+        return m;
+    }
+    function addDays(date, days) { const d = new Date(date); d.setDate(d.getDate() + days); return d; }
+    function getPresenceFullName(code) {
+        const map = { 'Н': 'Неявка', 'Б': 'Болеет', 'О': 'Опоздание', 'СП': 'Свободное посещение', 'П': 'Пропуск' };
+        return map[String(code || '').trim().toUpperCase()] || String(code || '');
+    }
+    function getLessonTypeFullName(abbr) {
+        const key = String(abbr || DEFAULT_LESSON_TYPE).trim().toUpperCase();
+        const map = {
+            'АК/Р': 'Административная контрольная работа', 'АД': 'Арифметический диктант', 'АУД': 'Аудирование',
+            'ВКР': 'Входная контрольная работа', 'ВКД': 'Входной контрольный диктант', 'ГОВОР': 'Говорение',
+            'ГИА': 'Государственная итоговая аттестация', 'ГЗ': 'Грамматическое задание', 'ДИАЛ': 'Диалогическая речь',
+            'Д': 'Диктант', 'ДУ': 'Дистанционный урок', 'ДОК': 'Доклад', 'Д/Р': 'Домашняя работа', 'ЗЧТ': 'Зачет',
+            'И': 'Изложение', 'ИПР': 'Индивидуальный проект', 'ИК/Р': 'Итоговая контрольная работа',
+            'ИКД': 'Итоговый контрольный диктант', 'КПР': 'Коллективный проект', 'ККР': 'Комплексная контрольная работа',
+            'КАТ': 'Комплексный анализ текста', 'КОНС': 'Консультация', 'К/Р': 'Контрольная работа',
+            'КС': 'Контрольное списывание', 'КД': 'Контрольный диктант', 'КОРР': 'Корректированная', 'КП': 'Курсовая работа',
+            'Л/Р': 'Лабораторная работа', 'ЛЗ': 'Лабораторное занятие', 'ЛЕК': 'Лекция', 'М/Д': 'Математический диктант',
+            'МЗ': 'Модульный зачет', 'МИУД': 'Мониторинг индивидуальных учебных достижений', 'НАИЗ': 'Наизусть',
+            'Н/З': 'Недельное задание', 'ОЗ': 'Обзорное занятие', 'ОИ': 'Обучающее изложение',
+            'ОС': 'Обучающее сочинение', 'О': 'Опрос', 'ОР': 'Орфографическая работа', 'ОТВ': 'Ответ на уроке',
+            'ПРЗ': 'Практическое занятие', 'ПР': 'Проверочная работа', 'ПРЗД': 'Продуктивные задания',
+            'ПР-Т': 'Проект', 'ПА': 'Промежуточная аттестация', 'Р/У': 'Работа на уроке', 'РНО': 'Работа над ошибками',
+            'К/К': 'Работа с контурными картами', 'РСТ': 'Работа с таблицами', 'Р/Т': 'Рабочая тетрадь', 'РЕФ': 'Реферат',
+            'С/Р': 'Самостоятельная работа', 'СЕМ': 'Семинар', 'СД': 'Словарный диктант', 'СОЧ': 'Сочинение',
+            'СК': 'Сочинение по картине', 'СПИС': 'Списывание', 'ТР': 'Творческая работа', 'ТЕСТ': 'Тест',
+            'ТЧ': 'Техника чтения', 'УР': 'Урок', 'У/И': 'Устное изложение', 'У/С': 'Устное сочинение',
+            'УС': 'Устный счет', 'ФВ': 'Факультатив', 'ЧИТ': 'Чтение', 'ЧТ/В': 'Чтение вслух',
+            'ЧТ/М': 'Чтение молча', 'ЭКС': 'Экскурсия', 'Я/Т': 'Языковая тема'
+        };
+        return map[key] || key || 'Ответ на уроке';
+    }
+    function formatShortFio(fullName) {
+        const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length >= 3) return parts[0] + ' ' + parts[1].charAt(0) + '.' + parts[2].charAt(0) + '.';
+        if (parts.length === 2) return parts[0] + ' ' + parts[1].charAt(0) + '.';
+        return fullName || '';
+    }
+    function toggleTopUserMenu(e) {
+        if (e) e.stopPropagation();
+        const box = document.getElementById('topUserProfileBox');
+        if (box) box.classList.toggle('open');
+    }
+    document.addEventListener('click', (e) => {
+        const box = document.getElementById('topUserProfileBox');
+        if (box && !box.contains(e.target)) box.classList.remove('open');
+    });
+    function goBackToJournal() {
+        if (RETURN_CLASS_ID && RETURN_SUBJECT_ID) {
+            window.location.href = `journal-view.html?class=${encodeURIComponent(RETURN_CLASS_ID)}&subject=${encodeURIComponent(RETURN_SUBJECT_ID)}`;
+        } else if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = 'admin.html?tab=journals';
         }
     }
-    return '#94A3B8'; // серый
-}
+    async function logout() {
+        if (!confirm('Выйти из кабинета?')) return;
+        try { const fb = await window._fbReady; await fb.signOut(fb.auth); } catch (e) {}
+        try { localStorage.removeItem('sj_session'); } catch (e) {}
+        window.location.replace('index.html');
+    }
+    function calcAverageFromValues(values) {
+        let sum = 0, cnt = 0;
+        (values || []).forEach(raw => {
+            if (raw === null || raw === undefined) return;
+            const cleaned = String(parseCell(raw).grade || '').replace(/[НОБП]|СП/g, '').trim();
+            if (!cleaned) return;
+            if (cleaned.includes('/')) {
+                cleaned.split('/').forEach(p => { const d = firstDigit(p); if (d !== null) { sum += d; cnt++; } });
+            } else {
+                const d = firstDigit(cleaned);
+                if (d !== null) { sum += d; cnt++; }
+            }
+        });
+        return cnt === 0 ? null : sum / cnt;
+    }
+    function getAvgClass(avg) {
+        if (avg === null || avg === undefined) return 'avg-empty';
+        if (avg <= 2.5) return 'avg-red';
+        if (avg <= 3.49) return 'avg-orange';
+        return 'avg-green';
+    }
+    function formatAvgValue(avg) {
+        if (avg === null || avg === undefined) return '';
+        const str = avg.toFixed(2);
+        if (str.endsWith('.00')) return str.slice(0, -3);
+        if (str.endsWith('0')) return str.slice(0, -1);
+        return str;
+    }
+    function setupViewSwitcher() {
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                const view = e.currentTarget.dataset.view;
+                document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+                document.getElementById('pane-' + view).classList.add('active');
+                const calWrap = document.getElementById('diaryCalendarWrap');
+                if (calWrap) calWrap.style.visibility = (view === 'current') ? 'visible' : 'hidden';
+            });
+        });
+    }
+    function getPeriodForDate(date) {
+        if (!date || !PERIODS.length) return null;
+        const dStr = isoDate(date);
+        return PERIODS.find(p => dStr >= p.start && dStr <= p.end) || null;
+    }
+    function getGridForDate(date) {
+        const period = getPeriodForDate(date);
+        const idx = period ? PERIODS.indexOf(period) : -1;
+        const schedule = idx >= 0 ? CURRENT_SCHEDULES.find(s => s.period_index === idx) : null;
+        if (schedule && schedule.grid) return schedule.grid;
+        if (CURRENT_SCHEDULES.length > 0 && CURRENT_SCHEDULES[0].grid) return CURRENT_SCHEDULES[0].grid;
+        return null;
+    }
+    async function resolveAccountOwner(teachers) {
+        try {
+            const raw = localStorage.getItem('sj_session');
+            if (raw) {
+                const sess = JSON.parse(raw);
+                if (sess && sess.full_name) return { name: sess.full_name, role: sess.role === 'admin' ? 'Администратор' : 'Учитель' };
+                if (sess && sess.id) {
+                    const t = teachers.find(x => String(x.id) === String(sess.id));
+                    if (t) return { name: t.full_name || t.name, role: 'Учитель' };
+                }
+            }
+        } catch (e) {}
+        try {
+            if (window._fbReady) {
+                const fb = await window._fbReady;
+                const user = await new Promise((resolve) => {
+                    const unsub = fb.onAuthStateChanged(fb.auth, (u) => { unsub(); resolve(u); });
+                });
+                if (user && user.email) {
+                    const login = user.email.split('@')[0];
+                    if (login === 'admin') return { name: 'Администратор', role: 'Администратор' };
+                    const t = teachers.find(x => String(x.login || '').trim() === login);
+                    if (t) return { name: t.full_name || t.name, role: 'Учитель' };
+                }
+            }
+        } catch (e) {}
+        return { name: 'Учитель', role: 'Учитель' };
+    }
 
-// Тестируем разные значения
-var testValues = ['5', '5+', '5-', '4', '4+', '4-', '3', '3+', '2', '2-', '1', '5/4', '2/3-', 'Н', '', 'Н5'];
-var out = document.getElementById('out');
+    (async function init() {
+        setupViewSwitcher();
+        try {
+            if (!TARGET_STUDENT_ID) {
+                document.getElementById('studentName').textContent = 'Не указан ID ученика.';
+                return;
+            }
+            const [classes, subjects, teachers, journals, students, schedules, rooms, periodDocs] = await Promise.all([
+                DB.getAll('classes'), DB.getAll('subjects'), DB.getAll('teachers'),
+                DB.getAll('journals'), DB.getAll('students'), DB.getAll('class_schedules'),
+                DB.getAll('rooms'), DB.getAll('educational_periods')
+            ]);
 
-testValues.forEach(function (v) {
-    var color = bgColor(v);
-    var row = document.createElement('div');
-    row.className = 'test-row';
-    row.innerHTML = '<b>' + (v === '' ? '(пусто)' : v) + ':</b>' +
-        '<span class="box" style="background:' + color + ';">' + (v === '' ? '?' : v) + '</span>' +
-        ' <span style="color:#666;font-family:monospace;">' + color + '</span>';
-    out.appendChild(row);
-});
+            const owner = await resolveAccountOwner(teachers);
+            document.getElementById('userName').textContent = formatShortFio(owner.name);
+            document.getElementById('userRoleLabel').textContent = owner.role;
 
-console.log('Тест завершён. Проверь цвета выше.');
+            const student = students.find(s => String(s.id) === String(TARGET_STUDENT_ID));
+            if (!student) {
+                document.getElementById('studentName').textContent = 'Ученик не найден.';
+                return;
+            }
+
+            CURRENT_STUDENT = student;
+            CURRENT_CLASS = classes.find(c => String(c.id) === String(student.class_id)) || null;
+            ALL_STUDENTS = students;
+            ALL_SUBJECTS = subjects;
+            ALL_TEACHERS = teachers;
+            ALL_ROOMS = rooms;
+            ALL_JOURNALS = journals.filter(j => String(j.class_id) === String(CURRENT_STUDENT.class_id));
+            CURRENT_SCHEDULES = schedules.filter(s => String(s.class_id) === String(CURRENT_STUDENT.class_id));
+
+            const pd = periodDocs[0] || null;
+            PERIODS = pd ? (pd.periods || []) : [];
+            PERIOD_SYSTEM = pd ? (pd.system || '') : '';
+            ACTIVE_PERIOD_INDEX = findActivePeriodIndex();
+
+            CURRENT_WEEK_START = new Date();
+            CURRENT_WEEK_START.setHours(0, 0, 0, 0);
+            document.getElementById('studentName').textContent = student.full_name.split(' ').slice(0, 2).join(' ');
+            document.title = `${student.full_name} — Успеваемость — Дневник.ру`;
+
+            const semLabel = PERIOD_SYSTEM === 'Семестры' ? 'По семестрам' :
+                             PERIOD_SYSTEM === 'Четверти' ? 'По четвертям' :
+                             PERIOD_SYSTEM === 'Триместры' ? 'По триместрам' : 'По периодам';
+            document.getElementById('btnSemesters').textContent = semLabel;
+
+            renderAll();
+        } catch (err) {
+            console.error(err);
+            document.getElementById('studentName').textContent = 'Ошибка загрузки.';
+        }
+    })();
+    function findActivePeriodIndex() {
+        if (PERIODS.length === 0) return 0;
+        const t = new Date(); t.setHours(0,0,0,0);
+        for (let i = 0; i < PERIODS.length; i++) {
+            const s = new Date(PERIODS[i].start + 'T00:00:00');
+            const e = new Date(PERIODS[i].end + 'T23:59:59');
+            if (t >= s && t <= e) return i;
+        }
+        return 0;
+    }
+
+    function collectAllStudentGrades() {
+        const result = [];
+        ALL_JOURNALS.forEach(journal => {
+            const sg = (journal.grades && journal.grades[CURRENT_STUDENT.id]) || {};
+            const subjObj = ALL_SUBJECTS.find(s => String(s.id) === String(journal.subject_id));
+            if (!subjObj) return;
+            Object.entries(sg).forEach(([key, val]) => {
+                if (val === '' || val === null || val === undefined) return;
+                const parsed = parseKey(key);
+                const cell = parseCell(val);
+                const base = { subject: subjObj.name, subjectObj: subjObj, key, date: parsed.date, dateRu: parsed.dateRu, lesson: parsed.lesson };
+                if (cell.grade) result.push({ ...base, kind: 'grade', grade: cell.grade, presence: '' });
+                if (cell.presence) result.push({ ...base, kind: 'presence', grade: '', presence: cell.presence });
+            });
+        });
+        return result;
+    }
+
+    function renderAll() {
+        renderDiary();
+        renderPeriodTabs();
+        renderGradesTable();
+        renderRating();
+    }
+
+    let DIARY_ZOOM = 100;
+    function changeDiaryZoom(delta) {
+        DIARY_ZOOM = Math.min(130, Math.max(80, DIARY_ZOOM + delta));
+        const lbl = document.getElementById('diaryZoomLabel');
+        if (lbl) lbl.textContent = DIARY_ZOOM + ' %';
+        const content = document.querySelector('.content-wrap');
+        if (content) content.style.zoom = (DIARY_ZOOM / 100) * 1.1;
+    }
+
+    let CAL_VIEW_YEAR = new Date().getFullYear();
+    let CAL_VIEW_MONTH = new Date().getMonth();
+
+    function toggleDiaryCalendar(e) {
+        if (e) e.stopPropagation();
+        const pop = document.getElementById('diaryCalendarPopover');
+        if (!pop) return;
+        const willOpen = !pop.classList.contains('open');
+        if (willOpen) {
+            const base = CURRENT_WEEK_START ? new Date(CURRENT_WEEK_START) : new Date();
+            CAL_VIEW_YEAR = base.getFullYear();
+            CAL_VIEW_MONTH = base.getMonth();
+            renderDiaryCalendarPopover();
+            pop.classList.add('open');
+        } else {
+            pop.classList.remove('open');
+        }
+    }
+
+    function shiftDiaryCalendarMonth(delta) {
+        CAL_VIEW_MONTH += delta;
+        if (CAL_VIEW_MONTH < 0) { CAL_VIEW_MONTH = 11; CAL_VIEW_YEAR--; }
+        if (CAL_VIEW_MONTH > 11) { CAL_VIEW_MONTH = 0; CAL_VIEW_YEAR++; }
+        renderDiaryCalendarPopover();
+    }
+
+    function selectDiaryCalendarDate(year, month, day) {
+        const picked = new Date(year, month, day);
+        picked.setHours(0, 0, 0, 0);
+        CURRENT_WEEK_START = picked;
+        const pop = document.getElementById('diaryCalendarPopover');
+        if (pop) pop.classList.remove('open');
+
+        const targetIso = isoDate(picked);
+        const existingCard = document.querySelector(`.day-column[data-date="${targetIso}"]`);
+        const gridEl = document.getElementById('weekGrid');
+        if (existingCard && gridEl) {
+            document.querySelectorAll('.day-column').forEach(el => el.removeAttribute('id'));
+            existingCard.id = 'centerDayColumn';
+            const zoomFactor = parseFloat(getComputedStyle(document.querySelector('.content-wrap')).zoom) || 1;
+            const gridRect = gridEl.getBoundingClientRect();
+            const cardRect = existingCard.getBoundingClientRect();
+            const delta = ((cardRect.left + cardRect.width / 2) - (gridRect.left + gridRect.width / 2)) / zoomFactor;
+            gridEl.scrollTo({ left: Math.max(0, gridEl.scrollLeft + delta), behavior: 'smooth' });
+        } else {
+            renderDiary(true);
+        }
+    }
+
+    function renderDiaryCalendarPopover() {
+        const pop = document.getElementById('diaryCalendarPopover');
+        if (!pop) return;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const selected = CURRENT_WEEK_START ? new Date(CURRENT_WEEK_START) : today;
+        selected.setHours(0, 0, 0, 0);
+
+        const firstDay = new Date(CAL_VIEW_YEAR, CAL_VIEW_MONTH, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(CAL_VIEW_YEAR, CAL_VIEW_MONTH + 1, 0).getDate();
+
+        let daysHtml = '';
+        for (let i = 0; i < startOffset; i++) daysHtml += `<span class="cal-pop-day empty"></span>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+            const cellDate = new Date(CAL_VIEW_YEAR, CAL_VIEW_MONTH, d);
+            cellDate.setHours(0, 0, 0, 0);
+            const isSel = cellDate.getTime() === selected.getTime();
+            const isTod = cellDate.getTime() === today.getTime();
+            const cls = 'cal-pop-day' + (isSel ? ' is-selected' : '') + (isTod ? ' is-today' : '');
+            daysHtml += `<button type="button" class="${cls}" onclick="selectDiaryCalendarDate(${CAL_VIEW_YEAR}, ${CAL_VIEW_MONTH}, ${d})">${d}</button>`;
+        }
+
+        pop.innerHTML = `
+            <div class="cal-pop-header">
+                <div class="cal-pop-title">${MONTHS_NOM[CAL_VIEW_MONTH]} ${CAL_VIEW_YEAR}</div>
+                <div class="cal-pop-nav">
+                    <button type="button" onclick="shiftDiaryCalendarMonth(-1)">‹</button>
+                    <button type="button" onclick="shiftDiaryCalendarMonth(1)">›</button>
+                </div>
+            </div>
+            <div class="cal-pop-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div class="cal-pop-days">${daysHtml}</div>
+        `;
+    }
+    document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('diaryCalendarWrap');
+        const pop = document.getElementById('diaryCalendarPopover');
+        if (wrap && pop && !wrap.contains(e.target)) pop.classList.remove('open');
+    });
+    function renderDiary(smoothStart = false) {
+        const container = document.getElementById('diaryContent');
+        if (!CURRENT_STUDENT) { container.innerHTML = 'Загрузка...'; return; }
+
+        const centerDate = new Date(CURRENT_WEEK_START || new Date());
+        centerDate.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let html = `<div class="diary-container"><div class="week-grid-wrapper"><button class="scroll-arrow left" id="scrollLeftBtn">‹</button><div class="week-grid" id="weekGrid">`;
+
+        let maxLesson = 7;
+        CURRENT_SCHEDULES.forEach(s => {
+            if (!s.grid) return;
+            Object.values(s.grid).forEach(dayGrid => {
+                Object.keys(dayGrid || {}).forEach(num => {
+                    const n = parseInt(num, 10);
+                    if (!isNaN(n) && n > maxLesson) maxLesson = n;
+                });
+            });
+        });
+
+        const all = collectAllStudentGrades();
+        const baseMonday = getMondayOfCurrentWeek();
+        const centerMonday = new Date(centerDate);
+        const cDow = centerMonday.getDay();
+        centerMonday.setDate(centerMonday.getDate() - (cDow === 0 ? 6 : cDow - 1));
+
+        for (let w = -3; w <= 3; w++) {
+            const weekMonday = addDays(centerMonday, w * 7);
+            const weeksDiff = Math.round((weekMonday.getTime() - baseMonday.getTime()) / (7 * 24 * 60 * 60 * 1000));
+            const bandClass = Math.abs(weeksDiff) % 2 === 0 ? 'even' : 'odd';
+            html += `<div class="week-band ${bandClass}">`;
+
+            for (let dIdx = 0; dIdx < 7; dIdx++) {
+                const date = addDays(weekMonday, dIdx);
+                const dayKey = JS_DAY_MAP[date.getDay()];
+                const isWeekend = (dayKey === 'sun');
+                const isToday = date.getTime() === today.getTime();
+                const isCenter = date.getTime() === centerDate.getTime();
+
+                const grid = getGridForDate(date);
+                const dayGrid = (grid && grid[dayKey]) || {};
+                let lessonsHtml = '';
+                if (isWeekend) {
+                    lessonsHtml = `<div class="weekend-text">Выходной день</div>`;
+                } else {
+                    const subjectOccurrenceCounter = {};
+                    for (let n = 1; n <= maxLesson; n++) {
+                        const lesson = dayGrid[n] || dayGrid[String(n)];
+                        if (!lesson || !lesson.subject) continue;
+
+                        const subjLower = String(lesson.subject || '').trim().toLowerCase();
+                        const occurrenceIdx = subjectOccurrenceCounter[subjLower] || 0;
+                        subjectOccurrenceCounter[subjLower] = occurrenceIdx + 1;
+
+                        let roomName = lesson.roomName || '';
+                        if (!roomName && lesson.roomId) {
+                            const r = ALL_ROOMS.find(x => String(x.id) === String(lesson.roomId));
+                            if (r) roomName = r.number;
+                        }
+                        const timeStr = lesson.start && lesson.end ? `${lesson.start} - ${lesson.end}` : '';
+                        const roomStr = roomName ? `, ${roomName} каб.` : '';
+                        const metaText = `${timeStr}${roomStr}`.replace(/^,\s*/, '');
+
+                        const dateStr = isoDate(date);
+                        const key = dateStr + '_' + n;
+                        const subjObj = ALL_SUBJECTS.find(s => String(s.name || '').trim().toLowerCase() === subjLower);
+                        const journal = subjObj ? ALL_JOURNALS.find(j => String(j.subject_id) === String(subjObj.id)) : null;
+
+                        const dateKeysSet = new Set();
+                        if (journal) {
+                            [journal.lessons, journal.lesson_types].forEach(obj => {
+                                if (!obj) return;
+                                Object.keys(obj).forEach(k => { if (String(k).startsWith(dateStr)) dateKeysSet.add(k); });
+                            });
+                            if (journal.grades && journal.grades[CURRENT_STUDENT.id]) {
+                                Object.keys(journal.grades[CURRENT_STUDENT.id]).forEach(k => { if (String(k).startsWith(dateStr)) dateKeysSet.add(k); });
+                            }
+                        }
+
+                        const lessonGroupsMap = new Map();
+                        Array.from(dateKeysSet).forEach(k => {
+                            const parts = String(k).split('_');
+                            const baseGroupKey = parts.length >= 2 ? `${parts[0]}_${parts[1]}` : parts[0];
+                            if (!lessonGroupsMap.has(baseGroupKey)) lessonGroupsMap.set(baseGroupKey, []);
+                            lessonGroupsMap.get(baseGroupKey).push(k);
+                        });
+                        const sortedGroupEntries = Array.from(lessonGroupsMap.entries()).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+                        const matchedGroupKeys = lessonGroupsMap.has(key) ? lessonGroupsMap.get(key) : (sortedGroupEntries[occurrenceIdx] ? sortedGroupEntries[occurrenceIdx][1] : []);
+                        const primaryKey = matchedGroupKeys.find(k => String(k).endsWith('_0')) || matchedGroupKeys[0] || null;
+
+                        let homeworkList = [];
+                        if (journal && journal.lessons) {
+                            const extractHw = (val) => {
+                                if (!val) return [];
+                                if (typeof val === 'string') return val.trim() ? [val.trim()] : [];
+                                if (Array.isArray(val)) return val.flatMap(extractHw).filter(Boolean);
+                                return extractHw(val.h ?? val.hw ?? val.homework ?? '');
+                            };
+                            homeworkList = extractHw(primaryKey ? journal.lessons[primaryKey] : null);
+                        }
+
+                        const seenPresences = new Set();
+                        const dayItems = all.filter(g => String(g.subject || '').trim().toLowerCase() === subjLower && matchedGroupKeys.includes(g.key))
+                            .sort((a, b) => (parseInt(String(a.key).split('_')[2] || '0', 10) - parseInt(String(b.key).split('_')[2] || '0', 10)) || ((a.kind === 'presence' ? 0 : 1) - (b.kind === 'presence' ? 0 : 1)))
+                            .filter(item => {
+                                if (item.kind !== 'presence') return true;
+                                if (seenPresences.has(item.presence)) return false;
+                                seenPresences.add(item.presence);
+                                return true;
+                            });
+
+                        let gradesWrap = '';
+                        if (dayItems.length > 0) {
+                            const tilesHtml = dayItems.map(item => {
+                                const val = item.kind === 'presence' ? item.presence : item.grade;
+                                if (item.kind === 'presence') return `<span class="dnevnik-grade-tile ${gradeClass(val)}" data-work-type="${escapeHtml(getPresenceFullName(val))}" style="cursor:default;">${escapeHtml(val)}</span>`;
+                                const rawType = (journal && journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE;
+                                const workTypeFull = getLessonTypeFullName(rawType);
+                                const safeSubj = escapeHtml(lesson.subject).replace(/'/g, "\\'");
+                                const safeVal = escapeHtml(val).replace(/'/g, "\\'");
+                                const safeKey = escapeHtml(item.key).replace(/'/g, "\\'");
+                                return `<span class="dnevnik-grade-tile ${gradeClass(val)}" data-work-type="${escapeHtml(workTypeFull)}" onclick="openGradeStat('${safeSubj}','${safeVal}','${safeKey}')">${escapeHtml(val)}</span>`;
+                            }).join('');
+                            gradesWrap = `<div class="lesson-grades-wrap">${tilesHtml}</div>`;
+                        }
+
+                        const hwHtml = homeworkList.map(hwText => `<div class="lesson-hw"><span>${escapeHtml(hwText)}</span></div>`).join('');
+                        lessonsHtml += `<div class="lesson-card"><div class="lesson-top-row"><div class="lesson-info-col"><span class="lesson-title"><b>${n}.</b> ${escapeHtml(lesson.subject)}</span><div class="lesson-meta">${metaText}</div></div>${gradesWrap}</div>${hwHtml}</div>`;
+                    }
+                }
+
+                const headerBg = isWeekend ? 'background-color:#c4d0e0;' : (isToday ? 'background-color:#2f80ed;' : '');
+                html += `<div class="day-column ${isWeekend ? 'weekend' : ''} ${isToday ? 'today' : ''}" data-date="${isoDate(date)}" ${isCenter ? 'id="centerDayColumn"' : ''}><div class="day-header" style="${headerBg}">${DAYS_RU[dayKey].toUpperCase()}, ${formatDateShort(date)}${isToday ? ', сегодня' : ''}</div><div class="day-body">${lessonsHtml}</div></div>`;
+            }
+            html += `</div>`;
+        }
+
+        html += `</div><button class="scroll-arrow right" id="scrollRightBtn">›</button></div></div>`;
+        container.innerHTML = html;
+
+        const gridEl = document.getElementById('weekGrid');
+        const centerEl = document.getElementById('centerDayColumn');
+        if (gridEl && centerEl) {
+            gridEl.style.scrollBehavior = 'auto';
+            requestAnimationFrame(() => {
+                const zoomFactor = parseFloat(getComputedStyle(document.querySelector('.content-wrap')).zoom) || 1;
+                const delta = ((centerEl.getBoundingClientRect().left + centerEl.getBoundingClientRect().width / 2) - (gridEl.getBoundingClientRect().left + gridEl.getBoundingClientRect().width / 2)) / zoomFactor;
+                const targetX = Math.max(0, gridEl.scrollLeft + delta);
+                gridEl.scrollLeft = targetX;
+                requestAnimationFrame(() => { gridEl.style.scrollBehavior = 'smooth'; });
+            });
+        }
+        document.getElementById('scrollLeftBtn').addEventListener('click', () => gridEl.scrollBy({ left: -702, behavior: 'smooth' }));
+        document.getElementById('scrollRightBtn').addEventListener('click', () => gridEl.scrollBy({ left: 702, behavior: 'smooth' }));
+    }
+    function getBaseSchoolYearStart() {
+        if (PERIODS.length > 0 && PERIODS[0].start) {
+            const y = parseInt(String(PERIODS[0].start).slice(0, 4), 10);
+            if (!isNaN(y)) return y;
+        }
+        const now = new Date();
+        return now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+    }
+    function updateYearClassLabel() {
+        const lbl = document.getElementById('yearClassLabel');
+        if (!lbl) return;
+        const startYear = getBaseSchoolYearStart() + SCHOOL_YEAR_OFFSET;
+        const classSuffix = CURRENT_CLASS && CURRENT_CLASS.name ? ` (${CURRENT_CLASS.name})` : '';
+        lbl.textContent = `${startYear}/${startYear + 1}${classSuffix}`;
+    }
+    function shiftSchoolYear(delta) { SCHOOL_YEAR_OFFSET += delta; updateYearClassLabel(); }
+    function getShortPeriodHeader() {
+        if (SUMMARY_TAB_ACTIVE || PERIODS.length === 0 || !PERIODS[ACTIVE_PERIOD_INDEX]) return 'Итог';
+        const shortMap = { 'Четверти': 'чтв', 'Семестры': 'сем', 'Триместры': 'трм', 'Полугодия': 'плг' };
+        return `${ACTIVE_PERIOD_INDEX + 1} ${shortMap[PERIOD_SYSTEM] || 'пер'}`;
+    }
+    function renderPeriodTabs() {
+        updateYearClassLabel();
+        const container = document.getElementById('periodTabs');
+        if (!container) return;
+        container.innerHTML = '';
+        if (PERIODS.length === 0) {
+            const tab = document.createElement('button');
+            tab.type = 'button'; tab.className = 'tab-pill active'; tab.textContent = 'Периоды не созданы'; tab.disabled = true;
+            container.appendChild(tab); return;
+        }
+        PERIODS.forEach((p, idx) => {
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            const isActive = (!SUMMARY_TAB_ACTIVE && idx === ACTIVE_PERIOD_INDEX);
+            tab.className = 'tab-pill' + (isActive ? ' active' : '');
+            tab.textContent = isActive ? ((idx + 1) + ' ' + (PERIOD_NAMES[PERIOD_SYSTEM] || 'период')) : String(idx + 1);
+            tab.addEventListener('click', () => { SUMMARY_TAB_ACTIVE = false; ACTIVE_PERIOD_INDEX = idx; renderPeriodTabs(); renderGradesTable(); });
+            container.appendChild(tab);
+        });
+        const totalTab = document.createElement('button');
+        totalTab.type = 'button';
+        totalTab.className = 'tab-pill' + (SUMMARY_TAB_ACTIVE ? ' active' : '');
+        totalTab.textContent = 'итог';
+        totalTab.addEventListener('click', () => { SUMMARY_TAB_ACTIVE = true; renderPeriodTabs(); renderGradesTable(); });
+        container.appendChild(totalTab);
+    }
+    function getScheduleSubjects() {
+        const set = new Set();
+        CURRENT_SCHEDULES.forEach(s => { if (s.grid) Object.values(s.grid).forEach(g => Object.values(g || {}).forEach(l => { if (l && l.subject) set.add(l.subject); })); });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'));
+    }
+    function getPeriodRange() {
+        if (SUMMARY_TAB_ACTIVE || PERIODS.length === 0) return null;
+        const p = PERIODS[ACTIVE_PERIOD_INDEX];
+        return p ? { start: p.start, end: p.end } : null;
+    }
+    function renderGradesTable() {
+        const container = document.getElementById('gradesTableContainer');
+        if (!CURRENT_STUDENT) return;
+        const subjectsFromSchedule = getScheduleSubjects();
+        if (subjectsFromSchedule.length === 0) { container.innerHTML = `<div style="text-align:center;padding:40px;color:#999;">Расписание ещё не составлено.</div>`; return; }
+
+        const range = getPeriodRange();
+        const shortPeriodLabel = getShortPeriodHeader();
+        let html = `<div class="dnevnik-marks-wrapper"><table class="dnevnik-marks-table ${SUMMARY_TAB_ACTIVE ? 'summary-grid-table' : ''}">`;
+
+        if (SUMMARY_TAB_ACTIVE) {
+            const pCount = PERIODS.length;
+            const subjColW = Math.max(180, 912 - pCount * 108 - 105);
+            html += `<colgroup><col style="width:${subjColW}px">` + Array(pCount).fill('<col style="width:108px">').join('') + `<col style="width:105px"></colgroup>`;
+            const unit = ({ 'Четверти': 'чтв', 'Семестры': 'сем', 'Триместры': 'трм', 'Полугодия': 'плг' })[PERIOD_SYSTEM] || 'пер';
+            html += '<thead><tr><th class="th-subj-col">Предмет</th>' + PERIODS.map((_, i) => `<th class="center">${i + 1} ${unit}</th>`).join('') + '<th class="center">Итог</th></tr></thead><tbody>';
+
+            subjectsFromSchedule.forEach(subjectName => {
+                const subjObj = ALL_SUBJECTS.find(s => s.name === subjectName);
+                const journal = subjObj ? ALL_JOURNALS.find(j => String(j.subject_id) === String(subjObj.id)) : null;
+                const qtrGrades = (journal && journal.qtr_grades && journal.qtr_grades[CURRENT_STUDENT.id]) || {};
+                html += `<tr><td class="subject-name">${escapeHtml(subjectName)}</td>`;
+                PERIODS.forEach((_, idx) => {
+                    const g = qtrGrades[idx] || qtrGrades[String(idx)] || null;
+                    html += g ? `<td class="qtr-cell"><span class="dnevnik-qtr-tile ${gradeClass(g)}">${escapeHtml(g)}</span></td>` : `<td class="qtr-cell"></td>`;
+                });
+                const finalG = qtrGrades['final'] || null;
+                html += (finalG ? `<td class="qtr-cell"><span class="dnevnik-qtr-tile ${gradeClass(finalG)}">${escapeHtml(finalG)}</span></td>` : `<td class="qtr-cell"></td>`) + '</tr>';
+            });
+            container.innerHTML = html + '</tbody></table></div>';
+            return;
+        }
+
+        html += '<colgroup><col style="min-width:190px;white-space:nowrap;"><col style="width:auto;"><col style="width:75px;"><col style="width:56px;"></colgroup>';
+        html += '<thead><tr><th colspan="2" class="th-subj-col">Предмет</th><th class="center" style="white-space:nowrap;">Ср. балл</th><th class="center" style="white-space:nowrap;">' + escapeHtml(shortPeriodLabel) + '</th></tr></thead><tbody>';
+
+        subjectsFromSchedule.forEach(subjectName => {
+            const subjObj = ALL_SUBJECTS.find(s => s.name === subjectName);
+            const journal = subjObj ? ALL_JOURNALS.find(j => String(j.subject_id) === String(subjObj.id)) : null;
+            if (!journal) { html += `<tr><td class="subject-name">${escapeHtml(subjectName)}</td><td colspan="3" style="color:#94a3b8;font-style:italic;font-size:13px;">Журнал не найден</td></tr>`; return; }
+
+            let displayGrades = [];
+            const sg = (journal.grades && journal.grades[CURRENT_STUDENT.id]) || {};
+            const sortedEntries = Object.entries(sg).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+            const seenLessonPresences = new Set();
+
+            sortedEntries.forEach(([key, val]) => {
+                if (!val) return;
+                const parts = String(key).split('_');
+                const dateStr = parts[0];
+                if (range && (dateStr < range.start || dateStr > range.end)) return;
+                const cell = parseCell(val);
+                if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade' });
+                if (cell.presence) {
+                    const presSig = `${parts[0]}_${parts[1] || '0'}__${cell.presence}`;
+                    if (!seenLessonPresences.has(presSig)) { seenLessonPresences.add(presSig); displayGrades.push({ val: cell.presence, key, kind: 'presence' }); }
+                }
+            });
+
+            const avg = calcAverageFromValues(displayGrades.map(x => x.val));
+            const qtrGrades = (journal.qtr_grades && journal.qtr_grades[CURRENT_STUDENT.id]) || {};
+            const periodQtr = qtrGrades[ACTIVE_PERIOD_INDEX] || qtrGrades[String(ACTIVE_PERIOD_INDEX)] || null;
+
+            html += `<tr><td class="subject-name">${escapeHtml(subjectName)}</td>`;
+            if (displayGrades.length === 0) {
+                html += '<td><div style="color:#000000;font-size:12px;margin:5px 0 0 0;">Нет выставленных оценок</div></td>';
+            } else {
+                html += '<td><div class="grades-strip-wrap">' + displayGrades.map(item => {
+                    const cls = gradeClass(item.val);
+                    if (item.kind === 'presence') return `<span class="dnevnik-grade-tile-table ${cls}" data-work-type="${escapeHtml(getPresenceFullName(item.val))}" style="cursor:default;transform:none;">${escapeHtml(item.val)}</span>`;
+                    const rawType = (journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE;
+                    const safeSubj = escapeHtml(subjectName).replace(/'/g, "\\'");
+                    const safeVal = escapeHtml(item.val).replace(/'/g, "\\'");
+                    const safeKey = escapeHtml(item.key).replace(/'/g, "\\'");
+                    return `<span class="dnevnik-grade-tile-table ${cls}" data-work-type="${escapeHtml(getLessonTypeFullName(rawType))}" onclick="openGradeStat('${safeSubj}','${safeVal}','${safeKey}')">${escapeHtml(item.val)}</span>`;
+                }).join('') + '</div></td>';
+            }
+            html += (avg !== null ? `<td class="avg-cell"><span class="dnevnik-avg-tile ${getAvgClass(avg)}">${formatAvgValue(avg)}</span></td>` : `<td class="avg-cell"></td>`);
+            html += (periodQtr ? `<td class="qtr-cell"><span class="dnevnik-qtr-tile ${gradeClass(periodQtr)}">${escapeHtml(periodQtr)}</span></td>` : `<td class="qtr-cell"></td>`) + '</tr>';
+        });
+        container.innerHTML = html + '</tbody></table></div>';
+    }
+    function fmtScore(n) { return n == null ? '—' : Number(n).toFixed(2); }
+    function calcStudentOverallAvg(studentId, periodRange) {
+        let sum = 0, count = 0;
+        ALL_JOURNALS.forEach(journal => {
+            const sg = journal.grades && journal.grades[studentId];
+            if (!sg) return;
+            Object.entries(sg).forEach(([key, val]) => {
+                if (periodRange) { const dStr = key.split('_')[0]; if (dStr < periodRange.start || dStr > periodRange.end) return; }
+                const d = firstDigit(parseCell(val).grade);
+                if (d) { sum += d; count++; }
+            });
+        });
+        return count > 0 ? sum / count : null;
+    }
+    function renderRating() {
+        const container = document.getElementById('ratingContent');
+        if (!container || !CURRENT_STUDENT || !CURRENT_CLASS) return;
+        const periodRange = getPeriodRange();
+        const myId = CURRENT_STUDENT.id;
+        const classStudents = ALL_STUDENTS.filter(s => String(s.class_id) === String(CURRENT_CLASS.id));
+        const classAvgs = classStudents.map(s => ({ id: s.id, full_name: s.full_name, avg: calcStudentOverallAvg(s.id, periodRange) }))
+            .filter(x => x.avg != null).sort((a, b) => b.avg - a.avg);
+
+        let html = `<div style="text-align:center;font-size:22px;font-weight:700;margin-bottom:24px;">Рейтинг ученика в классе</div>`;
+        html += `<div style="background:#f9f9f9;border-radius:5px;padding:20px;margin-bottom:20px;"><div style="font-size:16px;font-weight:700;margin-bottom:12px;">Рейтинг в классе (${escapeHtml(CURRENT_CLASS.name)})</div>`;
+        if (classAvgs.length === 0) {
+            html += `<div style="color:#999;">Нет данных</div>`;
+        } else {
+            classAvgs.forEach((row, i) => {
+                const isMe = String(row.id) === String(myId);
+                html += `<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:5px;margin-bottom:4px;${isMe ? 'background:#fff;border:1px solid #0273b2;' : ''}"><div style="width:28px;height:28px;border-radius:50%;background:#eee;color:#555;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${i+1}</div><div style="flex:1;font-weight:600;font-size:13px;">${escapeHtml(row.full_name)}</div><div style="font-weight:700;color:#0273b2;">${fmtScore(row.avg)}</div></div>`;
+            });
+        }
+        container.innerHTML = html + `</div>`;
+    }
+    function buildClassDistributionGradient(counts) {
+        let total = 0; [5, 4, 3, 2, 1].forEach(g => total += (counts[g] || 0));
+        if (total === 0) return `conic-gradient(#e2e8f0 0deg 360deg)`;
+        let currentAngle = 0; const parts = [];
+        const colors = { 5: '#65A30D', 4: '#65A30D', 3: '#FB923C', 2: '#DC2626', 1: '#DC2626' };
+        [5, 4, 3, 2, 1].forEach(g => {
+            const cnt = counts[g] || 0; if (cnt === 0) return;
+            const endAngle = currentAngle + (cnt / total) * 360;
+            parts.push(`${colors[g]} ${currentAngle}deg ${endAngle}deg`);
+            currentAngle = endAngle;
+        });
+        return `conic-gradient(${parts.join(', ')})`;
+    }
+    function parseGradeDigits(grade) {
+        if (!grade) return [];
+        const s = String(grade), out = [];
+        for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 49 && c <= 53) out.push(c - 48); }
+        return out;
+    }
+    function computeStudentAvg(journal, studentId, period, position) {
+        if (!journal || !journal.grades || !journal.grades[studentId]) return null;
+        let sum = 0, count = 0;
+        Object.entries(journal.grades[studentId]).forEach(([key, val]) => {
+            if (period) { const dPart = key.split('_')[0]; if (dPart < period.start || dPart > period.end) return; }
+            const digits = parseGradeDigits(parseCell(val).grade);
+            if (!digits.length) return;
+            if (position === 0) { sum += digits[0]; count++; }
+            else if (position === 1 && digits.length >= 2) { sum += digits[1]; count++; }
+        });
+        return count ? (sum / count) : null;
+    }
+    function computeClassCountsForLesson(journal, classStudentIds, lessonKey, position) {
+        const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        if (!journal || !journal.grades) return counts;
+        classStudentIds.forEach(sid => {
+            const sg = journal.grades[sid];
+            if (!sg || !sg[lessonKey]) return;
+            const digits = parseGradeDigits(parseCell(sg[lessonKey]).grade);
+            if (!digits.length) return;
+            const digit = position === 0 ? digits[0] : (digits.length >= 2 ? digits[1] : null);
+            if (digit >= 1 && digit <= 5) counts[digit]++;
+        });
+        return counts;
+    }
+    function formatStatAvg(v) { return (v === null || v === undefined) ? '—' : String(Number(v).toFixed(2)).replace('.', ','); }
+    function renderCountsRows(counts) {
+        return [5, 4, 3, 2, 1].map(g => {
+            const cnt = counts[g] || 0;
+            const cls = g >= 4 ? 'g5' : (g === 3 ? 'g3' : 'g2');
+            const word = cnt % 10 === 1 && cnt % 100 !== 11 ? 'ученик' : (cnt % 10 >= 2 && cnt % 10 <= 4 && (cnt % 100 < 10 || cnt % 100 >= 20) ? 'ученика' : 'учеников');
+            return `<div class="stat-row"><div class="stat-row-badge ${cls}">${g}</div><div class="stat-row-text">${cnt} ${word}</div></div>`;
+        }).join('');
+    }
+    window.openGradeStat = function(subjectName, value, lessonKey) {
+        if (!CURRENT_STUDENT) return;
+        const subjObj = ALL_SUBJECTS.find(s => s.name === subjectName);
+        const journal = subjObj ? ALL_JOURNALS.find(j => String(j.subject_id) === String(subjObj.id)) : null;
+        const parsed = parseKey(lessonKey);
+        const lessonType = (journal && journal.lesson_types && journal.lesson_types[lessonKey]) || DEFAULT_LESSON_TYPE;
+        const typeFullName = getLessonTypeFullName(lessonType);
+
+        const rawCell = (journal && journal.grades && journal.grades[CURRENT_STUDENT.id] && journal.grades[CURRENT_STUDENT.id][lessonKey]) || value;
+        const myGrade = parseCell(rawCell).grade;
+        const myDigits = parseGradeDigits(myGrade);
+        const isDouble = myDigits.length === 2;
+
+        let teacherName = '—';
+        const grid = getGridForDate(parsed.date);
+        if (grid && parsed.date) {
+            const dowKey = JS_DAY_MAP[parsed.date.getDay()];
+            if (dowKey) {
+                const lessonInGrid = (grid[dowKey] || {})[parsed.lesson] || (grid[dowKey] || {})[String(parsed.lesson)];
+                if (lessonInGrid) {
+                    teacherName = lessonInGrid.teacherName || '—';
+                    if (!teacherName && lessonInGrid.teacherId) {
+                        const t = ALL_TEACHERS.find(x => String(x.id) === String(lessonInGrid.teacherId));
+                        if (t) teacherName = t.full_name;
+                    }
+                }
+            }
+        }
+
+        let currentPeriod = null;
+        if (parsed.date) { const dStr = isoDate(parsed.date); currentPeriod = PERIODS.find(p => dStr >= p.start && dStr <= p.end); }
+        const classStudentIds = CURRENT_CLASS ? ALL_STUDENTS.filter(s => String(s.class_id) === String(CURRENT_CLASS.id)).map(s => s.id) : [];
+
+        let bodyHtml = '';
+        if (!isDouble) {
+            const myDigit = myDigits.length ? myDigits[0] : 0;
+            const avg = computeStudentAvg(journal, CURRENT_STUDENT.id, currentPeriod, 0);
+            const classCounts = computeClassCountsForLesson(journal, classStudentIds, lessonKey, 0);
+            const ringGradient = buildClassDistributionGradient(classCounts);
+            const avgColorClass = (avg === null || avg === undefined) ? '' : (avg < 2.5 ? 'red' : (avg < 3.5 ? 'orange' : 'up'));
+
+            bodyHtml = `<div class="stat-card"><div class="stat-left"><div class="stat-title">Оценка ученика</div><div class="stat-circle" style="background: ${ringGradient};"><div class="stat-circle-value">${myDigit || '—'}</div></div><div class="stat-avg">ср. балл <div class="stat-avg-pill ${avgColorClass}">${formatStatAvg(avg)}</div></div></div><div class="stat-right"><div class="stat-right-title">Одноклассники</div>${renderCountsRows(classCounts)}</div></div>`;
+        } else {
+            const [d1, d2] = myDigits;
+            const counts1 = computeClassCountsForLesson(journal, classStudentIds, lessonKey, 0);
+            const counts2 = computeClassCountsForLesson(journal, classStudentIds, lessonKey, 1);
+            bodyHtml = `<div class="stat-dual"><div class="stat-dual-col"><div class="stat-dual-col-title">1-я оценка</div><div class="stat-dual-circle" style="background: ${buildClassDistributionGradient(counts1)};"><div class="stat-dual-value">${d1}</div></div><div class="stat-dual-legend">${renderCountsRows(counts1)}</div></div><div class="stat-dual-col"><div class="stat-dual-col-title">2-я оценка</div><div class="stat-dual-circle" style="background: ${buildClassDistributionGradient(counts2)};"><div class="stat-dual-value">${d2}</div></div><div class="stat-dual-legend">${renderCountsRows(counts2)}</div></div></div>`;
+        }
+
+        const dateLabel = parsed.date ? formatDateHuman(parsed.date) : parsed.dateRu;
+        document.getElementById('statModalContent').innerHTML = `<button class="stat-modal-close" onclick="document.getElementById('gradeStatModal').classList.remove('show')">×</button><div class="stat-modal-subject">${escapeHtml(subjectName)}</div><div class="stat-modal-meta">${escapeHtml(typeFullName)}, ${dateLabel}.</div><div class="stat-modal-divider"></div><div class="stat-modal-teacher"><span>Учитель:</span> <b>${escapeHtml(teacherName)}</b></div>${bodyHtml}`;
+        document.getElementById('gradeStatModal').classList.add('show');
+    };
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('gradeStatModal').classList.remove('show'); });
+
+    (function initGradeTooltip() {
+        const tip = document.getElementById('gradeTooltip');
+        if (!tip) return;
+        document.addEventListener('mouseover', (e) => {
+            const tile = e.target.closest('[data-work-type]');
+            if (!tile) return;
+            const text = tile.getAttribute('data-work-type');
+            if (!text) return;
+            const rect = tile.getBoundingClientRect();
+            tip.textContent = text;
+            tip.style.left = (rect.left + rect.width / 2) + 'px';
+            tip.style.top = (rect.top - 9) + 'px';
+            tip.classList.add('show');
+        });
+        document.addEventListener('mouseout', (e) => {
+            const tile = e.target.closest('[data-work-type]');
+            if (tile && (!e.relatedTarget || !tile.contains(e.relatedTarget))) tip.classList.remove('show');
+        });
+        window.addEventListener('scroll', () => tip.classList.remove('show'), true);
+    })();
 </script>
 </body>
 </html>
