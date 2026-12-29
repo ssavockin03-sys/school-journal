@@ -991,10 +991,18 @@
     }
     function getScheduleSubjects() {
         const set = new Set();
-        ALL_SUBJECTS.forEach(s => { if (s && s.name) set.add(s.name); });
-        CURRENT_SCHEDULES.forEach(s => { if (s.grid) Object.values(s.grid).forEach(g => Object.values(g || {}).forEach(l => { if (l && l.subject) set.add(l.subject); })); });
+        CURRENT_SCHEDULES.forEach(s => {
+            if (s.grid) Object.values(s.grid).forEach(g => Object.values(g || {}).forEach(l => {
+                if (l && l.subject) set.add(l.subject);
+            }));
+        });
+        ALL_JOURNALS.forEach(j => {
+            const subj = ALL_SUBJECTS.find(s => String(s.id) === String(j.subject_id));
+            if (subj && subj.name) set.add(subj.name);
+        });
         return Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'));
     }
+
     function getPeriodRange() {
         if (SUMMARY_TAB_ACTIVE || PERIODS.length === 0) return null;
         const p = PERIODS[ACTIVE_PERIOD_INDEX];
