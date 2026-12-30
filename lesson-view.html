@@ -595,6 +595,13 @@ async function init() {
     if (!JOURNAL.lessons) JOURNAL.lessons = {};
     if (!JOURNAL.lesson_types) JOURNAL.lesson_types = {};
     if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
+    try {
+        const allLegacyJournals = await DB.getAll('journals').catch(() => []);
+        const legacyRec = allLegacyJournals.find(j => String(j.class_id) === String(CLASS_ID) && String(j.subject_id) === String(SUBJECT_ID));
+        if (legacyRec && legacyRec.lessons && legacyRec.lessons.__comments) {
+            JOURNAL.lessons.__comments = Object.assign({}, legacyRec.lessons.__comments, JOURNAL.lessons.__comments || {});
+        }
+    } catch (e) {}
 
     rebuildLessonKeys();
     renderPage();
