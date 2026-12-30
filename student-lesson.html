@@ -1104,20 +1104,35 @@
             const className = (CURRENT_CLASS && CURRENT_CLASS.name) || '—';
             const doneHwMap = getCompletedHwMap();
 
+            const commentsMap = (journal && journal.lessons && journal.lessons.__comments && journal.lessons.__comments[activeBase]) || {};
+            const teacherComment = String(commentsMap[student.id] || '').trim();
+
             const uniquePresenceItems = Array.from(new Set(presenceItems));
             const presenceText = uniquePresenceItems.map(p => getPresenceFullName(p)).join(', ');
             const firstPresCode = String(uniquePresenceItems.at(0) || '').trim().toUpperCase();
             const presColorClass = firstPresCode === 'Н' ? 'pres-n' : (firstPresCode === 'О' ? 'pres-o' : '');
-            const presenceHtml = presenceItems.length === 0
-                ? `<div class="presence-empty-box">Данные не введены преподавателем.</div>`
-                : `<div class="presence-filled-box">
+
+            let presenceHtml = '';
+            if (presenceItems.length === 0 && !teacherComment) {
+                presenceHtml = `<div class="presence-empty-box">Данные не введены преподавателем.</div>`;
+            } else if (presenceItems.length > 0) {
+                presenceHtml = `<div class="presence-filled-box">
                     <table class="presence-status-table">
                         <tr>
                             <td class="presence-status-cell ${presColorClass}">${escapeHtml(presenceText)}</td>
-                            <td class="presence-comment-cell">Комментария нет</td>
+                            <td class="presence-comment-cell ${teacherComment ? 'has-comment' : ''}">${teacherComment ? escapeHtml(teacherComment) : 'Комментария нет'}</td>
                         </tr>
                     </table>
                 </div>`;
+            } else {
+                presenceHtml = `<div class="presence-filled-box">
+                    <table class="presence-status-table">
+                        <tr>
+                            <td class="presence-comment-cell has-comment" style="width:100%;">${escapeHtml(teacherComment)}</td>
+                        </tr>
+                    </table>
+                </div>`;
+            }
 
 
 
