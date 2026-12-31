@@ -6648,7 +6648,26 @@ async function addLessonColumn() {
     });
 }
 
-async function deleteLessonColumn() {
+function deleteLessonColumn() {
+    const { gradeKey } = currentLessonTypeContext;
+    closeLessonTypePopup();
+    if (!gradeKey) return;
+    if (gradeKey.endsWith('_0')) { showToast('Базовый урок удалить нельзя'); return; }
+
+    const abbr = ((JOURNAL.lessonTypes || {})[gradeKey] || 'ОТВ').trim();
+    const foundType = LESSON_TYPES.find(t => t.abbr.toUpperCase() === abbr.toUpperCase());
+    const fullName = foundType ? foundType.full : 'Ответ на уроке';
+    const workLabel = `${abbr} - ${fullName}`;
+
+    const textEl = document.getElementById('workDeleteConfirmText');
+    const backdrop = document.getElementById('workDeleteConfirmBackdrop');
+    if (!textEl || !backdrop) return;
+
+    textEl.textContent = `Работа на уроке «${workLabel}» и все связанные с ней оценки и отметки будут безвозвратно удалены. Вы уверены, что хотите удалить работу?`;
+    backdrop.classList.add('show');
+}
+
+async function executeDeleteLessonColumn() {
     const { gradeKey, baseGradeKey } = currentLessonTypeContext;
     if (!gradeKey) return;
     GRADE_UPDATE_SEQ++;
