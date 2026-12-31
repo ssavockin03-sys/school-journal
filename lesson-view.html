@@ -142,9 +142,26 @@
         .lesson-grid-table tr:last-child td { border-bottom: none; }
         .hw-task-link { font-family: arial, helvetica, sans-serif; font-size: 13px; color: #0273b2; text-decoration: none; line-height: 1.4; white-space: pre-wrap; cursor: pointer; }
         .lesson-grid-table td.hw-status-cell { width: 90.31px; padding: 0 2px; text-align: center; vertical-align: middle; font-family: arial, helvetica, sans-serif; font-size: 13px; color: #FFFFFF; background: #FF6666; }
-        .row-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 3px; }
-        .row-icon-btn:hover { background: #e2e8f0; color: #0273b2; }
-        .row-icon-btn.del:hover { color: #dc2626; }
+        .row-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border: 1px solid #d8dde3;
+            background: linear-gradient(180deg, #ffffff 0%, #f5f7f9 100%);
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+            color: #64748B;
+            cursor: pointer;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin: 1px;
+        }
+        .row-icon-btn:hover {
+            border-color: #b8c4d0;
+            background: linear-gradient(180deg, #ffffff 0%, #ebf1f7 100%);
+        }
+
         .lesson-journal-full { width: 895.24px; margin-top: 24px; }
         .lesson-journal-rounded { width: 895.24px; background: #F4F8FE; border: 1px solid #e1ebf7; border-radius: 6px; padding: 6px; box-sizing: border-box; }
         .lesson-held-bar { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #e6f1fc; border: 1px solid #d2e4f7; border-radius: 4px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #0f3159; }
