@@ -641,6 +641,7 @@ function renderPage() {
     const isConducted = Boolean(lessonRec.conducted || hasAnyGrade);
 
     const pencilSvg = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><g transform="rotate(45 8 8)"><path d="M5.1 3.7C5.1 2.7 5.9 2.0 6.8 2.0H9.2C10.1 2.0 10.9 2.7 10.9 3.7V9.7L8.4 13.8C8.2 14.1 7.8 14.1 7.6 13.8L5.1 9.7V3.7Z" fill="#E6F4FB" stroke="#4294BF" stroke-width="1.05" stroke-linejoin="round"/><path d="M5.3 9.7H10.7L8.3 13.6C8.15 13.85 7.85 13.85 7.7 13.6L5.3 9.7Z" fill="#FFFFFF"/><line x1="7.0" y1="2.3" x2="7.0" y2="9.7" stroke="#4294BF" stroke-width="0.9"/><line x1="9.0" y1="2.3" x2="9.0" y2="9.7" stroke="#4294BF" stroke-width="0.9"/><line x1="5.2" y1="9.7" x2="10.8" y2="9.7" stroke="#4294BF" stroke-width="0.95"/><line x1="6.7" y1="12.1" x2="9.3" y2="12.1" stroke="#4294BF" stroke-width="0.9"/></g></svg>';
+    const crossSvg = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4.8 3.2L8 6.4L11.2 3.2C11.6 2.8 12.2 2.8 12.6 3.2L12.8 3.4C13.2 3.8 13.2 4.4 12.8 4.8L9.6 8L12.8 11.2C13.2 11.6 13.2 12.2 12.8 12.6L12.6 12.8C12.2 13.2 11.6 13.2 11.2 12.8L8 9.6L4.8 12.8C4.4 13.2 3.8 13.2 3.4 12.8L3.2 12.6C2.8 12.2 2.8 11.6 3.2 11.2L6.4 8L3.2 4.8C2.8 4.4 2.8 3.8 3.2 3.4L3.4 3.2C3.8 2.8 4.4 2.8 4.8 3.2Z" fill="#E6F4FB" stroke="#4294BF" stroke-width="1.05" stroke-linejoin="round"/></svg>';
 
     const hwBlockHtml = hwList.length === 0
         ? `<div class="presence-empty-box">На этот урок не задано ни одного домашнего задания.</div>`
@@ -658,7 +659,7 @@ function renderPage() {
                     <td class="hw-status-cell issued">Выдано</td>
                     <td style="text-align:center;">
                         <button type="button" class="row-icon-btn" title="Изменить ДЗ" onclick="goEditPage('hw', '', ${idx})">${pencilSvg}</button>
-                        <button type="button" class="row-icon-btn del" title="Удалить ДЗ" onclick="deleteHwItem(${idx})">✕</button>
+                        <button type="button" class="row-icon-btn del" title="Удалить ДЗ" onclick="deleteHwItem(${idx})">${crossSvg}</button>
                     </td>
                 </tr>`).join('')}</tbody>
             </table>
@@ -682,7 +683,7 @@ function renderPage() {
                     <td>${escapeHtml(desc || '—')}</td>
                     <td style="text-align:center;">
                         <button type="button" class="row-icon-btn" title="Изменить работу" onclick="goEditPage('work', '${escapeHtml(wk)}', -1)">${pencilSvg}</button>
-                        ${wIdx > 0 ? `<button type="button" class="row-icon-btn del" title="Удалить работу" onclick="deleteWorkColumn('${escapeHtml(wk)}')">✕</button>` : ''}
+                        ${wIdx > 0 ? `<button type="button" class="row-icon-btn del" title="Удалить работу" onclick="deleteWorkColumn('${escapeHtml(wk)}')">${crossSvg}</button>` : ''}
                     </td>
                 </tr>`;
             }).join('')}</tbody>
