@@ -1197,7 +1197,9 @@ async function deleteWorkColumn(workKey) {
 init().catch(err => {
     console.error('Ошибка init lesson-view:', err);
     document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Ошибка загрузки страницы урока.</div>';
+    document.body.classList.add('page-ready');
 });
+
 
 /* ЧАТ УЧИТЕЛЯ */
 (function () {
