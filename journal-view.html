@@ -2327,6 +2327,22 @@ body.history-mode .history-banner {
     </div>
 </div>
 
+<div class="online-modal-backdrop" id="workDeleteConfirmBackdrop" onclick="if(event.target===this) closeWorkDeleteConfirmModal()">
+    <div class="work-del-confirm-modal" role="dialog" aria-modal="true">
+        <div class="work-del-confirm-head">
+            <div class="work-del-confirm-title">Удаление работы на уроке</div>
+            <button type="button" class="remark-create-close" onclick="closeWorkDeleteConfirmModal()" title="Закрыть">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="work-del-confirm-text" id="workDeleteConfirmText"></div>
+        <div class="work-del-confirm-footer">
+            <button type="button" class="work-btn-delete" onclick="closeWorkDeleteConfirmModal()">Отмена</button>
+            <button type="button" class="work-btn-save" id="workDeleteConfirmBtn" onclick="confirmDeleteLessonColumn()">Удалить</button>
+        </div>
+    </div>
+</div>
+
 <div class="history-modal-backdrop" id="historyModalBackdrop" onclick="if(event.target===this) closeHistoryModal()">
     <div class="history-modal" role="dialog" aria-modal="true">
         <div class="history-modal-header">
