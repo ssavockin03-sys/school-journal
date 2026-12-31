@@ -619,8 +619,6 @@ async function init() {
     if (!JOURNAL.lesson_types) JOURNAL.lesson_types = {};
     if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
     try {
-        const commChatId = `lesson_comment__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
-        const allMsgs = await DB.getAll('chat_messages').catch(() => []);
         const commRec = allMsgs.find(m => m.chat_id === commChatId);
         if (commRec && commRec.text) {
             if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
@@ -628,16 +626,9 @@ async function init() {
         }
     } catch (e) {}
 
-    try {
-        const allLegacyJournals = await DB.getAll('journals').catch(() => []);
-        const legacyRec = allLegacyJournals.find(j => String(j.class_id) === String(CLASS_ID) && String(j.subject_id) === String(SUBJECT_ID));
-        if (legacyRec && legacyRec.lessons && legacyRec.lessons.__comments) {
-            JOURNAL.lessons.__comments = Object.assign({}, legacyRec.lessons.__comments, JOURNAL.lessons.__comments || {});
-        }
-    } catch (e) {}
-
     rebuildLessonKeys();
     renderPage();
+
     document.title = `${SUBJECT_NAME} — Страница урока — Дневник.ру`;
     document.body.classList.add('page-ready');
 }
