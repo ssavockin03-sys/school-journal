@@ -1104,8 +1104,19 @@
             const className = (CURRENT_CLASS && CURRENT_CLASS.name) || '—';
             const doneHwMap = getCompletedHwMap();
 
-            const commentsMap = (journal && journal.lessons && journal.lessons.__comments && journal.lessons.__comments[activeBase]) || {};
-            const teacherComment = String(commentsMap[student.id] || '').trim();
+            let teacherComment = '';
+            try {
+                const subjIdForComm = (journal && journal.subject_id) || (subjObj && subjObj.id) || '';
+                if (subjIdForComm) {
+                    const commChatId = `lesson_comment__${student.class_id}__${subjIdForComm}__${activeBase}`;
+                    const allMsgs = await DB.getAll('chat_messages').catch(() => []);
+                    const commRec = allMsgs.find(m => m.chat_id === commChatId);
+                    if (commRec && commRec.text) {
+                        const map = JSON.parse(commRec.text);
+                        teacherComment = String(map[student.id] || '').trim();
+                    }
+                }
+            } catch (e) {}
 
             const uniquePresenceItems = Array.from(new Set(presenceItems));
             const presenceText = uniquePresenceItems.map(p => getPresenceFullName(p)).join(', ');
