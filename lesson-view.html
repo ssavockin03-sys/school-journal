@@ -544,36 +544,25 @@ async function init() {
 
     if (!CLASS_ID || !SUBJECT_ID) {
         document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Не заданы параметры class и subject в URL.</div>';
+        document.body.classList.add('page-ready');
         return;
     }
 
-    JOURNAL = journalRec || { grades: {}, lessons: {}, qtr_grades: {}, lesson_types: {} };
-    if (!JOURNAL.grades) JOURNAL.grades = {};
-    if (!JOURNAL.lessons) JOURNAL.lessons = {};
-    if (!JOURNAL.lesson_types) JOURNAL.lesson_types = {};
-    if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
-    try {
-        const commChatId = `lesson_comment__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
-        const allMsgs = await DB.getAll('chat_messages').catch(() => []);
-        const commRec = allMsgs.find(m => m.chat_id === commChatId);
-        if (commRec && commRec.text) {
-            if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
-            JOURNAL.lessons.__comments[BASE_KEY] = JSON.parse(commRec.text);
-        }
-    } catch (e) {}
-
-    try {
-        const allLegacyJournals = await DB.getAll('journals').catch(() => []);
-        const legacyRec = allLegacyJournals.find(j => String(j.class_id) === String(CLASS_ID) && String(j.subject_id) === String(SUBJECT_ID));
-        if (legacyRec && legacyRec.lessons && legacyRec.lessons.__comments) {
-            JOURNAL.lessons.__comments = Object.assign({}, legacyRec.lessons.__comments, JOURNAL.lessons.__comments || {});
-        }
-    } catch (e) {}
-
-    rebuildLessonKeys();
-
+    const commChatId = `lesson_comment__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
+    const [classes, subjects, teachers, allStudents, schedules, rooms, periodDocs, journalRec, allMsgs] = await Promise.all([
+        DB.getAll('classes'),
+        DB.getAll('subjects'),
+        DB.getAll('teachers').catch(() => []),
+        DB.getAll('students'),
+        DB.getAll('class_schedules'),
+        DB.getAll('rooms').catch(() => []),
+        DB.getAll('educational_periods').catch(() => []),
+        DB.getJournal(CLASS_ID, SUBJECT_ID),
+        DB.getAll('chat_messages').catch(() => [])
+    ]);
 
     CLASS_OBJ = classes.find(c => String(c.id) === String(CLASS_ID));
+
     SUBJECT_OBJ = subjects.find(s => String(s.id) === String(SUBJECT_ID));
     if (!CLASS_OBJ || !SUBJECT_OBJ) {
         document.getElementById('lessonPageContent').innerHTML = '<div style="padding:30px;color:#dc2626;">Класс или предмет не найден.</div>';
