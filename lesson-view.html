@@ -1036,13 +1036,28 @@ function startEditComment(td, studentId) {
         openQueuedNextCell();
         (async () => {
             try {
-                const rawJ = await DB.getJournal(CLASS_ID, SUBJECT_ID);
-                const nextLessons = Object.assign({}, (rawJ && rawJ.lessons) || {}, {
-                    __comments: JOURNAL.lessons.__comments
-                });
-                await DB.upsertJournal(CLASS_ID, SUBJECT_ID, { lessons: nextLessons });
+                const commChatId = `lesson_comment__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
+                const allMsgs = await DB.getAll('chat_messages').catch(() => []);
+                const existing = allMsgs.find(m => m.chat_id === commChatId);
+                const payload = JSON.stringify(JOURNAL.lessons.__comments[BASE_KEY] || {});
+                if (existing) {
+                    await DB.update('chat_messages', existing.id, { text: payload });
+                } else {
+                    await DB.insert('chat_messages', {
+                        id: 'lc_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+                        chat_id: commChatId,
+                        from_id: 'system',
+                        from_name: 'system',
+                        from_role: 'system',
+                        to_id: 'system',
+                        text: payload,
+                        created_at: new Date().toISOString(),
+                        read_by: ['system']
+                    });
+                }
             } catch (e) { console.warn('save comment error:', e); }
         })();
+
     };
     inp.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); commit(); }
