@@ -6603,11 +6603,28 @@ async function saveWorkFromModal() {
     closeWorkEditModal();
 }
 
-async function deleteWorkFromModal() {
+function deleteWorkFromModal() {
     closeWorkEditModal();
-    await deleteLessonColumn();
+    deleteLessonColumn();
+}
+
+function closeWorkDeleteConfirmModal() {
+    const backdrop = document.getElementById('workDeleteConfirmBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
+async function confirmDeleteLessonColumn() {
+    const btn = document.getElementById('workDeleteConfirmBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Удаление...'; }
+    closeWorkDeleteConfirmModal();
+    try {
+        await executeDeleteLessonColumn();
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Удалить'; }
+    }
 }
 async function addLessonColumn() {
+
     const { baseGradeKey } = currentLessonTypeContext;
     if (!baseGradeKey) return;
     let count = 1;
