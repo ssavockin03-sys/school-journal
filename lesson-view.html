@@ -633,6 +633,7 @@ async function init() {
     rebuildLessonKeys();
     renderPage();
     document.title = `${SUBJECT_NAME} — Страница урока — Дневник.ру`;
+    document.body.classList.add('page-ready');
 }
 
 function rebuildLessonKeys() {
