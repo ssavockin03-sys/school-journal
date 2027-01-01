@@ -976,11 +976,10 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
         if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
         const oldFull = String(JOURNAL.grades[studentId][cellKey] || '').toUpperCase().trim();
         let presPrefix = '';
-        for (const wk of WORK_KEYS) {
+        for (const wk of [...WORK_KEYS, ...HW_KEYS]) {
             const p = parseCell(JOURNAL.grades[studentId][wk] || '').presence;
             if (p) { presPrefix = p; break; }
         }
-
         const nextFull = presPrefix ? (val ? presPrefix + val : presPrefix) : val;
         if (oldFull !== nextFull) {
             JOURNAL.grades[studentId][cellKey] = nextFull;
