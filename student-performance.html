@@ -2228,6 +2228,7 @@
         if (!journal || !journal.grades || !journal.grades[studentId]) return null;
         let sum = 0, count = 0;
         Object.entries(journal.grades[studentId]).forEach(([key, val]) => {
+            if (isHiddenHwGrade(journal.class_id, journal.subject_id, key)) return;
             if (period) {
                 const dPart = key.split('_')[0];
                 if (dPart < period.start || dPart > period.end) return;
