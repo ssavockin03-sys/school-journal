@@ -1161,6 +1161,15 @@
                 </div>`;
             }
 
+            const renderGradeSquares = (rawGrade, isHiddenHw = false) => {
+                const str = String(rawGrade == null ? '' : rawGrade).trim();
+                const parts = str.split('/').map(p => p.trim()).filter(Boolean);
+                const list = parts.length > 0 ? parts : [str];
+                return `<span style="display:inline-flex;align-items:center;gap:3px;">${list.map(p =>
+                    `<span class="lesson-grade-square ${gradeClass(p, isHiddenHw)}">${escapeHtml(p)}</span>`
+                ).join('')}</span>`;
+            };
+
             const hwBlockHtml = hwList.length === 0
                 ? `<div class="presence-empty-box">На это занятие не задано ни одного домашнего задания.</div>`
                 : `<div class="lesson-rounded-box">
@@ -1176,24 +1185,18 @@
                             const hwKey = `${student.id}_${dateStr}_${subjLower}_${lessonNum}_${hwIdx}`;
                             const isDone = Boolean(doneHwMap[hwKey]);
                             const safeKey = escapeHtml(hwKey).replace(/'/g, "\\'");
+                            const hwGradeKey = `${primaryKey}_hw_${hwIdx + 1}`;
+                            const hwGradeVal = parseCell(sg[hwGradeKey] || '').grade;
+                            const isHiddenHw = Boolean(Array.isArray(hwMetaList) && hwMetaList[hwIdx] && hwMetaList[hwIdx].showInJournal === false);
+                            const hwGradeCell = hwGradeVal ? renderGradeSquares(hwGradeVal, isHiddenHw) : 'нет';
                             return `<tr>
                                 <td><span class="hw-task-link">${escapeHtml(hwText)}</span></td>
-                                <td style="width:76px;text-align:center;color:#666666;">нет</td>
+                                <td style="width:76px;text-align:center;color:#666666;">${hwGradeCell}</td>
                                 <td class="hw-status-cell ${isDone ? 'done' : 'issued'}" onclick="toggleLessonPageHw(this, '${safeKey}')">${isDone ? 'Сделано' : 'Выдано'}</td>
                             </tr>`;
                         }).join('')}</tbody>
                     </table>
                 </div>`;
-
-
-            const renderGradeSquares = (rawGrade) => {
-                const str = String(rawGrade == null ? '' : rawGrade).trim();
-                const parts = str.match(/\d\s*[+-]?/g);
-                const list = parts && parts.length > 0 ? parts.map(p => p.replace(/\s+/g, '')) : [str];
-                return `<span style="display:inline-flex;align-items:center;gap:3px;">${list.map(p =>
-                    `<span class="lesson-grade-square ${gradeClass(p)}">${escapeHtml(p)}</span>`
-                ).join('')}</span>`;
-            };
 
 
 
