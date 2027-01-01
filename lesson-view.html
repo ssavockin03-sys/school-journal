@@ -923,7 +923,7 @@ function startEditPresence(td, studentId) {
             return;
         }
         if (!JOURNAL.grades[studentId]) JOURNAL.grades[studentId] = {};
-        WORK_KEYS.forEach(wk => {
+        [...WORK_KEYS, ...HW_KEYS].forEach(wk => {
             const oldFull = String(JOURNAL.grades[studentId][wk] || '').toUpperCase().trim();
             const gradeOnly = parseCell(oldFull).grade;
             const nextFull = val ? (gradeOnly ? val + gradeOnly : val) : gradeOnly;
@@ -932,6 +932,7 @@ function startEditPresence(td, studentId) {
             DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, wk, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
             DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, wk, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
         });
+
         if (val) {
             JOURNAL.lessons[PRIMARY_KEY].conducted = true;
         }
