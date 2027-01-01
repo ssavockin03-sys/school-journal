@@ -1129,12 +1129,36 @@ function openHwModal(hwIndex) {
 
 async function deleteHwItem(hwIndex) {
     const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    const totalBefore = hwList.length;
     hwList.splice(hwIndex, 1);
     JOURNAL.lessons[PRIMARY_KEY].h = hwList;
+
+    if (Array.isArray(window.HW_META_LIST)) {
+        window.HW_META_LIST.splice(hwIndex, 1);
+    }
+
+    for (const st of STUDENTS) {
+        const sg = JOURNAL.grades[st.id];
+        if (!sg) continue;
+        for (let i = hwIndex; i < totalBefore; i++) {
+            const curKey = `${PRIMARY_KEY}_hw_${i + 1}`;
+            const nextKey = `${PRIMARY_KEY}_hw_${i + 2}`;
+            const nextGrade = (i + 1 < totalBefore) ? parseCell(sg[nextKey] || '').grade : '';
+            const pres = parseCell(sg[curKey] || '').presence;
+            const combined = nextGrade ? (pres ? pres + nextGrade : nextGrade) : '';
+            if (combined) sg[curKey] = combined;
+            else delete sg[curKey];
+            await DB.setMarkV2(CLASS_ID, SUBJECT_ID, st.id, curKey, nextGrade, TEACHER_NAME || 'Учитель');
+        }
+    }
+
     rebuildLessonKeys();
     renderPage();
     await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList });
-    showToast('Домашнее задание удалено');
+    if (window.HW_META_RECORD_ID) {
+        await DB.update('chat_messages', window.HW_META_RECORD_ID, { text: JSON.stringify(window.HW_META_LIST || []) }).catch(() => {});
+    }
+    showToast('Домашнее задание и оценки за него удалены');
 }
 
 function openWorkModal(workKey) {
