@@ -3133,29 +3133,8 @@ async function loadJournalNormalized() {
         }
     });
 
-    const normGrades = normalizeGradesMap(rec.grades);
-    Object.keys(normGrades).forEach(sid => {
-        const sg = normGrades[sid];
-        const presByBase = {};
-        Object.keys(sg).forEach(k => {
-            const m = String(k).match(/^(\d{4}-\d{2}-\d{2}_\d+)_/);
-            if (!m) return;
-            const pref = extractAttendancePrefix(sg[k]);
-            if (pref && !presByBase[m[1]]) presByBase[m[1]] = pref;
-        });
-        Object.keys(sg).forEach(k => {
-            const m = String(k).match(/^(\d{4}-\d{2}-\d{2}_\d+)_/);
-            if (!m) return;
-            const pref = presByBase[m[1]];
-            if (pref && !extractAttendancePrefix(sg[k])) {
-                const gradeOnly = String(sg[k] || '').trim();
-                sg[k] = gradeOnly ? (pref + gradeOnly) : pref;
-            }
-        });
-    });
-
     return {
-        grades: normGrades,
+        grades: normalizeGradesMap(rec.grades),
         lessons: normalizeLessonsMap(rec.lessons),
         qtrGrades: normalizeQtrMap(rec.qtr_grades),
         lessonTypes: normalizeTypesMap(rec.lesson_types),
@@ -3166,8 +3145,6 @@ async function loadJournalNormalized() {
         classRecords: normalizeClassRecordsList(rec.lessons),
         hwMetaByBaseKey
     };
-
-
 
 }
 
