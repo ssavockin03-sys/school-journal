@@ -3440,10 +3440,15 @@ async function buildDatesForPeriod(periodIndex) {
         const metaList = (JOURNAL.hwMetaByBaseKey && JOURNAL.hwMetaByBaseKey[base.baseGradeKey]) || [];
         hwList.forEach((_, idx) => {
             const meta = metaList[idx];
-            if (!meta || meta.showInJournal !== false) {
+            const hwGradeKey = primaryKey + '_hw_' + (idx + 1);
+            const hasAnyHwGrade = STUDENTS.some(st => {
+                const val = (JOURNAL.grades[st.id] || {})[hwGradeKey];
+                return val !== undefined && val !== null && String(val).trim() !== '';
+            });
+            if ((!meta || meta.showInJournal !== false) && hasAnyHwGrade) {
                 finalDates.push({
                     ...base,
-                    gradeKey: primaryKey + '_hw_' + (idx + 1),
+                    gradeKey: hwGradeKey,
                     isHwCol: true,
                     hwIndex: idx
                 });
