@@ -791,7 +791,7 @@
     function parseCell(raw) {
         if (raw === null || raw === undefined || raw === '') return { grade: '', presence: '' };
         const s = String(raw).toUpperCase().trim();
-        const m = s.match(/^(СП|Н|О|Б|П)/);
+        const m = s.match(/^(СП|Н(?!З)|О|Б|П)/);
         let presence = '';
         let grade = s;
         if (m) {
@@ -801,8 +801,11 @@
         return { grade, presence };
     }
 
-    function gradeClass(grade) {
-        const s = String(grade == null ? '' : grade);
+    function gradeClass(grade, isHiddenHw = false) {
+        if (isHiddenHw) return 'gn';
+        const s = String(grade == null ? '' : grade).toUpperCase().trim();
+        if (s.includes('НЗ')) return 'g2';
+        if (s.includes('ЗЧ')) return 'g5';
         for (let i = 0; i < s.length; i++) {
             const c = s.charCodeAt(i);
             if (c >= 49 && c <= 53) {
@@ -814,6 +817,7 @@
         }
         return 'gn';
     }
+
 
     function getLessonTypeFullName(abbr) {
         if (!abbr) return 'Ответ на уроке';
