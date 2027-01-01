@@ -738,7 +738,12 @@ function renderPage() {
             ? `<span class="lj-pres-badge p-${escapeHtml(pLower)}">${escapeHtml(presenceCode)}</span>`
             : '';
 
-        const hwCells = HW_KEYS.map(hk => {
+        const metaList = Array.isArray(window.HW_META_LIST) ? window.HW_META_LIST : [];
+        const hwCells = HW_KEYS.map((hk, hIdx) => {
+            const isNoGrade = Boolean(metaList[hIdx] && metaList[hIdx].gradeSystem === 'none');
+            if (isNoGrade) {
+                return `<td class="lj-grade-cell disabled-hw" title="Для этого задания выбран режим «Без оценки»"></td>`;
+            }
             const hv = parseCell(sg[hk] || '').grade;
             return `<td class="lj-grade-cell" data-edit-kind="grade" data-sid="${escapeHtml(st.id)}" data-key="${escapeHtml(hk)}" data-work="0" onclick="startEditGrade(this, '${escapeHtml(st.id)}', '${escapeHtml(hk)}', false)">${renderSquare(hv)}</td>`;
         }).join('');
