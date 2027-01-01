@@ -3116,13 +3116,24 @@ async function loadJournalNormalized() {
     if (!rec) return { grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {}, gradeTimestamps: {}, gradeHistory: {}, remarks: [], workDescriptions: {}, classRecords: [] };
     const ts = normalizeTimestampsMap(rec.grade_timestamps);
     syncMaxGradeTs(ts);
-    const allRemarks = await DB.getAll('remarks').catch(() => []);
+    const [allRemarks, allChatMsgs] = await Promise.all([
+        DB.getAll('remarks').catch(() => []),
+        DB.getAll('chat_messages').catch(() => [])
+    ]);
     const classSubjRemarks = (allRemarks || [])
         .filter(r => String(r.class_id) === String(CLASS_ID) && String(r.subject_id) === String(SUBJECT_ID))
         .sort((a, b) => (a.ts || 0) - (b.ts || 0));
 
-    return {
+    const hwMetaPrefix = `hw_meta__${CLASS_ID}__${SUBJECT_ID}__`;
+    const hwMetaByBaseKey = {};
+    (allChatMsgs || []).forEach(m => {
+        if (m && typeof m.chat_id === 'string' && m.chat_id.startsWith(hwMetaPrefix) && m.text) {
+            const bKey = m.chat_id.slice(hwMetaPrefix.length);
+            try { hwMetaByBaseKey[bKey] = JSON.parse(m.text); } catch (e) {}
+        }
+    });
 
+    return {
         grades: normalizeGradesMap(rec.grades),
         lessons: normalizeLessonsMap(rec.lessons),
         qtrGrades: normalizeQtrMap(rec.qtr_grades),
@@ -3131,8 +3142,10 @@ async function loadJournalNormalized() {
         gradeHistory: normalizeHistoryMap(rec.lessons),
         remarks: classSubjRemarks.length > 0 ? classSubjRemarks : normalizeRemarksList(rec.lessons),
         workDescriptions: normalizeWorkDescMap(rec.lessons),
-        classRecords: normalizeClassRecordsList(rec.lessons)
+        classRecords: normalizeClassRecordsList(rec.lessons),
+        hwMetaByBaseKey
     };
+
 
 }
 
