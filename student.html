@@ -2073,9 +2073,9 @@ function renderGradesList(records) {
         const s = String(gradeStr).toUpperCase().replace(/\s/g, '');
         if (s.includes('/')) {
             const parts = s.split('/');
-            return parts.some(p => /^[12][+-]?$/.test(p) || /^[12]$/.test(p));
+            return parts.some(p => /^[12][+-]?$/.test(p) || p === 'НЗ');
         }
-        return /^[12][+-]?$/.test(s) || /^[12]$/.test(s);
+        return /^[12][+-]?$/.test(s) || s === 'НЗ';
     }
 
     function findLatestAlertEvent() {
