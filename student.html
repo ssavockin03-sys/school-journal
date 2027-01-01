@@ -1388,8 +1388,9 @@ function renderGradesList(records) {
                 if (journal.class_id && classId && journal.class_id !== classId) return;
                 const sg = (journal.grades && journal.grades[st.id]) || {};
                 const nums = [];
-                Object.values(sg).forEach(val => {
+                Object.entries(sg).forEach(([key, val]) => {
                     if (val === '' || val === null || val === undefined) return;
+                    if (isHiddenHwGrade(journal.class_id, journal.subject_id, key)) return;
                     const cell = parseCell(val);
                     const n = parseFloat(String(cell.grade || '').replace(',', '.'));
                     if (!isNaN(n) && n >= 1 && n <= 5) nums.push(n);
