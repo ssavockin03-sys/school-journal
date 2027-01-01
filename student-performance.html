@@ -2113,6 +2113,7 @@
 
                     const isHwKey = /_hw_\d+$/.test(String(item.key));
                     const rawType = (isHwKey || item.hiddenHw) ? 'Д/Р' : ((journal && journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE);
+                    const workTypeFull = getLessonTypeFullName(rawType);
                     const safeSubj = escapeHtml(subjectName).replace(/'/g, "\\'");
                     const safeVal = escapeHtml(item.val).replace(/'/g, "\\'");
                     const safeKey = escapeHtml(item.key).replace(/'/g, "\\'");
