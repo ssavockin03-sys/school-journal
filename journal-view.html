@@ -6333,20 +6333,6 @@ async function upg(studentId, gradeKey, inputElement) {
     const dateObj = DATES.find(d => d.gradeKey === gradeKey);
     if (th && dateObj) updateNoGradesDot(th, dateObj);
 
-    if (dateObj && dateObj.isHwCol && !up) {
-        const stillHasGrades = STUDENTS.some(st => {
-            const val = (JOURNAL.grades[st.id] || {})[gradeKey];
-            return val !== undefined && val !== null && String(val).trim() !== '';
-        });
-        if (!stillHasGrades) {
-            setTimeout(async () => {
-                DATES = await buildDatesForPeriod(ACTIVE_PERIOD_INDEX);
-                renderMainTable();
-                safeCall(fillFillers);
-            }, EDIT_DELAY_MS + 10);
-        }
-    }
-
     if (!JOURNAL.gradeTimestamps) JOURNAL.gradeTimestamps = {};
     if (!JOURNAL.gradeTimestamps[studentId]) JOURNAL.gradeTimestamps[studentId] = {};
     if (!up) {
