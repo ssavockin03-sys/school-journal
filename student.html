@@ -1488,7 +1488,7 @@ function renderGradesList(records) {
         const bySubject = {};
 
         allGrades.forEach(item => {
-            if (item.isQuarter) return;
+            if (item.isQuarter || item.hiddenHw) return;
             const num = parseFloat(String(item.grade || '').replace(',', '.'));
             if (isNaN(num) || num < 1 || num > 5) return;
 
