@@ -988,12 +988,25 @@ async function saveHwItem(isIssued = true) {
 }
 
 async function deleteCurrentHw() {
-    if (!confirm('Удалить это домашнее задание?')) return;
+    if (!confirm('Удалить это домашнее задание и все оценки за него?')) return;
     const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    const totalBefore = hwList.length;
     const nextMeta = [...HW_META_LIST];
     if (HW_INDEX >= 0 && HW_INDEX < hwList.length) {
         hwList.splice(HW_INDEX, 1);
         nextMeta.splice(HW_INDEX, 1);
+
+        const allStudents = await DB.getAll('students').catch(() => []);
+        const classStudents = allStudents.filter(s => String(s.class_id) === String(CLASS_ID));
+        for (const st of classStudents) {
+            const sg = (JOURNAL.grades && JOURNAL.grades[st.id]) || {};
+            for (let i = HW_INDEX; i < totalBefore; i++) {
+                const curKey = `${PRIMARY_KEY}_hw_${i + 1}`;
+                const nextKey = `${PRIMARY_KEY}_hw_${i + 2}`;
+                const nextGrade = (i + 1 < totalBefore) ? (sg[nextKey] || '').replace(/^(СП|Н(?!З)|О|Б|П)\s*/i, '').trim() : '';
+                await DB.setMarkV2(CLASS_ID, SUBJECT_ID, st.id, curKey, nextGrade, 'Учитель');
+            }
+        }
     }
     await Promise.all([
         DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList }),
