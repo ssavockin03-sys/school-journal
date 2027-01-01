@@ -998,6 +998,10 @@ function startEditGrade(td, studentId, cellKey, isWorkCol) {
         const nextFull = presPrefix ? (val ? presPrefix + val : presPrefix) : val;
         if (oldFull !== nextFull) {
             JOURNAL.grades[studentId][cellKey] = nextFull;
+            if (!isWorkCol && nextFull) {
+                JOURNAL.lesson_types[cellKey] = 'Д/Р';
+                DB.saveWorkMetaV2(CLASS_ID, SUBJECT_ID, cellKey, { work_type: 'Д/Р', description: '' }).catch(() => {});
+            }
             DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
             DB.logHistoryV2(CLASS_ID, SUBJECT_ID, studentId, cellKey, oldFull, nextFull, TEACHER_NAME || 'Учитель').catch(() => {});
         }
