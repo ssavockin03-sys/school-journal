@@ -1100,6 +1100,7 @@
             const presenceItems = [];
             const gradeItems = [];
             matchedKeys.forEach(k => {
+                if (/_hw_\d+$/.test(String(k))) return;
                 const raw = sg[k];
                 const cell = (raw !== '' && raw !== null && raw !== undefined)
                     ? parseCell(raw)
@@ -1113,18 +1114,25 @@
             const doneHwMap = getCompletedHwMap();
 
             let teacherComment = '';
+            let hwMetaList = [];
             try {
                 const subjIdForComm = (journal && journal.subject_id) || (subjObj && subjObj.id) || '';
                 if (subjIdForComm) {
                     const commChatId = `lesson_comment__${student.class_id}__${subjIdForComm}__${activeBase}`;
+                    const hwMetaChatId = `hw_meta__${student.class_id}__${subjIdForComm}__${activeBase}`;
                     const allMsgs = await DB.getAll('chat_messages').catch(() => []);
                     const commRec = allMsgs.find(m => m.chat_id === commChatId);
                     if (commRec && commRec.text) {
                         const map = JSON.parse(commRec.text);
                         teacherComment = String(map[student.id] || '').trim();
                     }
+                    const hwMetaRec = allMsgs.find(m => m.chat_id === hwMetaChatId);
+                    if (hwMetaRec && hwMetaRec.text) {
+                        hwMetaList = JSON.parse(hwMetaRec.text);
+                    }
                 }
             } catch (e) {}
+
 
             const uniquePresenceItems = Array.from(new Set(presenceItems));
             const presenceText = uniquePresenceItems.map(p => getPresenceFullName(p)).join(', ');
