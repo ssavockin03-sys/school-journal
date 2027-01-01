@@ -429,6 +429,7 @@
         const grade = presence ? s.slice(presence.length).trim() : s;
         return { grade, presence };
     }
+
     function isHiddenHwGrade(classId, subjectId, key) {
         const m = String(key || '').match(/^(\d{4}-\d{2}-\d{2}_\d+)_0_hw_(\d+)$/);
         if (!m || !window.HW_META_MAP) return false;
