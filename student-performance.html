@@ -2147,6 +2147,7 @@
             const sg = journal.grades && journal.grades[studentId];
             if (!sg) return;
             Object.entries(sg).forEach(([key, val]) => {
+                if (isHiddenHwGrade(journal.class_id, journal.subject_id, key)) return;
                 if (periodRange) {
                     const dStr = key.split('_')[0];
                     if (dStr < periodRange.start || dStr > periodRange.end) return;
