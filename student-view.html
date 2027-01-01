@@ -429,7 +429,15 @@
         const grade = presence ? s.slice(presence.length).trim() : s;
         return { grade, presence };
     }
-    function gradeClass(grade) {
+    function isHiddenHwGrade(classId, subjectId, key) {
+        const m = String(key || '').match(/^(\d{4}-\d{2}-\d{2}_\d+)_0_hw_(\d+)$/);
+        if (!m || !window.HW_META_MAP) return false;
+        const list = window.HW_META_MAP[`hw_meta__${classId}__${subjectId}__${m[1]}`];
+        const idx = parseInt(m[2], 10) - 1;
+        return Boolean(Array.isArray(list) && list[idx] && list[idx].showInJournal === false);
+    }
+    function gradeClass(grade, isHiddenHw = false) {
+        if (isHiddenHw) return 'gn';
         const s = String(grade == null ? '' : grade);
         for (let i = 0; i < s.length; i++) {
             const d = s.charCodeAt(i) - 48;
@@ -439,6 +447,7 @@
         }
         return 'gn';
     }
+
     function firstDigit(v) {
         const s = String(v == null ? '' : v);
         for (let i = 0; i < s.length; i++) {
