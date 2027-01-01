@@ -6254,6 +6254,9 @@ function syncAttendanceAcrossLesson(studentId, changedGradeKey, newPrefix) {
             JOURNAL.gradeTimestamps[studentId][key] = getSafeNow();
         }
 
+        DB.setMarkV2(CLASS_ID, SUBJECT_ID, studentId, key, updatedVal, TEACHER_NAME || 'Учитель')
+            .catch(e => console.warn('syncAttendance setMarkV2 error:', e));
+
         if (rowTr) {
             const td = rowTr.querySelector('td[data-col="' + colIdx + '"]');
             if (td) {
