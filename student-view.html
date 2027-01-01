@@ -921,8 +921,9 @@
                             const tilesHtml = dayItems.map(item => {
                                 const val = item.kind === 'presence' ? item.presence : item.grade;
                                 if (item.kind === 'presence') return `<span class="dnevnik-grade-tile ${gradeClass(val)}" data-work-type="${escapeHtml(getPresenceFullName(val))}" style="cursor:default;">${escapeHtml(val)}</span>`;
+                                const isHwKey = /_hw_\d+$/.test(String(item.key));
                                 const hiddenHw = journal ? isHiddenHwGrade(journal.class_id, journal.subject_id, item.key) : false;
-                                const rawType = hiddenHw ? 'Д/Р' : ((journal && journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE);
+                                const rawType = (isHwKey || hiddenHw) ? 'Д/Р' : ((journal && journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE);
                                 const workTypeFull = getLessonTypeFullName(rawType);
                                 const safeSubj = escapeHtml(lesson.subject).replace(/'/g, "\\'");
                                 const safeVal = escapeHtml(val).replace(/'/g, "\\'");
