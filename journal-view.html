@@ -3440,7 +3440,7 @@ async function buildDatesForPeriod(periodIndex) {
         const metaList = (JOURNAL.hwMetaByBaseKey && JOURNAL.hwMetaByBaseKey[base.baseGradeKey]) || [];
         hwList.forEach((_, idx) => {
             const meta = metaList[idx];
-            if (meta && meta.showInJournal === true) {
+            if (!meta || meta.showInJournal !== false) {
                 finalDates.push({
                     ...base,
                     gradeKey: primaryKey + '_hw_' + (idx + 1),
