@@ -1327,7 +1327,7 @@ function renderGradesList(records) {
     let lastPostedLabel = null;
 
     records.forEach(g => {
-        const cls = gradeClass(g.grade);
+        const cls = gradeClass(g.grade, g.hiddenHw);
         const icon = profileIconHtml(g.subjectObj);
 
         const subjectText = escapeHtml(g.subject);
