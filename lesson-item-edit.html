@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Редактирование — Дневник.ру</title>
+    <title>Создание домашнего задания — Дневник.ру</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; caret-color: transparent; }
@@ -87,58 +87,136 @@
         .header-submenu__item_active .header-submenu__link { color: #0273b2; border-bottom-color: #0273b2; }
         .edit-item-wrap {
             width: 940px;
-            margin: 18px auto 70px;
+            margin: 16px auto 70px;
             font-family: "Open Sans", Arial, sans-serif;
             color: #333333;
         }
         .lesson-subtitle {
             font-size: 12.5px;
-            color: #5b8ab8;
+            color: #4678c8;
             margin-bottom: 4px;
             line-height: 1.4;
+            cursor: pointer;
+            display: inline-block;
         }
+        .lesson-subtitle:hover { text-decoration: underline; }
         .edit-item-title {
             font-size: 27px;
             font-weight: 400;
             color: #9e6b9c;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             line-height: 1.25;
             letter-spacing: -0.3px;
+        }
+
+        .hw-steps-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .hw-step-done {
+            color: #555555;
+            font-weight: 400;
+            cursor: pointer;
+        }
+        .hw-step-done:hover { text-decoration: underline; }
+        .hw-step-arrow {
+            width: 14px;
+            height: 22px;
+            background: #e2e6ec;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+        .hw-step-active {
+            color: #d9822b;
+            font-weight: 600;
+        }
+
+        .hw-section-caption {
+            font-size: 16px;
+            font-weight: 400;
+            color: #666666;
+            margin-bottom: 8px;
         }
 
         .edit-item-grid {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 28px;
+            gap: 26px;
+            margin-bottom: 22px;
         }
         .edit-item-main {
-            width: 670px;
+            width: 660px;
             flex-shrink: 0;
         }
         .edit-item-card {
-            background: #f9fafb;
-            border: 1px solid #e3e6ea;
+            background: #f5f8fc;
+            border: 1px solid #e1e8f0;
             border-radius: 6px;
-            padding: 18px 22px 22px 22px;
+            padding: 16px 20px 20px 20px;
         }
-        .ei-row {
+
+        .hw-subj-row {
             display: flex;
             align-items: center;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .hw-subj-label {
+            width: 155px;
+            font-weight: 700;
+            color: #333333;
+        }
+        .hw-subj-val {
+            font-weight: 700;
+            color: #333333;
+        }
+
+        .hw-meta-box {
+            background: #ffffff;
+            border: 1px solid #e2e7ed;
             margin-bottom: 18px;
         }
+        .hw-meta-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .hw-meta-table th {
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #333333;
+            border-bottom: 1px solid #e6ebf1;
+            background: #ffffff;
+        }
+        .hw-meta-table td {
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #4678c8;
+            background: #ffffff;
+        }
+
+        .ei-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
         .ei-label {
-            width: 145px;
+            width: 155px;
             flex-shrink: 0;
             font-size: 13px;
             font-weight: 700;
             color: #333333;
+            padding-top: 2px;
         }
         .ei-control {
             flex: 1;
             display: flex;
-            align-items: center;
-            gap: 8px;
+            flex-direction: column;
+            gap: 7px;
         }
         .ei-select {
             width: 100%;
@@ -155,7 +233,7 @@
         }
         .ei-select:focus { border-color: #0273b2; }
 
-        .ei-radio-label, .ei-check-label {
+        .ei-radio-label {
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -165,30 +243,60 @@
             cursor: pointer;
             user-select: none;
         }
+        .ei-radio-label.normal {
+            font-weight: 400;
+        }
         .ei-radio-label input[type="radio"] {
             accent-color: #333333;
             width: 14px;
             height: 14px;
             cursor: pointer;
         }
-        .ei-check-label input[type="checkbox"] {
+
+        .hw-checks-list {
+            margin-left: 155px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .hw-check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .hw-check-item input[type="checkbox"] {
             width: 14px;
             height: 14px;
-            border: 1px solid #cfd6de;
+            margin-top: 3px;
             cursor: pointer;
         }
-
-        .ei-desc-block { margin-top: 4px; user-select: none; caret-color: transparent; }
+        .hw-check-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333333;
+            cursor: pointer;
+        }
+        .hw-check-hint {
+            font-size: 12px;
+            color: #666666;
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+        .ei-desc-block { margin-top: 2px; user-select: none; caret-color: transparent; }
         .ei-desc-title {
             font-size: 13px;
-            color: #555555;
-            margin-bottom: 8px;
+            color: #333333;
+            margin-bottom: 6px;
             user-select: none;
             caret-color: transparent;
         }
+        .ei-desc-title strong { font-weight: 700; }
+        .ei-desc-title span { color: #666666; font-weight: 400; }
+
         .ei-textarea {
             width: 100%;
-            height: 145px;
+            height: 130px;
             padding: 8px 10px;
             border: 1px solid #cfd6de;
             border-radius: 2px;
@@ -201,11 +309,49 @@
         }
         .ei-textarea:focus { border-color: #0273b2; }
 
+        .hw-sub-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+        .hw-minutes-input {
+            width: 145px;
+            height: 30px;
+            padding: 0 8px;
+            border: 1px solid #cfd6de;
+            border-radius: 2px;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #222222;
+            outline: none;
+            margin-top: 4px;
+        }
+        .hw-minutes-input:focus { border-color: #0273b2; }
+        .hw-char-counter {
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .hw-attach-row {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+        .hw-attach-link {
+            color: #4678c8;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
         .ei-actions {
             margin-top: 16px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 14px;
             font-size: 13px;
             color: #333333;
         }
@@ -240,20 +386,24 @@
 
         .ei-back-link {
             color: #4678c8;
-            text-decoration: none;
+            text-decoration: underline;
             cursor: pointer;
         }
-        .ei-back-link:hover { text-decoration: underline; }
 
         .edit-item-side {
             flex: 1;
-            padding-top: 6px;
+            padding-top: 4px;
             display: flex;
-            align-items: flex-start;
-            gap: 10px;
+            flex-direction: column;
+            gap: 14px;
             color: #666666;
             font-size: 12.5px;
             line-height: 1.45;
+        }
+        .ei-help-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
         }
         .ei-help-icon {
             width: 22px;
@@ -269,7 +419,7 @@
             flex-shrink: 0;
             margin-top: 2px;
         }
-        .ei-help-text p { margin-bottom: 10px; }
+        .ei-help-text p { margin-bottom: 8px; }
     </style>
 </head>
 <body>
@@ -334,9 +484,7 @@
     </header>
 </div>
 
-<main class="edit-item-wrap" id="editItemContainer">
-    <div style="color:#8c9bab;padding:30px 0;">Загрузка...</div>
-</main>
+<main class="edit-item-wrap" id="editItemContainer"></main>
 
 <div id="toast" style="position:fixed;bottom:24px;left:24px;background:#1E293B;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 8px 24px rgba(15,23,42,0.2);opacity:0;transform:translateY(20px);transition:all 0.25s ease;z-index:10000;pointer-events:none;"></div>
 
@@ -392,7 +540,12 @@ const WORK_KEY = params.get('workKey') || PRIMARY_KEY;
 const HW_INDEX = parseInt(params.get('hwIndex') || '-1', 10);
 
 let JOURNAL = null;
+let SUBJECT_NAME = 'Предмет';
+let CLASS_NAME = 'Класс';
 let SUBTITLE_TEXT = '';
+let HW_META_LIST = [];
+let HW_META_RECORD_ID = null;
+
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
     const div = document.createElement('div');
@@ -424,13 +577,13 @@ function formatShortFio(fullName) {
     return fullName || '';
 }
 
-function formatSubtitle(dateStr, lessonNum, subjName) {
+function formatDeadlineDate(dateStr, lessonNum) {
     const d = new Date(dateStr + 'T00:00:00');
     let dayPart = dateStr;
     if (!isNaN(d.getTime())) {
         dayPart = `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`;
     }
-    return `${lessonNum} урок, ${dayPart}, ${subjName}`;
+    return `${dayPart}, ${lessonNum} урок`;
 }
 
 function goBackToLesson() {
@@ -443,7 +596,6 @@ function goBackToLesson() {
     });
     window.location.href = 'lesson-view.html?' + q.toString();
 }
-
 function goJournal() {
     window.location.href = 'journal-view.html?class=' + encodeURIComponent(CLASS_ID) + '&subject=' + encodeURIComponent(SUBJECT_ID);
 }
@@ -453,25 +605,26 @@ function goDayJournal() {
 function goWeekJournal() {
     window.location.href = 'journal-week.html?class=' + encodeURIComponent(CLASS_ID) + '&date=' + encodeURIComponent(DATE_ISO);
 }
-
 async function logout() {
     if (!confirm('Выйти из кабинета?')) return;
     try { const fb = await window._fbReady; await fb.signOut(fb.auth); } catch (e) {}
     try { localStorage.removeItem('sj_session'); } catch (e) {}
     window.location.replace('index.html');
 }
-
 async function initEditPage() {
     if (!CLASS_ID || !SUBJECT_ID) {
         document.getElementById('editItemContainer').innerHTML = '<div style="padding:30px;color:#dc2626;">Не указан класс или предмет.</div>';
         return;
     }
 
-    const [subjects, teachers, schedules, journalRec] = await Promise.all([
+    const hwMetaChatId = `hw_meta__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
+    const [classes, subjects, teachers, schedules, journalRec, allMsgs] = await Promise.all([
+        DB.getAll('classes').catch(() => []),
         DB.getAll('subjects').catch(() => []),
         DB.getAll('teachers').catch(() => []),
         DB.getAll('class_schedules').catch(() => []),
-        DB.getJournal(CLASS_ID, SUBJECT_ID)
+        DB.getJournal(CLASS_ID, SUBJECT_ID),
+        DB.getAll('chat_messages').catch(() => [])
     ]);
 
     JOURNAL = journalRec || { grades: {}, lessons: {}, qtr_grades: {}, lesson_types: {} };
@@ -479,9 +632,17 @@ async function initEditPage() {
     if (!JOURNAL.lesson_types) JOURNAL.lesson_types = {};
     if (!JOURNAL.lessons[PRIMARY_KEY]) JOURNAL.lessons[PRIMARY_KEY] = { t: '', h: [], conducted: false };
 
+    const classObj = classes.find(c => String(c.id) === String(CLASS_ID));
+    CLASS_NAME = classObj ? classObj.name : 'Класс';
     const subjObj = subjects.find(s => String(s.id) === String(SUBJECT_ID));
-    const subjName = subjObj ? subjObj.name : 'Предмет';
-    SUBTITLE_TEXT = formatSubtitle(DATE_ISO, LESSON_NUM, subjName);
+    SUBJECT_NAME = subjObj ? subjObj.name : 'Предмет';
+    SUBTITLE_TEXT = `${LESSON_NUM} урок, ${formatDeadlineDate(DATE_ISO, LESSON_NUM).split(',')[0]}, ${SUBJECT_NAME}`;
+
+    const metaRec = allMsgs.find(m => m.chat_id === hwMetaChatId);
+    if (metaRec) {
+        HW_META_RECORD_ID = metaRec.id;
+        try { HW_META_LIST = JSON.parse(metaRec.text || '[]'); } catch (e) { HW_META_LIST = []; }
+    }
 
     const dObj = new Date(DATE_ISO + 'T00:00:00');
     const dowKey = !isNaN(dObj.getTime()) ? JS_DAY_MAP[dObj.getDay()] : null;
@@ -496,6 +657,12 @@ async function initEditPage() {
 
     renderEditForm();
 }
+
+function updateHwCharCounter() {
+    const ta = document.getElementById('hwTextInput');
+    const cnt = document.getElementById('hwCharCounter');
+    if (ta && cnt) cnt.textContent = `${ta.value.length} / 550`;
+}
 function renderEditForm() {
     const container = document.getElementById('editItemContainer');
 
@@ -503,65 +670,157 @@ function renderEditForm() {
         const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
         const isNew = HW_INDEX < 0 || HW_INDEX >= hwList.length;
         const curText = isNew ? '' : hwList[HW_INDEX];
+        const curMeta = (!isNew && HW_META_LIST[HW_INDEX]) ? HW_META_LIST[HW_INDEX] : {
+            gradeSystem: '5',
+            showInJournal: true,
+            needCheck: false,
+            needFile: false,
+            minutes: ''
+        };
         const pageTitle = isNew ? 'Создание домашнего задания' : 'Редактирование домашнего задания';
         document.title = pageTitle + ' — Дневник.ру';
 
         container.innerHTML = `
-            <div class="lesson-subtitle">${escapeHtml(SUBTITLE_TEXT)}</div>
+            <a class="lesson-subtitle" onclick="goBackToLesson()">Домашние задания</a>
             <h1 class="edit-item-title">${escapeHtml(pageTitle)}</h1>
 
+            <div class="hw-steps-bar">
+                <span class="hw-step-done" onclick="goBackToLesson()">1. Выбор урока</span>
+                <span class="hw-step-arrow"></span>
+                <span class="hw-step-active">2. Сохранение ДЗ</span>
+            </div>
+
+            <div class="hw-section-caption">Детали домашнего задания</div>
             <div class="edit-item-grid">
                 <div class="edit-item-main">
                     <div class="edit-item-card">
+                        <div class="hw-subj-row">
+                            <div class="hw-subj-label">Предмет</div>
+                            <div class="hw-subj-val">${escapeHtml(SUBJECT_NAME)}</div>
+                        </div>
+
+                        <div class="hw-meta-box">
+                            <table class="hw-meta-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:45%;">Класс</th>
+                                        <th>Срок выполнения</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>${escapeHtml(CLASS_NAME)}</td>
+                                        <td>${escapeHtml(formatDeadlineDate(DATE_ISO, LESSON_NUM))}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="ei-row">
                             <div class="ei-label">Вид оценки</div>
                             <div class="ei-control">
-                                <label class="ei-radio-label">
-                                    <input type="radio" name="gradeMode" value="5" checked>
-                                    <span>5-балльная оценка</span>
-                                </label>
+                                <label class="ei-radio-label"><input type="radio" name="gradeMode" value="5" ${curMeta.gradeSystem === '5' ? 'checked' : ''}><span>5-балльная оценка</span></label>
+                                <label class="ei-radio-label normal"><input type="radio" name="gradeMode" value="us" ${curMeta.gradeSystem === 'us' ? 'checked' : ''}><span>Американская система</span></label>
+                                <label class="ei-radio-label normal"><input type="radio" name="gradeMode" value="10" ${curMeta.gradeSystem === '10' ? 'checked' : ''}><span>10-балльная оценка</span></label>
+                                <label class="ei-radio-label normal"><input type="radio" name="gradeMode" value="none" ${curMeta.gradeSystem === 'none' ? 'checked' : ''}><span>без оценки</span></label>
                             </div>
                         </div>
 
-                        <div class="ei-desc-block">
-                            <div class="ei-desc-title">Текст домашнего задания</div>
-                            <textarea class="ei-textarea" id="hwTextInput">${escapeHtml(curText)}</textarea>
+                        <div class="ei-row">
+                            <div class="ei-label">Видимость в журналах</div>
+                            <div class="ei-control">
+                                <label class="ei-radio-label ${curMeta.showInJournal !== false ? '' : 'normal'}"><input type="radio" name="journalVis" value="show" ${curMeta.showInJournal !== false ? 'checked' : ''}><span>Показывать</span></label>
+                                <label class="ei-radio-label ${curMeta.showInJournal === false ? '' : 'normal'}"><input type="radio" name="journalVis" value="hide" ${curMeta.showInJournal === false ? 'checked' : ''}><span>Не показывать</span></label>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="ei-actions">
-                        <button type="button" class="btn-ei-save" id="btnSaveItem" onclick="saveHwItem()">${isNew ? 'Создать' : 'Сохранить'}</button>
-                        ${!isNew ? `<button type="button" class="btn-ei-delete" onclick="deleteCurrentHw()">Удалить</button>` : ''}
-                        <span>или</span>
-                        <a class="ei-back-link" onclick="goBackToLesson()">вернуться на страницу урока</a>
+                        <div class="hw-checks-list">
+                            <div class="hw-check-item">
+                                <input type="checkbox" id="hwNeedCheck" ${curMeta.needCheck ? 'checked' : ''}>
+                                <div>
+                                    <label class="hw-check-title" for="hwNeedCheck">Требуется проверка</label>
+                                    <div class="hw-check-hint">Если задание не требует проверки, то оно будет автоматически проверено и закрыто после его выполнения учеником</div>
+                                </div>
+                            </div>
+                            <div class="hw-check-item">
+                                <input type="checkbox" id="hwNeedFile" ${curMeta.needFile ? 'checked' : ''}>
+                                <div>
+                                    <label class="hw-check-title" for="hwNeedFile">Требуется файл с результатом</label>
+                                    <div class="hw-check-hint">Если требуется файл с результатом, то для завершения задания ученик должен будет прикрепить к нему один или несколько файлов.</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <aside class="edit-item-side">
-                    <div class="ei-help-icon">?</div>
-                    <div class="ei-help-text">
-                        <p>Сформулируйте текст домашнего задания для учеников класса.</p>
-                        <p>После сохранения задание отобразится на странице урока, в дневнике ученика и в журнале.</p>
+                    <div class="ei-help-box">
+                        <div class="ei-help-icon">?</div>
+                        <div class="ei-help-text"><p>Внимательно настройте необходимость проверки и отправки результата.</p></div>
+                    </div>
+                </aside>
+            </div>
+            <div class="hw-section-caption">Что задано</div>
+            <div class="edit-item-grid">
+                <div class="edit-item-main">
+                    <div class="edit-item-card">
+                        <div class="ei-desc-block">
+                            <div class="ei-desc-title"><strong>Описание домашнего задания</strong> <span>(будет отображаться в поурочном планировании)</span></div>
+                            <textarea class="ei-textarea" id="hwTextInput" maxlength="550" oninput="updateHwCharCounter()">${escapeHtml(curText)}</textarea>
+                        </div>
+
+                        <div class="hw-sub-row">
+                            <div>
+                                <div class="ei-desc-title" style="margin-bottom:2px;"><strong>Время на выполнение, в минутах</strong> <span>(будет отображаться в поурочном планировании)</span></div>
+                                <input type="text" class="hw-minutes-input" id="hwMinutesInput" value="${escapeHtml(curMeta.minutes || '')}">
+                            </div>
+                            <div class="hw-char-counter" id="hwCharCounter">${curText.length} / 550</div>
+                        </div>
+
+                        <div class="hw-attach-row">
+                            <span style="color:#666;">📎</span>
+                            <a class="hw-attach-link" onclick="showToast('Прикрепление файлов — в разработке')">Прикрепить файл</a>
+                        </div>
+                    </div>
+
+                    <div class="ei-actions">
+                        <button type="button" class="btn-ei-save" id="btnSaveItem" onclick="saveHwItem(true)">${isNew ? 'Выдать ДЗ' : 'Сохранить'}</button>
+                        ${isNew
+                            ? `<a class="ei-back-link" onclick="saveHwItem(false)">Сохранить и пока не выдавать</a>`
+                            : `<button type="button" class="btn-ei-delete" onclick="deleteCurrentHw()">Удалить</button><a class="ei-back-link" onclick="goBackToLesson()">вернуться на страницу урока</a>`}
+                    </div>
+                </div>
+
+                <aside class="edit-item-side">
+                    <div class="ei-help-box">
+                        <div class="ei-help-icon">?</div>
+                        <div class="ei-help-text"><p>Чтобы поделиться большим файлом или видео, воспользуйтесь ссылкой на него.</p></div>
+                    </div>
+                    <div class="ei-help-box">
+                        <div class="ei-help-icon">?</div>
+                        <div class="ei-help-text"><p>Опишите задание в доступной и понятной форме. Описание домашнего задания и указанное время на выполнение будут отображаться в поурочном планировании. При необходимости прикрепите файлы с дополнительными материалами.</p></div>
+                    </div>
+                    <div class="ei-help-box">
+                        <div class="ei-help-icon">?</div>
+                        <div class="ei-help-text"><p>Обратите внимание, что ДЗ автоматически выдаётся всем ученикам класса при выборе действия «Выдать ДЗ».</p></div>
                     </div>
                 </aside>
             </div>
         `;
         return;
     }
-
     if (MODE === 'topic') {
         const curTopic = (JOURNAL.lessons[PRIMARY_KEY] && JOURNAL.lessons[PRIMARY_KEY].t) || '';
         document.title = 'Редактирование темы урока — Дневник.ру';
 
         container.innerHTML = `
-            <div class="lesson-subtitle">${escapeHtml(SUBTITLE_TEXT)}</div>
+            <div class="lesson-subtitle" onclick="goBackToLesson()">${escapeHtml(SUBTITLE_TEXT)}</div>
             <h1 class="edit-item-title">Редактирование темы урока</h1>
 
             <div class="edit-item-grid">
                 <div class="edit-item-main">
                     <div class="edit-item-card">
                         <div class="ei-desc-block">
-                            <div class="ei-desc-title">Тема урока</div>
+                            <div class="ei-desc-title"><strong>Тема урока</strong></div>
                             <textarea class="ei-textarea" id="topicTextInput">${escapeHtml(curTopic)}</textarea>
                         </div>
                     </div>
@@ -574,9 +833,9 @@ function renderEditForm() {
                 </div>
 
                 <aside class="edit-item-side">
-                    <div class="ei-help-icon">?</div>
-                    <div class="ei-help-text">
-                        <p>Укажите тему занятия согласно поурочному планированию.</p>
+                    <div class="ei-help-box">
+                        <div class="ei-help-icon">?</div>
+                        <div class="ei-help-text"><p>Укажите тему занятия согласно поурочному планированию.</p></div>
                     </div>
                 </aside>
             </div>
@@ -595,20 +854,20 @@ function renderEditForm() {
     ).join('');
 
     container.innerHTML = `
-        <div class="lesson-subtitle">${escapeHtml(SUBTITLE_TEXT)}</div>
+        <div class="lesson-subtitle" onclick="goBackToLesson()">${escapeHtml(SUBTITLE_TEXT)}</div>
         <h1 class="edit-item-title">Редактирование работы на уроке</h1>
 
         <div class="edit-item-grid">
             <div class="edit-item-main">
                 <div class="edit-item-card">
-                    <div class="ei-row">
+                    <div class="ei-row" style="align-items:center;">
                         <div class="ei-label">Тип работы</div>
                         <div class="ei-control">
                             <select class="ei-select" id="workTypeSelect">${optsHtml}</select>
                         </div>
                     </div>
 
-                    <div class="ei-row">
+                    <div class="ei-row" style="align-items:center;">
                         <div class="ei-label">Вид оценки</div>
                         <div class="ei-control">
                             <label class="ei-radio-label">
@@ -633,11 +892,13 @@ function renderEditForm() {
             </div>
 
             <aside class="edit-item-side">
-                <div class="ei-help-icon">?</div>
-                <div class="ei-help-text">
-                    <p>Выберите соответствующий тип работы.</p>
-                    <p>При необходимости детально опишите эту работу на уроке.</p>
-                    <p>Изменения сразу отобразятся на странице урока и в журнале предмета.</p>
+                <div class="ei-help-box">
+                    <div class="ei-help-icon">?</div>
+                    <div class="ei-help-text">
+                        <p>Выберите соответствующий тип работы.</p>
+                        <p>При необходимости детально опишите эту работу на уроке.</p>
+                        <p>Изменения сразу отобразятся на странице урока и в журнале предмета.</p>
+                    </div>
                 </div>
             </aside>
         </div>
@@ -671,25 +932,73 @@ async function deleteCurrentWork() {
     goBackToLesson();
 }
 
-async function saveHwItem() {
+async function persistHwMeta(metaArray) {
+    const hwMetaChatId = `hw_meta__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
+    const payload = JSON.stringify(metaArray || []);
+    if (HW_META_RECORD_ID) {
+        await DB.update('chat_messages', HW_META_RECORD_ID, { text: payload });
+    } else {
+        const newId = 'hwm_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        await DB.insert('chat_messages', {
+            id: newId,
+            chat_id: hwMetaChatId,
+            from_id: 'system',
+            from_name: 'system',
+            from_role: 'system',
+            to_id: 'system',
+            text: payload,
+            created_at: new Date().toISOString(),
+            read_by: ['system']
+        });
+        HW_META_RECORD_ID = newId;
+    }
+}
+async function saveHwItem(isIssued = true) {
     const txt = document.getElementById('hwTextInput').value.trim();
-    if (!txt) { showToast('Введите текст домашнего задания'); return; }
+    if (!txt) { showToast('Введите описание домашнего задания'); return; }
     const btn = document.getElementById('btnSaveItem');
     if (btn) { btn.disabled = true; btn.textContent = 'Сохранение...'; }
 
-    const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
-    if (HW_INDEX >= 0 && HW_INDEX < hwList.length) hwList[HW_INDEX] = txt;
-    else hwList.push(txt);
+    const gradeEl = document.querySelector('input[name="gradeMode"]:checked');
+    const visEl = document.querySelector('input[name="journalVis"]:checked');
+    const metaObj = {
+        gradeSystem: gradeEl ? gradeEl.value : '5',
+        showInJournal: visEl ? (visEl.value === 'show') : true,
+        needCheck: Boolean(document.getElementById('hwNeedCheck') && document.getElementById('hwNeedCheck').checked),
+        needFile: Boolean(document.getElementById('hwNeedFile') && document.getElementById('hwNeedFile').checked),
+        minutes: (document.getElementById('hwMinutesInput') ? document.getElementById('hwMinutesInput').value.trim() : ''),
+        issued: Boolean(isIssued)
+    };
 
-    await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList });
+    const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
+    const nextMeta = [...HW_META_LIST];
+    if (HW_INDEX >= 0 && HW_INDEX < hwList.length) {
+        hwList[HW_INDEX] = txt;
+        nextMeta[HW_INDEX] = metaObj;
+    } else {
+        hwList.push(txt);
+        nextMeta[hwList.length - 1] = metaObj;
+    }
+
+    await Promise.all([
+        DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList }),
+        persistHwMeta(nextMeta)
+    ]);
     goBackToLesson();
 }
 
 async function deleteCurrentHw() {
     if (!confirm('Удалить это домашнее задание?')) return;
     const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
-    if (HW_INDEX >= 0 && HW_INDEX < hwList.length) hwList.splice(HW_INDEX, 1);
-    await DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList });
+    const nextMeta = [...HW_META_LIST];
+    if (HW_INDEX >= 0 && HW_INDEX < hwList.length) {
+        hwList.splice(HW_INDEX, 1);
+        nextMeta.splice(HW_INDEX, 1);
+    }
+    await Promise.all([
+        DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, BASE_KEY, { homework: hwList }),
+        persistHwMeta(nextMeta)
+    ]);
     goBackToLesson();
 }
 
