@@ -2066,13 +2066,14 @@
                     if (dateStr < range.start || dateStr > range.end) return;
                 }
                 const cell = parseCell(val);
-                if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade' });
+                const hiddenHw = isHiddenHwGrade(journal.class_id, journal.subject_id, key);
+                if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade', hiddenHw });
                 if (cell.presence) {
                     const baseLessonKey = parts.length >= 2 ? `${parts.at(0)}_${parts.at(1)}` : parts.at(0);
                     const presSig = `${baseLessonKey}__${cell.presence}`;
                     if (!seenLessonPresences.has(presSig)) {
                         seenLessonPresences.add(presSig);
-                        displayGrades.push({ val: cell.presence, key, kind: 'presence' });
+                        displayGrades.push({ val: cell.presence, key, kind: 'presence', hiddenHw: false });
                     }
                 }
             });
