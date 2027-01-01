@@ -553,6 +553,7 @@ async function init() {
     }
 
     const commChatId = `lesson_comment__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
+    const hwMetaChatId = `hw_meta__${CLASS_ID}__${SUBJECT_ID}__${BASE_KEY}`;
     const [classes, subjects, teachers, allStudents, schedules, rooms, periodDocs, journalRec, allMsgs] = await Promise.all([
         DB.getAll('classes'),
         DB.getAll('subjects'),
