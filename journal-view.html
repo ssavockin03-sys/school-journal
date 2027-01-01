@@ -3919,21 +3919,23 @@ function renderMainTable() {
 
     DATES.forEach((d, dIdx) => {
         const th2 = document.createElement('th');
-        th2.className = 'col-date type-lesson-col';
+        th2.className = 'col-date' + (d.isHwCol ? '' : ' type-lesson-col');
         th2.dataset.gradeKey = d.gradeKey;
         th2.dataset.colIdx = dIdx;
-        const abbr = JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ';
-        if (IMPORTANT_LESSON_TYPES_HEADER.has(abbr.toUpperCase())) {
+        const abbr = d.isHwCol ? 'ДЗ' : (JOURNAL.lessonTypes[d.gradeKey] || 'ОТВ');
+        if (!d.isHwCol && IMPORTANT_LESSON_TYPES_HEADER.has(abbr.toUpperCase())) {
             th2.classList.add('col-important-header');
         }
         th2.textContent = abbr;
 
-        th2.title = 'Нажмите, чтобы выбрать тип урока';
+        th2.title = d.isHwCol ? 'Домашнее задание' : 'Нажмите, чтобы выбрать тип урока';
         if (d.iso === todayIsoStr) {
             th2.classList.add('col-today');
-            if (isAddedLessonKey(d.gradeKey)) th2.classList.add('col-added-lesson');
+            if (isAddedLessonKey(d.gradeKey) || d.isHwCol) th2.classList.add('col-added-lesson');
         }
-        th2.addEventListener('click', (e) => { e.stopPropagation(); openLessonTypePopup(e.currentTarget, d.gradeKey); });
+        if (!d.isHwCol) {
+            th2.addEventListener('click', (e) => { e.stopPropagation(); openLessonTypePopup(e.currentTarget, d.gradeKey); });
+        }
         sRow.appendChild(th2);
     });
 
