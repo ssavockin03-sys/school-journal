@@ -5691,10 +5691,52 @@ function openHwItemEdit(cell, gradeKey, idx, value) {
             const txt = ta.value.trim();
             if (!JOURNAL.lessons[gradeKey]) JOURNAL.lessons[gradeKey] = { t: '', h: [] };
             const arr = normalizeHwList(JOURNAL.lessons[gradeKey].h);
-            if (txt === '') arr.splice(idx, 1); else arr[idx] = txt;
-            JOURNAL.lessons[gradeKey].h = arr;
-            renderHwContent(cell, gradeKey, arr);
+            const totalBefore = arr.length;
             const baseKey = gradeKey.replace(/_\d+$/, '');
+            const primaryKey = baseKey + '_0';
+
+            if (txt === '') {
+                arr.splice(idx, 1);
+                JOURNAL.lessons[gradeKey].h = arr;
+
+                if (JOURNAL.hwMetaByBaseKey && Array.isArray(JOURNAL.hwMetaByBaseKey[baseKey])) {
+                    JOURNAL.hwMetaByBaseKey[baseKey].splice(idx, 1);
+                }
+
+                STUDENTS.forEach(st => {
+                    const sg = JOURNAL.grades[st.id];
+                    if (!sg) return;
+                    for (let i = idx; i < totalBefore; i++) {
+                        const curKey = `${primaryKey}_hw_${i + 1}`;
+                        const nextKey = `${primaryKey}_hw_${i + 2}`;
+                        const nextRaw = (i + 1 < totalBefore) ? (sg[nextKey] || '') : '';
+                        const nextGrade = String(nextRaw).toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+                        const curPres = extractAttendancePrefix(sg[curKey] || '');
+                        const combined = nextGrade ? (curPres ? curPres + nextGrade : nextGrade) : curPres;
+                        if (combined) sg[curKey] = combined;
+                        else delete sg[curKey];
+                        DB.setMarkV2(CLASS_ID, SUBJECT_ID, st.id, curKey, combined, TEACHER_NAME || 'Учитель')
+                            .catch(e => console.warn('cleanup hw mark error:', e));
+                    }
+                });
+
+                (async () => {
+                    try {
+                        const hwMetaChatId = `hw_meta__${CLASS_ID}__${SUBJECT_ID}__${baseKey}`;
+                        const allMsgs = await DB.getAll('chat_messages').catch(() => []);
+                        const metaRec = allMsgs.find(m => m.chat_id === hwMetaChatId);
+                        if (metaRec) {
+                            const updatedMeta = (JOURNAL.hwMetaByBaseKey && JOURNAL.hwMetaByBaseKey[baseKey]) || [];
+                            await DB.update('chat_messages', metaRec.id, { text: JSON.stringify(updatedMeta) });
+                        }
+                    } catch (e) {}
+                })();
+            } else {
+                arr[idx] = txt;
+                JOURNAL.lessons[gradeKey].h = arr;
+            }
+
+            renderHwContent(cell, gradeKey, arr);
             DB.saveLessonMetaV2(CLASS_ID, SUBJECT_ID, baseKey, { homework: arr })
                 .catch(e => console.warn('saveLessonMetaV2 hw error:', e));
         } else {
@@ -5704,6 +5746,7 @@ function openHwItemEdit(cell, gradeKey, idx, value) {
         hwEditing = false;
         refillPlan();
     };
+
     const commit = () => finalize(true);
     const cancel = () => finalize(false);
     const ed = { commit, cancel, dom: bubble, textarea: ta, timer: null };
