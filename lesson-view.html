@@ -629,7 +629,12 @@ async function init() {
             if (!JOURNAL.lessons.__comments) JOURNAL.lessons.__comments = {};
             JOURNAL.lessons.__comments[BASE_KEY] = JSON.parse(commRec.text);
         }
-    } catch (e) {}
+        const hwMetaRec = allMsgs.find(m => m.chat_id === hwMetaChatId);
+        window.HW_META_RECORD_ID = hwMetaRec ? hwMetaRec.id : null;
+        window.HW_META_LIST = (hwMetaRec && hwMetaRec.text) ? JSON.parse(hwMetaRec.text) : [];
+    } catch (e) {
+        window.HW_META_LIST = [];
+    }
 
     rebuildLessonKeys();
     renderPage();
