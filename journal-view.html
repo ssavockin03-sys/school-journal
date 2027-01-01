@@ -3442,9 +3442,12 @@ async function buildDatesForPeriod(periodIndex) {
             const meta = metaList[idx];
             const hwGradeKey = primaryKey + '_hw_' + (idx + 1);
             const hasAnyHwGrade = STUDENTS.some(st => {
-                const val = (JOURNAL.grades[st.id] || {})[hwGradeKey];
-                return val !== undefined && val !== null && String(val).trim() !== '';
+                const raw = (JOURNAL.grades[st.id] || {})[hwGradeKey];
+                if (!raw) return false;
+                const gradeOnly = String(raw).toUpperCase().trim().replace(/^(СП|Н(?!З)|О|Б|П)\s*/, '').trim();
+                return gradeOnly !== '';
             });
+
             if ((!meta || meta.showInJournal !== false) && hasAnyHwGrade) {
                 finalDates.push({
                     ...base,
