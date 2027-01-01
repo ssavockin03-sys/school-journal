@@ -1121,8 +1121,9 @@
             Object.entries(sg).forEach(([key, val]) => {
                 if (val === '' || val === null || val === undefined) return;
                 const parsed = parseKey(key);
+                const isHwKey = /_hw_\d+$/.test(String(key));
                 const hiddenHw = isHiddenHwGrade(journal.class_id, journal.subject_id, key);
-                const type = hiddenHw ? 'Д/Р' : ((journal.lesson_types && journal.lesson_types[key]) || DEFAULT_LESSON_TYPE);
+                const type = (isHwKey || hiddenHw) ? 'Д/Р' : ((journal.lesson_types && journal.lesson_types[key]) || DEFAULT_LESSON_TYPE);
                 const cell = parseCell(val);
                 const base = { subject: subjObj.name, subjectObj: subjObj, key, date: parsed.date, dateRu: parsed.dateRu, lesson: parsed.lesson, type, journal, isQuarter: false, quarterLabel: '', hiddenHw };
                 if (cell.grade) result.push({ ...base, kind: 'grade', grade: cell.grade, presence: '' });
