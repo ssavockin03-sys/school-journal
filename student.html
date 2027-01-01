@@ -1005,7 +1005,7 @@
         const idx = parseInt(m[2], 10) - 1;
         return Boolean(Array.isArray(list) && list[idx] && list[idx].showInJournal === false);
     }
-    function gradeClass(grade, isHiddenHw = false) { if (isHiddenHw) return 'gn'; const s = String(grade == null ? '' : grade).toUpperCase().trim(); if (s.includes('НЗ')) return 'g2'; if (s.includes('ЗЧ')) return 'g5'; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 49 && c <= 53) { const d = c - 48; if (d === 5 || d === 4) return 'g5'; if (d === 3) return 'g3'; if (d === 2 || d === 1) return 'g2'; } } return 'gn'; }
+    function gradeClass(grade, isHiddenHw = false) { if (isHiddenHw) return 'gn'; const s = String(grade == null ? '' : grade).split('/')[0].toUpperCase().trim(); if (s.includes('НЗ')) return 'g2'; if (s.includes('ЗЧ')) return 'g5'; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 49 && c <= 53) { const d = c - 48; if (d === 5 || d === 4) return 'g5'; if (d === 3) return 'g3'; if (d === 2 || d === 1) return 'g2'; } } return 'gn'; }
 
     function firstDigit(v) { const s = String(v == null ? '' : v); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 49 && c <= 53) return c - 48; } return null; }
     function getLessonTypeFullName(abbr) { const map = { 'ОТВ': 'Ответ на уроке', 'К/Р': 'Контрольная работа', 'С/Р': 'Самостоятельная работа', 'Д': 'Диктант', 'СОЧ': 'Сочинение', 'И': 'Изложение', 'Тест': 'Тест', 'ПР': 'Проверочная работа', 'Л/Р': 'Лабораторная работа', 'Пр-т': 'Проект', 'РЕФ': 'Реферат', 'Зчт': 'Зачет', 'ДОК': 'Доклад', 'Р/У': 'Работа на уроке', 'РНО': 'Работа над ошибками', 'О': 'Опрос', 'Д/Р': 'Домашняя работа', 'УС': 'Устный счет', 'Наиз': 'Наизусть', 'ЧИТ': 'Чтение' }; return map[abbr] || abbr; }
