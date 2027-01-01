@@ -1059,14 +1059,15 @@
                 const dateStr = parts[0];
                 if (range && (dateStr < range.start || dateStr > range.end)) return;
                 const cell = parseCell(val);
-                if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade' });
+                const hiddenHw = isHiddenHwGrade(journal.class_id, journal.subject_id, key);
+                if (cell.grade) displayGrades.push({ val: cell.grade, key, kind: 'grade', hiddenHw });
                 if (cell.presence) {
                     const presSig = `${parts[0]}_${parts[1] || '0'}__${cell.presence}`;
-                    if (!seenLessonPresences.has(presSig)) { seenLessonPresences.add(presSig); displayGrades.push({ val: cell.presence, key, kind: 'presence' }); }
+                    if (!seenLessonPresences.has(presSig)) { seenLessonPresences.add(presSig); displayGrades.push({ val: cell.presence, key, kind: 'presence', hiddenHw: false }); }
                 }
             });
 
-            const avg = calcAverageFromValues(displayGrades.map(x => x.val));
+            const avg = calcAverageFromValues(displayGrades.filter(x => !x.hiddenHw).map(x => x.val));
             const qtrGrades = (journal.qtr_grades && journal.qtr_grades[CURRENT_STUDENT.id]) || {};
             const periodQtr = qtrGrades[ACTIVE_PERIOD_INDEX] || qtrGrades[String(ACTIVE_PERIOD_INDEX)] || null;
 
@@ -1075,15 +1076,16 @@
                 html += '<td><div style="color:#000000;font-size:12px;margin:5px 0 0 0;">Нет выставленных оценок</div></td>';
             } else {
                 html += '<td><div class="grades-strip-wrap">' + displayGrades.map(item => {
-                    const cls = gradeClass(item.val);
+                    const cls = gradeClass(item.val, item.hiddenHw);
                     if (item.kind === 'presence') return `<span class="dnevnik-grade-tile-table ${cls}" data-work-type="${escapeHtml(getPresenceFullName(item.val))}" style="cursor:default;transform:none;">${escapeHtml(item.val)}</span>`;
-                    const rawType = (journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE;
+                    const rawType = item.hiddenHw ? 'Д/Р' : ((journal.lesson_types && journal.lesson_types[item.key]) || DEFAULT_LESSON_TYPE);
                     const safeSubj = escapeHtml(subjectName).replace(/'/g, "\\'");
                     const safeVal = escapeHtml(item.val).replace(/'/g, "\\'");
                     const safeKey = escapeHtml(item.key).replace(/'/g, "\\'");
                     return `<span class="dnevnik-grade-tile-table ${cls}" data-work-type="${escapeHtml(getLessonTypeFullName(rawType))}" onclick="openGradeStat('${safeSubj}','${safeVal}','${safeKey}')">${escapeHtml(item.val)}</span>`;
                 }).join('') + '</div></td>';
             }
+
             html += (avg !== null ? `<td class="avg-cell"><span class="dnevnik-avg-tile ${getAvgClass(avg)}">${formatAvgValue(avg)}</span></td>` : `<td class="avg-cell"></td>`);
             html += (periodQtr ? `<td class="qtr-cell"><span class="dnevnik-qtr-tile ${gradeClass(periodQtr)}">${escapeHtml(periodQtr)}</span></td>` : `<td class="qtr-cell"></td>`) + '</tr>';
         });
