@@ -438,7 +438,9 @@
     }
     function gradeClass(grade, isHiddenHw = false) {
         if (isHiddenHw) return 'gn';
-        const s = String(grade == null ? '' : grade);
+        const s = String(grade == null ? '' : grade).toUpperCase().trim();
+        if (s.includes('НЗ')) return 'g2';
+        if (s.includes('ЗЧ')) return 'g5';
         for (let i = 0; i < s.length; i++) {
             const d = s.charCodeAt(i) - 48;
             if (d === 5 || d === 4) return 'g5';
