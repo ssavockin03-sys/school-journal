@@ -1594,7 +1594,7 @@ function renderGradesList(records) {
                 if (m.kind === 'presence') {
                     badges += `<div class="lesson-grade-box gn">${escapeHtml(m.presence)}</div>`;
                 } else if (m.grade) {
-                    const cls = gradeClass(m.grade);
+                    const cls = gradeClass(m.grade, m.hiddenHw);
                     badges += `<div class="lesson-grade-box ${cls}">${escapeHtml(m.grade)}</div>`;
                 }
             });
