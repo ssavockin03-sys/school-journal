@@ -592,9 +592,9 @@ const DB = {
             grades[sid] = {};
             gradeTimestamps[sid] = {};
             Object.keys(worksById).forEach(wId => {
-                const { cellKey, lessonId, isHw } = worksById[wId];
+                const { cellKey, lessonId } = worksById[wId];
                 const m = marksByWorkStudent[wId + '__' + sid];
-                const att = isHw ? '' : (attByLessonStudent[lessonId + '__' + sid] || '');
+                const att = attByLessonStudent[lessonId + '__' + sid] || '';
                 const val = m ? m.value : '';
                 const combined = att ? (val ? att + val : att) : val;
                 if (combined) {
