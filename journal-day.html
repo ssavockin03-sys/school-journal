@@ -2209,7 +2209,7 @@ function calcStudentSubjectAvg(jData, studentId) {
     Object.keys(sg).forEach(k => {
         const v = String(sg[k] || '').toUpperCase().trim();
         if (!v) return;
-        const gp = v.replace(/[НОБП]|СП/g, '').trim();
+        const gp = v.replace(/^(СП|Н(?!З)|О|Б|П)/, '').trim();
         if (!gp) return;
         if (gp.includes('/')) {
             gp.split('/').forEach(p => {
