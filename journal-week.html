@@ -1232,15 +1232,30 @@ function getSafeNow() {
     return MAX_GRADE_TS;
 }
 
+let ALL_CHAT_MESSAGES_CACHE = null;
+
 async function getSubjectJournal(subjectId) {
     if (JOURNALS_BY_SUBJECT[subjectId]) return JOURNALS_BY_SUBJECT[subjectId];
+    if (!ALL_CHAT_MESSAGES_CACHE) {
+        ALL_CHAT_MESSAGES_CACHE = await DB.getAll('chat_messages').catch(() => []);
+    }
+    const hwMetaPrefix = `hw_meta__${CLASS_ID}__${subjectId}__`;
+    const hwMetaByBaseKey = {};
+    (ALL_CHAT_MESSAGES_CACHE || []).forEach(m => {
+        if (m && typeof m.chat_id === 'string' && m.chat_id.startsWith(hwMetaPrefix) && m.text) {
+            const bKey = m.chat_id.slice(hwMetaPrefix.length);
+            try { hwMetaByBaseKey[bKey] = JSON.parse(m.text); } catch (e) {}
+        }
+    });
+
     let rec = null;
     try { rec = await DB.getJournal(CLASS_ID, subjectId); }
     catch (e) { console.warn('DB.getJournal failed', e); }
     if (!rec) {
         JOURNALS_BY_SUBJECT[subjectId] = {
             grades: {}, lessons: {}, qtrGrades: {}, lessonTypes: {},
-            gradeTimestamps: {}, gradeHistory: {}, remarks: [], workDescriptions: {}, classRecords: []
+            gradeTimestamps: {}, gradeHistory: {}, remarks: [], workDescriptions: {}, classRecords: [],
+            hwMetaByBaseKey
         };
         return JOURNALS_BY_SUBJECT[subjectId];
     }
@@ -1255,7 +1270,8 @@ async function getSubjectJournal(subjectId) {
         gradeHistory: normalizeHistoryMap(rec.lessons),
         remarks: normalizeRemarksList(rec.lessons),
         workDescriptions: normalizeWorkDescMap(rec.lessons),
-        classRecords: normalizeClassRecordsList(rec.lessons)
+        classRecords: normalizeClassRecordsList(rec.lessons),
+        hwMetaByBaseKey
     };
     return JOURNALS_BY_SUBJECT[subjectId];
 }
