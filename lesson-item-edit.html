@@ -973,11 +973,25 @@ async function saveHwItem(isIssued = true) {
     const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
     const nextMeta = [...HW_META_LIST];
     if (HW_INDEX >= 0 && HW_INDEX < hwList.length) {
-        hwList[HW_INDEX] = txt;
-        nextMeta[HW_INDEX] = metaObj;
+        hwList[HW_INDEX] = text;
+        nextMeta[HW_INDEX] = metaItem;
+
+        if (metaItem.gradeSystem === 'none') {
+            const hwGradeKey = `${PRIMARY_KEY}_hw_${HW_INDEX + 1}`;
+            const allStudents = await DB.getAll('students').catch(() => []);
+            const classStudents = allStudents.filter(s => String(s.class_id) === String(CLASS_ID));
+            for (const st of classStudents) {
+                const sg = (JOURNAL.grades && JOURNAL.grades[st.id]) || {};
+                const rawVal = String(sg[hwGradeKey] || '').toUpperCase().trim();
+                if (!rawVal) continue;
+                const presMatch = rawVal.match(/^(СП|Н(?!З)|О|Б|П)/);
+                const presOnly = presMatch ? presMatch[0] : '';
+                await DB.setMarkV2(CLASS_ID, SUBJECT_ID, st.id, hwGradeKey, presOnly, 'Учитель');
+            }
+        }
     } else {
-        hwList.push(txt);
-        nextMeta[hwList.length - 1] = metaObj;
+        hwList.push(text);
+        nextMeta.push(metaItem);
     }
 
     await Promise.all([
