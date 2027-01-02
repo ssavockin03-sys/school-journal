@@ -1697,23 +1697,26 @@ function renderMainTable() {
         globalColIdx++;
 
         lesson.workKeys.forEach((wk) => {
-            const abbr = (jData && jData.lessonTypes[wk]) || 'ОТВ';
+            const isHwCol = /_hw_\d+$/.test(String(wk));
+            const abbr = isHwCol ? 'ДЗ' : ((jData && jData.lessonTypes[wk]) || 'ОТВ');
             const desc = (jData && jData.workDescriptions && jData.workDescriptions[wk]) || '';
             const thWork = document.createElement('th');
-            thWork.className = 'col-date type-lesson-col';
+            thWork.className = 'col-date' + (isHwCol ? '' : ' type-lesson-col');
             thWork.dataset.gradeKey = wk;
             thWork.dataset.subjectId = lesson.subjectId;
             thWork.dataset.baseGradeKey = lesson.baseGradeKey;
             thWork.dataset.colIdx = String(globalColIdx);
-            if (IMPORTANT_LESSON_TYPES.has(abbr.toUpperCase())) {
+            if (!isHwCol && IMPORTANT_LESSON_TYPES.has(abbr.toUpperCase())) {
                 thWork.classList.add('col-important-header');
             }
             thWork.textContent = abbr;
-            thWork.title = desc ? (abbr + ' — ' + desc) : 'Нажмите, чтобы выбрать тип работы';
-            thWork.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openLessonTypePopup(e.currentTarget, lesson.subjectId, wk, lesson.baseGradeKey);
-            });
+            thWork.title = isHwCol ? 'Домашнее задание' : (desc ? (abbr + ' — ' + desc) : 'Нажмите, чтобы выбрать тип работы');
+            if (!isHwCol) {
+                thWork.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openLessonTypePopup(e.currentTarget, lesson.subjectId, wk, lesson.baseGradeKey);
+                });
+            }
             sRow.appendChild(thWork);
 
             flatColumns.push({ kind: 'work', colIdx: globalColIdx, lesson, gradeKey: wk });
