@@ -1317,7 +1317,23 @@ async function buildLessonsForSingleDay(isoStr) {
 
         const jData = await getSubjectJournal(subjObj.id);
         const baseGradeKey = isoStr + '_' + lessonNum;
-        const workKeys = [baseGradeKey + '_0'];
+        const primaryKey = baseGradeKey + '_0';
+        const workKeys = [primaryKey];
+
+        const hwList = normalizeHwList((jData.lessons[primaryKey] || {}).h);
+        const metaList = (jData.hwMetaByBaseKey && jData.hwMetaByBaseKey[baseGradeKey]) || [];
+        hwList.forEach((_, idx) => {
+            const meta = metaList[idx];
+            const hwGradeKey = primaryKey + '_hw_' + (idx + 1);
+            const hasAnyHwGrade = STUDENTS.some(st => {
+                const raw = (jData.grades[st.id] || {})[hwGradeKey];
+                return stripAttendancePrefix(raw) !== '';
+            });
+            if ((!meta || meta.showInJournal !== false) && hasAnyHwGrade) {
+                workKeys.push(hwGradeKey);
+            }
+        });
+
         let counter = 1;
         while (jData.lessons[baseGradeKey + '_' + counter] && !jData.lessons[baseGradeKey + '_' + counter].deleted) {
             workKeys.push(baseGradeKey + '_' + counter);
