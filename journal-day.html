@@ -1580,7 +1580,7 @@ const IMPORTANT_LESSON_TYPES = new Set([
 
 function extractAttendancePrefix(val) {
     if (!val) return '';
-    const m = String(val).toUpperCase().trim().match(/^(СП|Н|Б|П|О)/);
+    const m = String(val).toUpperCase().trim().match(/^(СП|Н(?!З)|Б|П|О)/);
     return m ? m[0] : '';
 }
 
