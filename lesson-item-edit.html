@@ -973,10 +973,10 @@ async function saveHwItem(isIssued = true) {
     const hwList = normalizeHwList((JOURNAL.lessons[PRIMARY_KEY] || {}).h);
     const nextMeta = [...HW_META_LIST];
     if (HW_INDEX >= 0 && HW_INDEX < hwList.length) {
-        hwList[HW_INDEX] = text;
-        nextMeta[HW_INDEX] = metaItem;
+        hwList[HW_INDEX] = txt;
+        nextMeta[HW_INDEX] = metaObj;
 
-        if (metaItem.gradeSystem === 'none') {
+        if (metaObj.gradeSystem === 'none') {
             const hwGradeKey = `${PRIMARY_KEY}_hw_${HW_INDEX + 1}`;
             const allStudents = await DB.getAll('students').catch(() => []);
             const classStudents = allStudents.filter(s => String(s.class_id) === String(CLASS_ID));
@@ -990,8 +990,8 @@ async function saveHwItem(isIssued = true) {
             }
         }
     } else {
-        hwList.push(text);
-        nextMeta.push(metaItem);
+        hwList.push(txt);
+        nextMeta.push(metaObj);
     }
 
     await Promise.all([
